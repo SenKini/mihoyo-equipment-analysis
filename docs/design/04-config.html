@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>词条台账 · 角色配置</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>词条台账</b></div>
+  <nav class="tabs">
+    <a href="01-overview.html" aria-current="page">原神</a>
+    <a href="#" class="off" aria-disabled="true">星穹铁道</a>
+    <a href="#" class="off" aria-disabled="true">绝区零</a>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <h2>角色</h2>
+    <button class="who" aria-current="true">
+      <span class="n"><span>胡桃</span><em>18</em></span>
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
+      <span class="n"><span>雷电将军</span><em>22</em></span>
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
+      <span class="n"><span>夜兰</span><em>12</em></span>
+      <span class="m">目标 18 条</span>
+    </button>
+    <div class="add"><a href="00-new-character.html">+ 添加角色</a></div>
+    <nav class="railnav">
+      <a href="01-overview.html">谁最容易提升</a>
+      <a href="03-entry.html">录入装备</a>
+      <a href="04-config.html" aria-current="page">角色配置</a>
+      <a href="05-settings.html">设置</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="lede">胡桃：<em>主词条</em>与<em>期望词条</em></h1>
+    <p class="sub">每个部位该出哪个主词条，哪些副词条算数，都在这一页定。</p>
+
+    <div class="split">
+      <section>
+        <div class="rulehead">
+          <h2>角色与目标</h2>
+          <span class="meta">目标 22 条</span>
+        </div>
+
+        <div class="frow">
+          <label>角色</label>
+          <div><input class="inp text" style="width:200px" value="胡桃"><span class="note-sm">名字可改</span></div>
+        </div>
+
+        <div class="frow">
+          <label>目标线</label>
+          <div class="chips">
+            <button class="chip">过渡 14 条</button>
+            <button class="chip">可用 18 条</button>
+            <button class="chip" aria-pressed="true">毕业 22 条</button>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>套装达成</label>
+          <div class="chips">
+            <span class="chip" style="cursor:default;border-color:var(--ink)"><span class="setmark">A</span>4 件</span>
+            <span class="chip" style="cursor:default"><span class="setmark free">·</span>自由位 1 件</span>
+          </div>
+        </div>
+
+        <div class="rulehead" style="margin-top:34px">
+          <h2>部位主词条</h2>
+          <span class="meta">当前 18 条</span>
+        </div>
+
+        <div class="frow">
+          <label>生之花</label>
+          <div class="selbox" style="width:100%">
+            <select><option>生命值</option></select>
+            <span class="note-sm">固定</span>
+            <span class="note-sm" style="margin-left:auto">当前 5 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>死之羽</label>
+          <div class="selbox" style="width:100%">
+            <select><option>攻击力</option></select>
+            <span class="note-sm">固定</span>
+            <span class="note-sm" style="margin-left:auto">当前 4 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>时之沙</label>
+          <div class="selbox" style="width:100%">
+            <select><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option><option>元素充能效率</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 3 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>空之杯</label>
+          <div class="selbox" style="width:100%">
+            <select><option>火元素伤害</option><option>水元素伤害</option><option>雷元素伤害</option><option>冰元素伤害</option><option>风元素伤害</option><option>岩元素伤害</option><option>草元素伤害</option><option>物理伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 4 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>理之冠</label>
+          <div class="selbox" style="width:100%">
+            <select><option>暴击率</option><option>暴击伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 2 条</span>
+          </div>
+        </div>
+
+        <div class="rulehead" style="margin-top:34px">
+          <h2>期望词条</h2>
+          <span class="meta">10 项 · 4 项计入</span>
+        </div>
+
+        <div>
+          <div class="ehead">
+            <span>副词条</span><span>每档数值</span><span>计入词条数</span>
+          </div>
+          <div class="erow">
+            <div class="nm">暴击率</div>
+            <div class="u">每档 3.3%</div>
+            <button class="yn">计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">暴击伤害</div>
+            <div class="u">每档 6.6%</div>
+            <button class="yn">计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">攻击力%</div>
+            <div class="u">每档 5.0%</div>
+            <button class="yn">计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">元素精通</div>
+            <div class="u">每档 21</div>
+            <button class="yn">计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">元素充能效率</div>
+            <div class="u">每档 5.5%</div>
+            <button class="yn off">不计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">生命值%</div>
+            <div class="u">每档 4.7%</div>
+            <button class="yn off">不计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">防御力%</div>
+            <div class="u">每档 6.0%</div>
+            <button class="yn off">不计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">生命值</div>
+            <div class="u">每档 299</div>
+            <button class="yn off">不计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">攻击力</div>
+            <div class="u">每档 19</div>
+            <button class="yn off">不计入</button>
+          </div>
+          <div class="erow">
+            <div class="nm">防御力</div>
+            <div class="u">每档 23</div>
+            <button class="yn off">不计入</button>
+          </div>
+        </div>
+
+        <div class="hint" style="color:var(--ink3)">
+          <span>满级装备一共 9 档，只有这里标的「计入」才会折进词条数。</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn">保存这套配置</button>
+        </div>
+      </section>
+
+      <aside class="res">
+        <div class="lab">当前练度</div>
+        <div class="big">18<small>条 / 目标 22</small></div>
+        <div class="verdict">离毕业还差 4 条</div>
+
+        <div style="margin-top:26px">
+          <div class="rrow"><span>最便宜的提升</span><b>死之羽 · 560</b></div>
+          <div class="rrow"><span>计入的词条</span><b>4 / 10</b></div>
+        </div>
+
+        <p class="tip"><strong>套装位 / 自由位</strong><br>
+        4 件同套装才生效，第 5 件是自由位，不占套装名额。</p>
+      </aside>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

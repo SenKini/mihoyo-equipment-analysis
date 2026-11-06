@@ -1,0 +1,9 @@
+#!/bin/sh
+# 轻量门禁：只跑后端 lint + 测试，全量门禁交给 CI 与 scripts/check.ps1
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File scripts/check.ps1 -Fast
+elif command -v powershell >/dev/null 2>&1; then
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1 -Fast
+else
+  echo "未安装 pwsh/powershell，跳过 pre-commit 检查" >&2
+fi

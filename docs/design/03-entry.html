@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>词条台账 · 录入装备</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>词条台账</b></div>
+  <nav class="tabs">
+    <a href="01-overview.html" aria-current="page">原神</a>
+    <a href="#" class="off" aria-disabled="true">星穹铁道</a>
+    <a href="#" class="off" aria-disabled="true">绝区零</a>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <h2>角色</h2>
+    <button class="who" aria-current="true">
+      <span class="n"><span>胡桃</span><em>18</em></span>
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
+      <span class="n"><span>雷电将军</span><em>22</em></span>
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
+      <span class="n"><span>夜兰</span><em>12</em></span>
+      <span class="m">目标 18 条</span>
+    </button>
+    <div class="add"><a href="00-new-character.html">+ 添加角色</a></div>
+    <nav class="railnav">
+      <a href="01-overview.html">谁最容易提升</a>
+      <a href="03-entry.html" aria-current="page">录入装备</a>
+      <a href="04-config.html">角色配置</a>
+      <a href="05-settings.html">设置</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="lede">照着游戏里<em>抄一遍</em>就行</h1>
+    <p class="sub">只填看得见的数字，词条数由工具算。</p>
+
+    <div class="split">
+      <section>
+        <div class="rulehead">
+          <h2>装备信息</h2>
+        </div>
+
+        <div class="frow">
+          <label>归属</label>
+          <div>胡桃 · 原神<span class="note-sm">从左侧角色列表进入，仅此角色</span></div>
+        </div>
+
+        <div class="frow">
+          <label>部位</label>
+          <div class="chips">
+            <button class="chip">生之花</button>
+            <button class="chip">死之羽</button>
+            <button class="chip" aria-pressed="true">时之沙</button>
+            <button class="chip">空之杯</button>
+            <button class="chip">理之冠</button>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>主词条</label>
+          <div class="selbox">
+            <select><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option><option>元素充能效率</option></select>
+            <span class="note-sm">该部位可出主词条共 5 种，攻击力% 占 26.7%</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>套装</label>
+          <div class="chips">
+            <button class="chip" aria-pressed="true"><span class="setmark">A</span>套装 A</button>
+            <button class="chip"><span class="setmark">B</span>套装 B</button>
+            <button class="chip"><span class="setmark free">·</span>自由位</button>
+            <span class="note-sm" style="align-self:center">当前套装 A 4/4</span>
+          </div>
+        </div>
+
+        <div class="rulehead" style="margin-top:34px">
+          <h2>副词条</h2>
+          <span class="meta">合计 9 档</span>
+        </div>
+        <div class="subs">
+          <div class="shead">
+            <span>副词条</span><span>显示值</span><span style="text-align:right">词条数</span>
+          </div>
+          <div class="srow">
+            <div class="name">暴击率</div>
+            <div class="val"><input class="inp" value="6.6"><span class="pct">%</span></div>
+            <div class="cnt"><b title="也可能是 1 条">2</b><em>条</em></div>
+          </div>
+          <div class="srow">
+            <div class="name">暴击伤害</div>
+            <div class="val"><input class="inp" value="6.6"><span class="pct">%</span></div>
+            <div class="cnt">1<em>条</em></div>
+          </div>
+          <div class="srow">
+            <div class="name">攻击力%</div>
+            <div class="val"><input class="inp" value="5.0"><span class="pct">%</span></div>
+            <div class="cnt">1<em>条</em></div>
+          </div>
+          <div class="srow">
+            <div class="name">防御力%</div>
+            <div class="val"><input class="inp" value="30.0"><span class="pct">%</span></div>
+            <div class="cnt off">5<em>条</em></div>
+          </div>
+        </div>
+        <div class="hint" style="color:var(--ink3)">
+          <span>词条数是整数，等于这一条被算了几档。灰色的不在期望词条里，只占档、不计分；带虚线的数字有两种读法，点一下换一种。</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn">保存并录入下一件</button>
+          <button class="btn ghost">只保存</button>
+          <button class="btn ghost">取消</button>
+        </div>
+
+      </section>
+
+      <aside class="res">
+        <div class="lab">词条数</div>
+        <div class="big">4<small>条 / 满值 9</small></div>
+        <div class="verdict">比身上这件多一条</div>
+
+        <div style="margin-top:26px">
+          <div class="rrow"><span>当前时之沙</span><b>3</b></div>
+          <div class="rrow"><span>提升</span><b class="up">+1</b></div>
+          <div class="rrow"><span>总档数</span><b>9 / 9</b></div>
+          <div class="rrow"><span>评分</span><b>44</b></div>
+          <div class="rrow"><span>套装</span><b>套装 A 4/4</b></div>
+        </div>
+
+        <p class="tip"><strong>词条数</strong><br>
+        这一条副词条被算了几档，整数。不在期望词条里的也算档，只是不计分。</p>
+      </aside>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
