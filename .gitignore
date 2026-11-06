@@ -10,7 +10,6 @@ __pycache__/
 # 打包
 build/
 dist/
-*.spec
 
 # 前端
 web/node_modules/
