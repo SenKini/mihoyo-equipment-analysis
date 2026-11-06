@@ -1,18 +1,12 @@
-/** 角色相关接口的类型化封装。 */
+/** 角色与角色详情。 */
 
 import { request } from "./http";
-
-export type GameId = "genshin" | "hsr" | "zzz";
-
-export interface Character {
-  id: number;
-  name: string;
-  game: GameId;
-  created_at: string;
-}
+import type { Character, Detail, GameId, ListResponse } from "./types";
 
 export const charactersApi = {
-  list: () => request<Character[]>("/characters"),
+  list: (game?: GameId) =>
+    request<ListResponse<Character>>(game ? `/characters?game=${game}` : "/characters"),
+  detail: (id: number) => request<Detail>(`/characters/${id}/detail`),
   create: (name: string, game: GameId) =>
     request<Character>("/characters", { method: "POST", body: JSON.stringify({ name, game }) }),
   rename: (id: number, name: string) =>

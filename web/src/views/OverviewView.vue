@@ -1,33 +1,106 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useRouter } from "vue-router";
 
+import { formatAmount, formatRate } from "../lib/format";
 import { useCharactersStore } from "../stores/characters";
 
 const store = useCharactersStore();
 const router = useRouter();
+
+const top = computed(() => store.overview[0]);
+const picked = computed(() => store.overview.find((row) => row.cheapest) ?? null);
+const axisMax = computed(() => {
+  const worst = Math.max(0, ...store.overview.map((row) => row.cheapest?.stamina ?? 0));
+  return Math.max(100, Math.ceil(worst / 100) * 100);
+});
+const ticks = computed(() =>
+  [0, 0.25, 0.5, 0.75, 1].map((part) => Math.round(axisMax.value * part)),
+);
+function width(stamina: number | null): number {
+  if (!stamina) return 0;
+  return Math.min(100, (stamina / axisMax.value) * 100);
+}
 </script>
 
 <template>
-  <h1 class="lede">还没录角色，<em>先建一个</em></h1>
-  <p class="sub">每个角色只算五件装备的词条数，越便宜的部位越先刷。</p>
+  <h1 v-if="!top" class="lede">还没录角色，<em>先建一个</em></h1>
+  <h1 v-else-if="picked" class="lede">
+    {{ picked.name }} 最好补，<em>{{ picked.cheapest?.label }}</em>
+  </h1>
+  <h1 v-else class="lede">{{ top.name }} 还没录装备，<em>先录一件</em></h1>
+  <p v-if="picked" class="sub">
+    按「补一件最少体力」排序。同样的 {{ picked.cheapest?.main_label }}，越靠前越值得刷。
+  </p>
+  <p v-else-if="top" class="sub">每个角色只算已装备的那几件，录完才会排出先后。</p>
+  <p v-else class="sub">每个角色只算已装备的那几件，越便宜的部位越先刷。</p>
 
   <section class="block">
     <div class="rulehead">
-      <h2>{{ store.visible.length }} 个角色</h2>
-      <span class="meta">按最便宜部位的成本排</span>
+      <h2>待补部位</h2>
+      <span class="meta">横向为期望体力</span>
     </div>
 
-    <p v-if="store.visible.length === 0" class="empty">左侧点「+ 添加角色」，只填名字就行。</p>
+    <p v-if="store.overview.length === 0" class="empty">
+      左侧点「+ 添加角色」，只填名字；再录入装备，这里就会排出先后。
+    </p>
 
-    <ul v-else class="char-list">
-      <li v-for="item in store.visible" :key="item.id">
-        <button type="button" class="row-btn" @click="router.push(`/character/${item.id}`)">
-          <span>{{ item.name }}</span>
-          <span class="muted">未配置</span>
-        </button>
-      </li>
-    </ul>
+    <div v-else class="chart">
+      <div class="axis">
+        <span class="cap">#</span>
+        <span class="cap">角色 · 最便宜部位</span>
+        <span class="scale">
+          <i v-for="(tick, index) in ticks" :key="tick" :style="{ left: index * 25 + '%' }">{{
+            tick
+          }}</i>
+        </span>
+        <span class="cap hit">单次命中</span>
+        <span class="cap cost">期望体力</span>
+      </div>
+
+      <button
+        v-for="(row, index) in store.overview"
+        :key="row.id"
+        type="button"
+        class="row"
+        :class="{ pick: row === picked }"
+        @click="router.push(`/character/${row.id}`)"
+      >
+        <span class="rank">{{ index + 1 }}</span>
+        <span class="target">
+          <span class="t">
+            <b>{{ row.name }}</b>
+            <span v-if="row === picked" class="tag">建议先补</span>
+          </span>
+          <span v-if="row.cheapest" class="d">
+            {{ row.cheapest.label }} · {{ row.cheapest.main_label }}
+          </span>
+          <span v-else class="d">还没录装备，点进去录一件</span>
+        </span>
+        <span class="bar">
+          <span class="fill" :style="{ width: width(row.cheapest?.stamina ?? null) + '%' }" />
+          <span class="cap" :style="{ left: width(row.cheapest?.stamina ?? null) + '%' }" />
+        </span>
+        <span class="hit">
+          {{ formatRate(row.cheapest?.p_hit) }}
+          <small>{{ row.total_rolls }} / {{ row.target_rolls }} 条</small>
+        </span>
+        <span class="cost">
+          {{ formatAmount(row.cheapest?.stamina) }}
+          <small v-if="row.cheapest">{{ Math.round(row.cheapest.runs ?? 0) || "—" }} 次</small>
+        </span>
+      </button>
+    </div>
   </section>
+
+  <div class="note">
+    <h3>名词</h3>
+    <div class="body">
+      <p><b>词条数</b>：计入清单里的副词条各占几档，加起来是整数。满值 9。</p>
+      <p><b>单次命中</b>：一次副本掉落正好是你想要的那件的概率。</p>
+      <p><b>期望体力</b>：一半概率能出货所需的体力，次数按每次 20 体力算。</p>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -36,22 +109,17 @@ const router = useRouter();
   color: var(--ink3);
   font-size: 13.5px;
 }
-.char-list {
-  list-style: none;
-}
-.row-btn {
-  display: flex;
-  justify-content: space-between;
+.row {
   width: 100%;
-  padding: 14px 0;
   background: none;
   border: 0;
   border-bottom: 1px solid var(--line-soft);
-  font-size: 14.5px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
 }
-.muted {
-  color: var(--ink3);
-  font-size: 12.5px;
+.row:hover .rank {
+  color: var(--ink);
 }
 </style>

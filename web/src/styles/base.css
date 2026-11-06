@@ -915,6 +915,10 @@ h1.lede {
   border-color: var(--ink3);
   color: var(--ink3);
 }
+.setmark.none {
+  border-color: var(--line);
+  color: var(--ink3);
+}
 
 /* ---------- 期望词条配置 ---------- */
 .erow {

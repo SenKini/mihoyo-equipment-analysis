@@ -1,7 +1,7 @@
 # AGENTS.md
 
 单品：原神 / 崩坏：星穹铁道 / 绝区零 的装备词条分析与刷取成本工具（Windows 单 exe）。
-后端 Python + FastAPI，前端 Vue 3 + Vite + Element Plus，数据 SQLite，窗口 pywebview，打包 PyInstaller onefile。
+后端 Python + FastAPI，前端 Vue 3 + Vite（无组件库，样式全在 `web/src/styles/base.css`），数据 SQLite，窗口 pywebview，打包 PyInstaller onefile。
 
 ## 命令
 

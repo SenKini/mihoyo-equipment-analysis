@@ -29,6 +29,7 @@ pip-ephem-wheel-cache-*/
 # 构建/测试临时目录
 .tmp/
 pytest-of-*/
+tmp*/
 
 # 编辑器
 .idea/

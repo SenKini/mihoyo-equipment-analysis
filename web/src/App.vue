@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { RouterLink, RouterView, useRoute } from "vue-router";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 
 import AddCharacterDialog from "./components/AddCharacterDialog.vue";
-import type { GameId } from "./api/characters";
+import type { GameId } from "./api/types";
 import { useCharactersStore } from "./stores/characters";
 
 const games: { id: GameId; label: string }[] = [
@@ -14,6 +14,7 @@ const games: { id: GameId; label: string }[] = [
 
 const store = useCharactersStore();
 const route = useRoute();
+const router = useRouter();
 const showAdd = ref(false);
 
 const activeId = computed(() => Number(route.params.id ?? 0));
@@ -21,6 +22,12 @@ const activeId = computed(() => Number(route.params.id ?? 0));
 onMounted(() => {
   void store.load();
 });
+
+async function switchGame(game: GameId): Promise<void> {
+  if (store.game === game) return;
+  await store.setGame(game);
+  await router.push("/");
+}
 </script>
 
 <template>
@@ -32,7 +39,7 @@ onMounted(() => {
         :key="game.id"
         class="tab"
         :aria-current="store.game === game.id ? 'page' : undefined"
-        @click="store.setGame(game.id)"
+        @click="switchGame(game.id)"
       >
         {{ game.label }}
       </button>
@@ -50,7 +57,9 @@ onMounted(() => {
         :aria-current="activeId === item.id ? 'page' : undefined"
       >
         <span class="n">{{ item.name }}</span>
-        <span class="m">未配置</span>
+        <span class="m"
+          >目标 {{ store.rowFor(item.id)?.target_rolls ?? store.defaultTarget }} 条</span
+        >
       </RouterLink>
 
       <p v-if="!store.loading && store.visible.length === 0" class="rail-empty">还没有角色</p>

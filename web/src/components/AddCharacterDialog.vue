@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { ElButton, ElDialog, ElInput } from "element-plus";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { useCharactersStore } from "../stores/characters";
 
-const visible = defineModel<boolean>({ required: true });
+const props = defineProps<{ modelValue: boolean }>();
+const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 const store = useCharactersStore();
 
 const name = ref("");
 const busy = ref(false);
 const error = ref("");
+const input = ref<HTMLInputElement | null>(null);
 
 const canSubmit = computed(() => name.value.trim().length > 0 && !busy.value);
 
-function reset(): void {
+function close(): void {
+  emit("update:modelValue", false);
   name.value = "";
   error.value = "";
 }
@@ -23,45 +25,51 @@ async function submit(): Promise<void> {
   busy.value = true;
   try {
     await store.create(name.value.trim());
-    visible.value = false;
-    reset();
+    close();
   } catch (caught) {
     error.value = (caught as Error).message;
   } finally {
     busy.value = false;
   }
 }
+
+watch(
+  () => props.modelValue,
+  (open) => {
+    if (open) void input.value?.focus();
+  },
+);
 </script>
 
 <template>
-  <ElDialog v-model="visible" title="添加角色" width="404" @closed="reset">
-    <p class="dsub">只填名字。目标线、主词条、期望词条去「角色配置」里设。</p>
-    <ElInput
-      v-model="name"
-      placeholder="角色名"
-      maxlength="20"
-      class="dlg-name"
-      @keyup.enter="submit"
-    />
-    <p v-if="error" class="dlg-error">{{ error }}</p>
-    <template #footer>
-      <ElButton @click="visible = false">取消</ElButton>
-      <ElButton type="primary" :disabled="!canSubmit" :loading="busy" @click="submit">
-        创建
-      </ElButton>
-    </template>
-  </ElDialog>
+  <div v-if="modelValue" class="scrim" @click.self="close" @keydown.esc="close">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="添加角色">
+      <h3>添加角色</h3>
+      <p class="dsub">只填名字。目标线、主词条、期望词条去「角色配置」里设。</p>
+      <div class="drow">
+        <label for="new-character-name">角色名</label>
+        <input
+          id="new-character-name"
+          ref="input"
+          v-model="name"
+          class="inp text"
+          maxlength="20"
+          placeholder="角色名"
+          @keyup.enter="submit"
+        />
+      </div>
+      <p v-if="error" class="dlg-error">{{ error }}</p>
+      <div class="dacts">
+        <button type="button" class="btn" :disabled="!canSubmit || busy" @click="submit">
+          {{ busy ? "创建中…" : "创建" }}
+        </button>
+        <button type="button" class="btn ghost" @click="close">取消</button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.dsub {
-  margin: 0 0 14px;
-  font-size: 12.5px;
-  color: var(--ink3);
-}
-.dlg-name {
-  width: 100%;
-}
 .dlg-error {
   margin: 10px 0 0;
   font-size: 12px;
