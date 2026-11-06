@@ -10,7 +10,13 @@ def test_create_then_list(client: TestClient) -> None:
     assert created.status_code == 201
     assert created.json()["game"] == "genshin"
     listed = client.get("/api/v1/characters").json()
-    assert [row["name"] for row in listed] == ["胡桃"]
+    assert [row["name"] for row in listed["items"]] == ["胡桃"]
+
+
+def test_create_can_pick_game(client: TestClient) -> None:
+    client.post("/api/v1/characters", json={"name": "星", "game": "hsr"})
+    genshin_only = client.get("/api/v1/characters", params={"game": "hsr"}).json()["items"]
+    assert [row["name"] for row in genshin_only] == ["星"]
 
 
 def test_rename_and_delete(client: TestClient) -> None:
@@ -18,7 +24,7 @@ def test_rename_and_delete(client: TestClient) -> None:
     renamed = client.patch(f"/api/v1/characters/{cid}", json={"name": "胡桃·暴击"})
     assert renamed.json()["name"] == "胡桃·暴击"
     assert client.delete(f"/api/v1/characters/{cid}").status_code == 204
-    assert client.get("/api/v1/characters").json() == []
+    assert client.get("/api/v1/characters").json()["items"] == []
 
 
 def test_blank_name_rejected(client: TestClient) -> None:

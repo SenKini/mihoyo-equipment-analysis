@@ -1,47 +1,67 @@
-"""角色路由：列表 / 新建 / 改名 / 删除。"""
+"""角色接口：增删改查 + 一屏取全（装备、配置、盘点）。"""
 
 from __future__ import annotations
 
 import sqlite3
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 
-from app.api.deps import get_conn
+from app.api.deps import GAME_PATTERN, get_conn
+from app.data.loader import load_game
+from app.db.repo import settings as settings_repo
+from app.service import analysis as analysis_service
 from app.service import characters as service
+from app.service import configs as configs_service
+from app.service import gear as gear_service
 
-router = APIRouter(prefix="/characters", tags=["characters"])
-
+router = APIRouter(tags=["characters"])
 Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
 class CharacterIn(BaseModel):
-    """新建 / 改名入参。"""
-
     name: str = Field(min_length=1, max_length=20)
-    game: str = Field(default="genshin", pattern="^(genshin|hsr|zzz)$")
+    game: str = Field(default="genshin", pattern=GAME_PATTERN)
 
 
-@router.get("")
-def list_characters(conn: Conn) -> list[dict]:
-    """全部角色，按创建顺序。"""
-    return service.list_all(conn)
+class CharacterPatch(BaseModel):
+    name: str = Field(min_length=1, max_length=20)
 
 
-@router.post("", status_code=201)
-def create_character(body: CharacterIn, conn: Conn) -> dict:
-    """建一个空角色：名字是自由输入，不校验名单。"""
-    return service.create(conn, body.name, body.game)
+@router.get("/characters")
+def list_characters(
+    conn: Conn, game: str | None = Query(default=None, pattern=GAME_PATTERN)
+) -> dict:
+    return {"items": service.list_all(conn, game)}
 
 
-@router.patch("/{character_id}")
-def rename_character(character_id: int, body: CharacterIn, conn: Conn) -> dict:
-    """改名；游戏不可改。"""
-    return service.rename(conn, character_id, body.name)
+@router.post("/characters", status_code=201)
+def create_character(payload: CharacterIn, conn: Conn) -> dict:
+    return service.create(conn, payload.name, payload.game)
 
 
-@router.delete("/{character_id}", status_code=204)
+@router.patch("/characters/{character_id}")
+def rename_character(character_id: int, payload: CharacterPatch, conn: Conn) -> dict:
+    return service.rename(conn, character_id, payload.name)
+
+
+@router.delete("/characters/{character_id}", status_code=204)
 def delete_character(character_id: int, conn: Conn) -> None:
-    """删角色，级联删配置与装备（同一事务）。"""
     service.remove(conn, character_id)
+
+
+@router.get("/characters/{character_id}/detail")
+def character_detail(character_id: int, conn: Conn) -> dict:
+    character = gear_service.ensure_character(conn, character_id)
+    game = load_game(character["game"])
+    gear_rows = gear_service.list_for(conn, character)
+    config = configs_service.get(conn, character_id)
+    default_target = int(settings_repo.all_settings(conn)["default_target"])
+    return {
+        "character": character,
+        "game": {"game": game.game, "label": game.label},
+        "gear": gear_rows,
+        "config": config,
+        "analysis": analysis_service.analyse(game, gear_rows, config, default_target),
+    }

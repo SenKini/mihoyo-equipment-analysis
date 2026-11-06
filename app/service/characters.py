@@ -5,14 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 from app.db.repo import characters as repo
-
-
-class CharacterNotFoundError(LookupError):
-    """请求的角色不存在。"""
-
-
-class InvalidInputError(ValueError):
-    """入参不合法。"""
+from app.service.errors import CharacterNotFoundError, InvalidInputError
 
 
 def _clean_name(name: str) -> str:
@@ -24,9 +17,19 @@ def _clean_name(name: str) -> str:
     return cleaned
 
 
-def list_all(conn: sqlite3.Connection) -> list[dict]:
-    """全部角色。"""
-    return repo.list_all(conn)
+def list_all(conn: sqlite3.Connection, game: str | None = None) -> list[dict]:
+    """全部角色，可按游戏过滤。"""
+    rows = repo.list_all(conn)
+    if game:
+        return [row for row in rows if row["game"] == game]
+    return rows
+
+
+def get(conn: sqlite3.Connection, character_id: int) -> dict:
+    row = repo.get(conn, character_id)
+    if row is None:
+        raise CharacterNotFoundError("角色不存在")
+    return row
 
 
 def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
@@ -36,16 +39,12 @@ def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
 
 def rename(conn: sqlite3.Connection, character_id: int, name: str) -> dict:
     """改名，返回更新后的角色。"""
-    if repo.get(conn, character_id) is None:
-        raise CharacterNotFoundError("角色不存在")
+    get(conn, character_id)
     repo.rename(conn, character_id, _clean_name(name))
-    updated = repo.get(conn, character_id)
-    assert updated is not None
-    return updated
+    return get(conn, character_id)
 
 
 def remove(conn: sqlite3.Connection, character_id: int) -> None:
-    """删角色，不存在则报错。"""
-    if repo.get(conn, character_id) is None:
-        raise CharacterNotFoundError("角色不存在")
+    """删角色，连带装备与配置由外键级联处理。"""
+    get(conn, character_id)
     repo.delete(conn, character_id)

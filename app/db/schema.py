@@ -1,29 +1,65 @@
-"""SQLite 结构定义与迁移。"""
+"""建表与迁移：只靠 PRAGMA user_version 一步步往前走。"""
 
 from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
-_STATEMENTS = (
+_V1_CHARACTERS = """
+CREATE TABLE IF NOT EXISTS characters (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT    NOT NULL,
+    game       TEXT    NOT NULL,
+    created_at TEXT    NOT NULL
+)
+"""
+
+_V2_TABLES = (
     """
-    CREATE TABLE IF NOT EXISTS characters (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      game TEXT NOT NULL DEFAULT 'genshin',
-      created_at TEXT NOT NULL
+    CREATE TABLE IF NOT EXISTS gear (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        character_id  INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+        slot_id       TEXT    NOT NULL,
+        set_code      TEXT    NOT NULL,
+        main_stat_id  TEXT    NOT NULL,
+        substats      TEXT    NOT NULL,
+        created_at    TEXT    NOT NULL,
+        updated_at    TEXT    NOT NULL,
+        UNIQUE (character_id, slot_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS configs (
+        character_id INTEGER PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,
+        target_rolls INTEGER NOT NULL,
+        mains        TEXT    NOT NULL,
+        counted      TEXT    NOT NULL,
+        updated_at   TEXT    NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS settings (
+        key   TEXT PRIMARY KEY,
+        value TEXT NOT NULL
     )
     """,
 )
 
+MIGRATIONS: dict[int, tuple[str, ...]] = {
+    1: (_V1_CHARACTERS,),
+    2: _V2_TABLES,
+}
+
 
 def migrate(conn: sqlite3.Connection) -> None:
-    """按 user_version 递增建表；当前只有 v1。"""
-    current = conn.execute("PRAGMA user_version").fetchone()[0]
-    if current >= SCHEMA_VERSION:
-        return
-    with conn:
-        for statement in _STATEMENTS:
-            conn.execute(statement)
-        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+    """把库升到 SCHEMA_VERSION；每步一个事务，失败不留半截。"""
+    current = int(conn.execute("PRAGMA user_version").fetchone()[0])
+    for version in range(current + 1, SCHEMA_VERSION + 1):
+        statements = MIGRATIONS.get(version)
+        if statements is None:
+            continue
+        with conn:
+            for statement in statements:
+                conn.execute(statement)
+            conn.execute(f"PRAGMA user_version = {version}")

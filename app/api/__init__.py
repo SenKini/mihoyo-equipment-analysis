@@ -9,10 +9,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import APP_NAME, APP_VERSION
-from app.api import characters, meta
+from app.api import characters, config, entry, games, meta, overview, settings
 from app.data.loader import DataError
 from app.paths import is_frozen, resource_dir
-from app.service.characters import CharacterNotFoundError, InvalidInputError
+from app.service.errors import CharacterNotFoundError, InvalidInputError
 
 
 def _register_errors(application: FastAPI) -> None:
@@ -42,7 +42,15 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     application = FastAPI(title=APP_NAME, version=APP_VERSION)
     application.state.db_path = db_path
     _register_errors(application)
-    application.include_router(meta.router, prefix="/api/v1")
-    application.include_router(characters.router, prefix="/api/v1")
+    for router in (
+        meta.router,
+        games.router,
+        characters.router,
+        entry.router,
+        config.router,
+        overview.router,
+        settings.router,
+    ):
+        application.include_router(router, prefix="/api/v1")
     _mount_web(application)
     return application

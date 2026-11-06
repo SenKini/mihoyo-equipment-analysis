@@ -5,12 +5,13 @@
 
 ## 当前
 
-- 里程碑：M2（静态数据与计算内核）完成；M1 也已完成（含 onefile 打包脚手架）
-- 当前切片：下一步 M3-S1（业务表与领域模型）
+- 里程碑：M3（数据层与业务 API）完成；M1、M2 也已完成
+- 当前切片：下一步 M4-S1（概览与角色页接真实接口）
 - 上次更新：2026-11-06
 
 ## 已完成
 
+- M3：schema v2（gear/configs/settings 三表 + 级联删除）、gear/configs/settings 三个 repo、service 层（errors/gear/configs/analysis）、7 组路由（games/characters/entry/config/overview/settings/meta）；analysis.analyse 纯函数出部位成本；pytest 54 条；实算胡桃时之沙 P_hit 与基准一致
 - M2：三游戏静态数据（app/data/games/*.json，主词条池合计 100%、副词条档位/权重齐全）、显示值→档数反推（凑不出来给最近可达值）、计入词条数精确分布（状态数 9~12 个整数键，单次 0.12s）、P_hit/N50/成本、scripts/calibrate.py；calibrate 实算 562/1221/2304/3246/7613，与文档基准 560/1220/2300/3240/7600 差 <0.5%（文档是四舍五入后的 mock 值）
 - M1：FastAPI + SQLite 角色 CRUD（`/api/v1/characters`）、静态资源挂载、pywebview 壳、Vue 五页骨架（概览真实列表 + 四页占位）、门禁全绿、结构扫描 0 循环、`npm run build` 通过
 - 需求文档 v0.8 + 六张设计稿定稿 → docs/spec/、docs/design/
@@ -37,14 +38,13 @@
 
 | 编号 | 内容 | 卡住什么 |
 |---|---|---|
-| Q-06 | 三游戏 p_set 是否同一套（假设：按结构分，见 open-questions） | M2-S3, M2-S7 |
-| Q-07 | 崩铁内圈 2 件是否单独建模 | M2-S3 |
+| Q-06 | 三游戏 p_set 是否同一套（按结构分已实现：套装位 1/2，原神自由位 1） | 无，待用户否定再改 |
+| Q-07 | 崩铁内圈 2 件是否单独建模（已按独立部位实现，6 个 slot） | 无，待用户否定再改 |
 
 ## 下一步
 
-1. M1-S7：PyInstaller onefile 打包（入口根 `main.py`，见 ADR-0002）
-2. M2：静态数据（三游戏词条池/权重/主词条概率）+ 词条数反推 + 评分
-3. M2 前先确认 Q-06（p_set 口径），否则 M2-S7 的基准数会漂
+1. M4：把概览页/角色页/录入页/配置页接到真实接口（前端只管展示）
+2. M5：报告导出与打包回归（onefile 里再验一遍 /api）
 
 ## 活跃偏离
 
