@@ -1,7 +1,7 @@
 """体量门禁：单文件 ≤300 行、单函数/方法 ≤50 行。
 
 ruff 的 C901 管圈复杂度，行数上限 ruff 没有，只能自己数。
-默认只扫 app/ 与 tests/（产品代码）；scripts/ 是本地工具，含 vendored 的
+默认只扫 app/、tests/ 与根目录 main.py（产品代码）；scripts/ 是本地工具，含 vendored 的
 degradation_report.py，不计入产品体量，需要时显式传路径。
 
 用法：python scripts/check_limits.py [--max-file 300] [--max-func 50] [paths...]
@@ -46,7 +46,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-file", type=int, default=300)
     parser.add_argument("--max-func", type=int, default=50)
-    parser.add_argument("paths", nargs="*", default=["app", "tests"])
+    parser.add_argument("paths", nargs="*", default=["app", "tests", "main.py"])
     args = parser.parse_args()
 
     problems: list[str] = []

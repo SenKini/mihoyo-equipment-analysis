@@ -17,6 +17,9 @@ export default [
       "max-lines-per-function": ["error", { max: 50, skipComments: true }],
       complexity: ["error", 10],
       "vue/multi-word-component-names": "off",
+      // 排版交给 prettier；这两条会和 prettier 的单行属性输出打架
+      "vue/max-attributes-per-line": "off",
+      "vue/singleline-html-element-content-newline": "off",
     },
   },
 ];

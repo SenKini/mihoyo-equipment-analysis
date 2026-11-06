@@ -22,7 +22,7 @@
 
 | 切片 | 内容（交付物） | 依赖 | 验收（怎么算做完） |
 |---|---|---|---|
-| M1-S1 入口与窗口 | `app/main.py`：开发态固定 8731、打包态取随机空闲端口；启动 uvicorn 线程 + pywebview 开窗 | — | `python -m app.main --dev` 起窗口，`curl /api/v1/meta` 返回 200 |
+| M1-S1 入口与窗口 | 根 `main.py`（ADR-0002）：开发态固定 8731、打包态取随机空闲端口；启动 uvicorn 线程 + pywebview 开窗 | — | `python main.py --dev` 起窗口，`curl /api/v1/meta` 返回 200 |
 | M1-S2 元信息端点 | `GET /api/v1/meta` 返回 app 版本、data_version、规则版本；前端首页显示数据版本 | S1 | 改 JSON 里的 data_version，界面数字跟着变 |
 | M1-S3 数据库骨架 | `app/db/connect.py` + `app/db/schema.py`（user_version 迁移、WAL），首表 characters | S1 | 删 db 后重启自动建库；`PRAGMA journal_mode` = wal |
 | M1-S4 角色写读闭环 | `POST/GET /api/v1/characters` + `app/db/repo/characters.py` | S3 | 新增 → 列表可见 → 重启仍在 |

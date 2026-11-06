@@ -27,6 +27,11 @@ pip-install-*/
 pip-build-tracker-*/
 pip-ephem-wheel-cache-*/
 
+# 构建/测试临时目录
+.tmp/
+pytest-of-*/
+
 # 编辑器
 .idea/
 .vscode/
+/.structure-guard/

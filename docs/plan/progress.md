@@ -5,12 +5,13 @@
 
 ## 当前
 
-- 里程碑：M1（骨架）开工前；计划与规范已就位
-- 当前切片：无（下一步 M1-S1）
+- 里程碑：M1（可运行骨架）已完成 S1–S6；剩 S7 打包
+- 当前切片：M1-S7（PyInstaller onefile）
 - 上次更新：2026-11-06
 
 ## 已完成
 
+- M1：FastAPI + SQLite 角色 CRUD（`/api/v1/characters`）、静态资源挂载、pywebview 壳、Vue 五页骨架（概览真实列表 + 四页占位）、门禁全绿、结构扫描 0 循环、`npm run build` 通过
 - 需求文档 v0.8 + 六张设计稿定稿 → docs/spec/、docs/design/
 - 目录重整：docs/spec、docs/research、docs/design、docs/plan、app/、web/、tests/、scripts/
 - 计划七件套 → docs/plan/（L0 五里程碑 + L1 二十三切片 + 覆盖矩阵 + 自检）
@@ -28,6 +29,8 @@
 | pip 报 WinError 5 写 cache 失败 | 用户级 pip cache 目录被占 | 加 --no-cache-dir |
 | 脚本无法运行（未签名） | 机器没有 pwsh 7，Windows PowerShell 默认 Restricted | powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1 |
 | 中文输出乱码 | PS 5.1 按 GBK 解码子进程输出 + .ps1 无 BOM | 脚本存 UTF-8 BOM，并设 PYTHONIOENCODING / Console.OutputEncoding |
+| `npm run build` 报 `[vite:esbuild-transpile] remove ...\Temp\esbuild-xxx: Access is denied` | esbuild 删不掉系统 TEMP 下的临时文件（被占用/被杀软锁） | 构建前把 `$env:TEMP`/`$env:TMP` 指到工作区内目录（如 `.tmp`）再跑 |
+| `pytest` 在仓库根留下 `pytest-of-<user>/` | TMP 落在工作区时的 pytest 临时根 | 已加进 .gitignore，可随时删 |
 
 ## 未决 / 阻塞
 
@@ -38,9 +41,9 @@
 
 ## 下一步
 
-1. M1-S1：app/main.py 起 uvicorn + pywebview（开发态 8731 / 打包态随机端口）
-2. 沿 M1-S2 … S7 推进，每完成一个切片跑一次 check.ps1 -Fast
-3. M2 前先确认 Q-06（p_set 口径），否则 S7 的基准数会漂
+1. M1-S7：PyInstaller onefile 打包（入口根 `main.py`，见 ADR-0002）
+2. M2：静态数据（三游戏词条池/权重/主词条概率）+ 词条数反推 + 评分
+3. M2 前先确认 Q-06（p_set 口径），否则 M2-S7 的基准数会漂
 
 ## 活跃偏离
 

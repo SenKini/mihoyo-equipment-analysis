@@ -1,5 +1,4 @@
-"""词条台账的后端包。
+"""词条台账：原神 / 星穹铁道 / 绝区零 的装备词条分析与刷取成本工具。"""
 
-分层：api（请求层） → service（编排） → core（纯函数）/ db（持久化）。
-core 与 db 互不依赖，方向由 import-linter 在 check 里强制。
-"""
+APP_NAME = "词条台账"
+APP_VERSION = "0.1.0"
