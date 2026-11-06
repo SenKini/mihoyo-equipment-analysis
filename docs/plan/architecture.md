@@ -9,6 +9,10 @@
 | main.py（仓库根） | 入口：判断 dev / 打包态，起后端线程，开窗口，异常兜底；组装点不放在 `app/` 里（ADR-0002） | 不写业务逻辑 |
 | app/paths.py | 唯一路径来源：打包态取 exe 同目录，开发态取仓库根 | 不许别处再拼路径 |
 | app/desktop.py | pywebview 窗口、空闲端口分配、退出清理 | 不碰数据库 |
+| app/logs.py | 滚动日志（512 KB × 3）与 sys/threading 异常钩子 | 不许吞异常，异常一律先落盘 |
+| app/instance.py | Windows 命名互斥体判单实例 | 非 Windows 直接放行 |
+| app/ui.py | 无控制台时的 MessageBox 与「找到已有窗口拉前台」 | 任何失败都要静默返回，不许抛 |
+| app/relaunch.py | 解包目录含中文时改用纯英文 TEMP 重启自己（pythonnet 只认 ASCII 路径） | 不许无限重启：靠 EQUIPMENT_LEDGER_RELAUNCHED 标记 |
 | app/api/*.py | 路由与请求校验，前缀 /api/v1 | 不许直接写 SQL，不许写概率公式 |
 | app/service/*.py | 编排：读 repo + 静态数据 → 调 core → 组装响应 DTO | 不许内含概率算法（那是 core 的） |
 | app/core/*.py | 纯函数：档数反推、词条数、P_hit、N50、成本、套装判定 | 不许 import db / api / web，不许有全局状态 |
@@ -27,6 +31,7 @@ Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排
 - **计算不落库**：P_hit / N50 / 成本每次请求现算（毫秒级，状态数约 2.5 万），库里只存原始输入。
 - **静态数据在首次请求时载入内存并校验 schema_version**，之后只读。
 - **打包态静态资源在 _MEIPASS（只读），用户数据在 exe 同目录 data/（可写）**，两者由 app/paths.py 分开给出。
+- **启动顺序固定**：可写目录 → 日志与异常钩子 → 解包目录 ASCII 检查（必要时重启）→ 单实例 → 后端 → 窗口。顺序错会让报错本身丢掉日志。
 
 ## 关键实体
 

@@ -5,12 +5,15 @@
 
 ## 当前
 
-- 里程碑：M4（前端五页接真实接口）完成；M1–M3 也已完成
-- 当前切片：下一步 M5-S1（打包收尾，spec 资源清单）
+- 里程碑：M5（打包与启动兜底）完成；M1–M4 也已完成，计划内切片全部交付
+- 当前切片：收尾——等用户验收打包产物
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M5：日志（512 KB 滚动 × 3 + sys/threading 异常钩子）、单实例互斥体（第二次启动把已有窗口拉前台）、无控制台 MessageBox、后端未捕获异常统一 500 并落盘、首屏并发建库改成一次 init_db（修掉 database is locked）；spec 只收 app/data 与 web/dist，打包态资源在 _MEIPASS、数据与日志在 exe 同目录
+- M5 打包验收：空目录跑 --dev 自动建 data/ 与 logs/，建角色→录五件→detail 给出 total=5、cheapest 生之花 1.13%/61 次/1221 体力；杀进程重启后角色与装备都在。与文档基准（561/1221/2304/3246/7600）一致
+- M5 的 pythonnet 坑：窗口后端只认能编成 ASCII 的 DLL 路径，%TEMP% 含中文就 RuntimeError: Failed to resolve Python.Runtime.Loader.Initialize。处理办法是解包后检测路径、换纯英文临时目录（ProgramData/Public/C:\Temp 探测）重启自己，全部失败才弹「改 TEMP」的提示
 - M4：概览/角色/录入/配置/设置五页全部走 /api/v1，三游戏页签真实切换；前端只展示，不重算任何公式；添加角色弹窗、空态、错误态齐备；`npm run check` + `scripts/check.ps1` 全绿；`npm run build` 产出 131 KB JS + 16 KB CSS（去掉 Element Plus 后，见 ADR-0003）
 - M4 期间的三处修正：角色页表头 6 列对 7 个单元格导致「套装位」错行（删掉多余单元格）；成本单位错位（次数标「次」、体力标「体力」）；概览页没装备的角色显示「— 次」，改为只显示「—」
 - M4 补的实现：角色页右侧加「单次命中怎么来的」四段分解（p_set / p_slot / p_main / P_sub → 四项相乘），对应需求 R-016 的「每个数字可下钻」
@@ -33,6 +36,9 @@
 | dsh_browser_click 点了没反应（window.__clicks 为 0） | 同上：标签页隐藏时 CDP 输入注入被丢弃 | 新开标签页恢复可见，或改用 execute 里 element.click() |
 | Element Plus 弹窗关不掉（overlay 残留 dialog-fade-leave-active） | 后台窗口下 transitionend/rAF 被节流，Vue transition 不结束 | 已弃用 EP，改 .scrim/.dialog 纯 CSS（ADR-0003） |
 | prettier 与 eslint-plugin-vue 互相打架（html-indent / closing-bracket） | 两套排版规则默认值不同 | eslint.config.js 里关掉这几条模板排版规则，排版只由 prettier 管 |
+| 打包 exe 报 PYI-xxxxx Could not create temporary directory! | 本会话的沙箱只放行工作区写入，onefile 解包到 %TEMP% 被拦；换 ASCII 路径也一样 | 验证时把 TEMP/TMP 指到工作区内的 .tmp；换机器/换目录复测才可信 |
+| 打包态窗口起不来，日志里 RuntimeError: Failed to resolve Python.Runtime.Loader.Initialize | pythonnet 只认 ASCII 的 DLL 路径，%TEMP% 带中文就崩；subst 盘也算不认 | app/relaunch.py 换纯英文临时目录重启；别指望改 resource_dir 的 resolve 能绕过 |
+| PS 5.1 执行 .ps1 里的中文路径变乱码 | 脚本文件必须 UTF-8 带 BOM，否则按 GBK 解码 | 临时脚本里别写中文路径，用 $PSScriptRoot 推；正式脚本存 BOM |
 
 ## 未决 / 阻塞
 
@@ -43,9 +49,9 @@
 
 ## 下一步
 
-1. M5-S1/S2：spec 资源清单与首次运行目录（data/、logs/、WebView2 提示）
-2. M5-S3：随机端口 + 单实例
-3. M5-S4/S5：日志兜底与空目录端到端验收
+1. 用户在真实 Windows 环境双击 exe 验收（本会话的 DSH 沙箱下 onefile 无法把解包目录放到工作区外，这一步只能在用户机器上做）
+2. 按验收反馈决定是否补「改 TEMP」的手动说明或换 PyInstaller 的 runtime_tmpdir
+3. 若 M5 验收通过，计划内工作结束，转维护
 
 ## 活跃偏离
 

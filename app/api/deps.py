@@ -10,15 +10,15 @@ from fastapi import Request
 
 from app.data.loader import load_game
 from app.data.models import GameData
-from app.db.connect import connect
+from app.db.connect import open_db
 
 GAME_PATTERN = "^(genshin|hsr|zzz)$"
 
 
 def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
-    """每个请求一个连接，响应结束就关。"""
+    """每个请求一个连接，响应结束就关；结构由启动时的 init_db 保证。"""
     path: Path | None = getattr(request.app.state, "db_path", None)
-    conn = connect(path)
+    conn = open_db(path)
     try:
         yield conn
     finally:

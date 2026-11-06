@@ -25,10 +25,23 @@ def app_dir() -> Path:
 
 
 def resource_dir() -> Path:
-    """只读资源根目录：打包态是 _MEIPASS，开发态是仓库根。"""
+    """只读资源根目录：打包态是 _MEIPASS，开发态是仓库根。
+
+    打包态故意不做 resolve()：映射盘（subst）下 raw 路径是英文、
+    解析后可能变成中文，而 pythonnet 只认能编成 ASCII 的那串字符。
+    """
     if is_frozen():
-        return Path(sys._MEIPASS).resolve()  # type: ignore[attr-defined]
+        return Path(sys._MEIPASS)  # type: ignore[attr-defined]
     return Path(__file__).resolve().parent.parent
+
+
+def is_ascii(path: Path | str) -> bool:
+    """路径能否用 ASCII 表示。pythonnet 只认 ASCII 的 DLL 路径。"""
+    try:
+        str(path).encode("ascii")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def data_dir() -> Path:
