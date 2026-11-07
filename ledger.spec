@@ -41,6 +41,7 @@ exe = EXE(
     a.datas,
     [],
     name="词条台账",
+    icon=str(ROOT / "assets" / "icon" / "app.ico"),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

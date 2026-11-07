@@ -14,6 +14,7 @@
 - 后端 lint / 格式化：`... -m ruff check app tests scripts` / `... -m ruff format app tests scripts`
 - 新建环境：`python -m venv .venv` → `.venv\Scripts\python -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -e ".[dev]"`（镜像慢就别用 tuna）
 - 前端（在 web/ 下）：`npm run dev` 起 5173，代理 /api 到 127.0.0.1:8731；`npm run check` = vue-tsc + eslint + depcruise + prettier + vitest
+- 重新生成应用图标（改设计只动这个脚本，需 Pillow）：`python scripts\make_icon.py`，产物 `assets/icon/` 与 `web/public/favicon.png`（见 docs/design/icon.md）
 
 ## 反默认约定
 

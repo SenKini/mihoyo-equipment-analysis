@@ -5,12 +5,14 @@
 
 ## 当前
 
-- 里程碑：M1–M5 全部交付；M6 界面重构完成；M7 体验修正完成；M8 目标线现算进行中
-- 当前切片：M8（用户 m03945）——目标线改为按当前装备 + 期望词条实时算，取 P75；已实现并全绿，待用户确认 42 天/75% 口径
+- 里程碑：M1–M5 全部交付；M6 界面重构完成；M7 体验修正完成；M8 目标线现算完成；M9 应用图标完成
+- 当前切片：M9（用户 m04175）——应用图标：墨底 + 纸色 Georgia「9」+ 高亮黄条；已嵌进 exe 与 favicon，打包验证过
+- 待确认：目标线口径仍是 42 天 / P75（用户尚未回复）
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M9（用户 m04175）：应用图标 scripts/make_icon.py 出 assets/icon/app.ico（9 个尺寸，小尺寸单独加重笔画）+ app-512.png + web/public/favicon.png；ledger.spec 的 EXE 加 icon=；打包后从 exe 里提图标核对过。为什么是「9」而不是齿轮/放大镜：9 是「一件装备满值 9 档」这个核心常量，Georgia 与界面数字同字体，黄条对应 h1 的高亮下划线；墨底保证在深浅任务栏都立得住。开发态窗口标题栏仍是 python.exe 图标（pywebview on Windows 不支持单独指定）
 - M7（用户 m03775）：录入页加「下一件」（保存后跳到下一部位，最后一个部位回角色页）；页面去掉全局滚动条，顶栏固定、侧栏与内容区各自滚动（base.css 的 body/html overflow:hidden + .shell 高度 calc(100vh - 60px)）；42 天目标线调研：docs/research/42天目标线方案.md + target_line_42d.py + set_assignment_mc.py，结论 p50 为原神 29 / 星铁 30 / 绝区零 37
 - M8（用户 m03945）：目标线改为现算 P75。核心 app/core/target.py（单部位「当前这件 vs 刷 R 次最好的那件」+ 按副本组贪心分配预算 + 卷积取分位）；预算 = 设置里的目标线天数（默认 42）× 每天体力 ÷ 20；设置项 default_target 换成 target_days；configs 表删 target_rolls（schema v3 迁移）；崩铁按副本内部位给 p_slot（外圈 1/4、内圈 1/2，app/data/games/hsr.json 的 slot_p）。零装备 42 天：原神 29 / 星铁 29 / 绝区零 39；配好主词条后 31/32 量级
 - M6（用户 m03074）：界面全量改用 Element Plus。五页与弹窗换成 el-table / el-form / el-select / el-radio-group / el-switch / el-progress / el-dialog / el-popconfirm / el-empty；全局只留令牌与 EP 主题覆盖（base.css 972 行 → 429 行），自研控件类与 76 条死 CSS 全部删除；抽了 ResultPanel（右侧结论面板）、SetMark（套装记号）、SubstatEditor（副词条表）三个共用组件。入口 348→208 行、配置 328→297 行
