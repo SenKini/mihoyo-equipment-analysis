@@ -29,16 +29,29 @@ def get(conn: sqlite3.Connection, character_id: int) -> dict | None:
     return _row(row) if row else None
 
 
-def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
-    """插入一行并返回它。"""
+def insert(conn: sqlite3.Connection, name: str, game: str) -> dict:
+    """插入一行，不自己提交；调用方负责事务。"""
     created_at = datetime.now(UTC).isoformat(timespec="seconds")
-    with conn:
-        cur = conn.execute(
-            "INSERT INTO characters (name, game, created_at) VALUES (?, ?, ?)",
-            (name, game, created_at),
-        )
+    cur = conn.execute(
+        "INSERT INTO characters (name, game, created_at) VALUES (?, ?, ?)",
+        (name, game, created_at),
+    )
     new_id = cur.lastrowid or 0
     return {"id": int(new_id), "name": name, "game": game, "created_at": created_at}
+
+
+def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
+    """插入一行并提交。"""
+    with conn:
+        return insert(conn, name, game)
+
+
+def find_by_name(conn: sqlite3.Connection, game: str, name: str) -> dict | None:
+    """按游戏 + 精确名字找角色；导入靠它判断新建还是覆盖。"""
+    row = conn.execute(
+        "SELECT * FROM characters WHERE game = ? AND name = ?", (game, name)
+    ).fetchone()
+    return _row(row) if row else None
 
 
 def rename(conn: sqlite3.Connection, character_id: int, name: str) -> None:

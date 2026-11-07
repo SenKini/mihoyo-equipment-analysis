@@ -15,7 +15,9 @@
 | app/relaunch.py | 解包目录含中文时改用纯英文 TEMP 重启自己（pythonnet 只认 ASCII 路径） | 不许无限重启：靠 EQUIPMENT_LEDGER_RELAUNCHED 标记 |
 | app/api/*.py | 路由与请求校验，前缀 /api/v1（meta characters config entry games overview settings） | 不许直接写 SQL，不许写概率公式 |
 | app/service/*.py | 编排：读 repo + 静态数据 → 调 core → 组装响应 DTO | 不许内含概率算法（那是 core 的） |
-| app/service/imports.py | 展柜快照 → 候选装备 → 预览 DTO / 按角色事务写库（FR-07） | 不许自己拼 URL、不许解析 HTTP 错误文本 |
+| app/service/imports.py | 展柜快照 → 候选装备（字段映射、跳件原因、套装代号） | 不许自己拼 URL、不许解析 HTTP 错误文本 |
+| app/service/import_preview.py | 候选装备 → 导入列表 DTO（新建/覆盖、导入前后条数） | 不许写库 |
+| app/service/import_write.py | 用户勾选后按角色事务整组覆盖 gear（FR-07） | 不许读网关、不许新建或删除角色、不许改配置 |
 | app/gateway/enka.py | 唯一对外出口：请求展柜接口、超时与 429/424/not_found 归一成错误码，返回原始 JSON | 不许写库、不许 import api/service/core、不许有业务判定 |
 | app/core/*.py | 纯函数：档数反推、词条数、P_hit、N50、成本、套装判定 | 不许 import db / api / web，不许有全局状态 |
 | app/db/*.py | 连接、schema 迁移、repo（按实体一个文件） | 不许 import api / service |
@@ -29,7 +31,7 @@
 
 Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排 →（app/db 读用户数据 + app/data 读静态数据）→ app/core 纯函数 → DTO → JSON → 视图渲染。
 
-展柜导入多一段外部来源：app/service/imports.py → app/gateway/enka.py（HTTPS 只读）→ 原始 JSON → imports 用 maps 归一化 → core 反推档数 → 预览返回；用户确认后才经 repo 写库。外部数据永远不直接进 core。
+展柜导入多一段外部来源：app/gateway/enka.py（HTTPS 只读）→ 原始 JSON → imports 用 maps 归一化 → core 反推档数 → import_preview 返回预览；用户勾选后由 import_write 经 repo 写库。外部数据永远不直接进 core。
 
 需要特别说明的节点：
 

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import pytest
 from app.gateway.enka import GatewayError
 from app.service import import_preview
 from fastapi.testclient import TestClient
@@ -10,7 +11,9 @@ def _payload() -> dict:
     return json.loads(Path("tests/fixtures/enka/hsr.json").read_text(encoding="utf-8"))
 
 
-def test_preview_marks_new_character_without_totals(client: TestClient, monkeypatch) -> None:
+def test_preview_marks_new_character_without_totals(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _payload())
     payload = client.get(
         "/api/v1/import/showcase", params={"game": "hsr", "uid": "101000001"}
@@ -24,7 +27,7 @@ def test_preview_marks_new_character_without_totals(client: TestClient, monkeypa
 
 
 def test_preview_overwrites_existing_and_shows_before_after(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     client.post("/api/v1/characters", json={"name": "遐蝶", "game": "hsr"})
     monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _payload())
@@ -37,7 +40,9 @@ def test_preview_overwrites_existing_and_shows_before_after(
     assert item["import_total"] > 0
 
 
-def test_preview_network_error_is_502_with_code(client: TestClient, monkeypatch) -> None:
+def test_preview_network_error_is_502_with_code(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
     def boom(game: str, uid: str) -> dict:
         raise GatewayError("network", "timeout")
 

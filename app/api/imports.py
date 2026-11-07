@@ -7,13 +7,37 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from app.api.deps import GAME_PATTERN, get_conn
 from app.service import import_preview as preview_service
+from app.service import import_write
 from app.service.errors import ShowcaseError
 
 router = APIRouter(tags=["import"])
 Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
+
+
+class SubstatIn(BaseModel):
+    id: str
+    value: float
+
+
+class PieceIn(BaseModel):
+    slot_id: str
+    set_code: str
+    main_stat_id: str
+    substats: list[SubstatIn] = Field(default_factory=list)
+
+
+class ImportCharacterIn(BaseModel):
+    name: str
+    pieces: list[PieceIn]
+
+
+class ImportIn(BaseModel):
+    game: str = Field(default="genshin", pattern=GAME_PATTERN)
+    characters: list[ImportCharacterIn] = Field(min_length=1)
 
 
 @router.get("/import/showcase", response_model=None)
@@ -26,3 +50,9 @@ def showcase(
         return preview_service.preview(conn, game, uid)
     except ShowcaseError as exc:
         return JSONResponse({"code": exc.code, "detail": str(exc)}, status_code=502)
+
+
+@router.post("/import")
+def import_showcase(payload: ImportIn, conn: Conn) -> dict:
+    items = [item.model_dump() for item in payload.characters]
+    return import_write.write(conn, payload.game, items)

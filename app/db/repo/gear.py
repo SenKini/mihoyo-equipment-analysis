@@ -69,3 +69,26 @@ def delete(conn: sqlite3.Connection, character_id: int, slot_id: str) -> None:
             "DELETE FROM gear WHERE character_id = ? AND slot_id = ?",
             (character_id, slot_id),
         )
+
+
+def replace_for(conn: sqlite3.Connection, character_id: int, pieces: list[dict]) -> None:
+    """整组覆盖：先清空该角色全部装备，再按件写入；不自己提交。"""
+    now = datetime.now(UTC).isoformat(timespec="seconds")
+    conn.execute("DELETE FROM gear WHERE character_id = ?", (character_id,))
+    for piece in pieces:
+        conn.execute(
+            """
+            INSERT INTO gear
+                (character_id, slot_id, set_code, main_stat_id, substats, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                character_id,
+                piece["slot_id"],
+                piece["set_code"],
+                piece["main_stat_id"],
+                json.dumps(piece["substats"], ensure_ascii=False),
+                now,
+                now,
+            ),
+        )

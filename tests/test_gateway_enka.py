@@ -1,5 +1,6 @@
 import json
 import urllib.error
+from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -58,7 +59,7 @@ class _Response:
         return self._body
 
 
-def _raise(exc: BaseException):
+def _raise(exc: BaseException) -> object:
     def fake(*args: object, **kwargs: object) -> object:
         raise exc
 
@@ -78,7 +79,7 @@ def _raise(exc: BaseException):
 def test_http_errors_become_codes(
     monkeypatch: pytest.MonkeyPatch, code: int, expected: str
 ) -> None:
-    exc = urllib.error.HTTPError("https://x", code, "err", {}, None)
+    exc = urllib.error.HTTPError("https://x", code, "err", Message(), None)
     monkeypatch.setattr(enka.urllib.request, "urlopen", _raise(exc))
     with pytest.raises(enka.GatewayError) as info:
         enka._get_json("https://x", 1.0)

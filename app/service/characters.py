@@ -9,7 +9,7 @@ from app.db.repo import configs as configs_repo
 from app.service.errors import CharacterNotFoundError, InvalidInputError
 
 
-def _clean_name(name: str) -> str:
+def clean_name(name: str) -> str:
     cleaned = name.strip()
     if not cleaned:
         raise InvalidInputError("角色名不能为空")
@@ -35,7 +35,7 @@ def get(conn: sqlite3.Connection, character_id: int) -> dict:
 
 def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
     """建角色：存名字与所属游戏，并建一份空配置（主词条、期望词条都等用户填）。"""
-    character = repo.create(conn, _clean_name(name), game)
+    character = repo.create(conn, clean_name(name), game)
     configs_repo.upsert(conn, int(character["id"]), {}, [], {})
     return character
 
@@ -43,7 +43,7 @@ def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
 def rename(conn: sqlite3.Connection, character_id: int, name: str) -> dict:
     """改名，返回更新后的角色。"""
     get(conn, character_id)
-    repo.rename(conn, character_id, _clean_name(name))
+    repo.rename(conn, character_id, clean_name(name))
     return get(conn, character_id)
 
 
