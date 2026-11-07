@@ -1,0 +1,13 @@
+{
+  "player": {
+    "uid": "101000001",
+    "nickname": "开拓者"
+  },
+  "characters": [
+    {
+      "id": "1308",
+      "name": "穹",
+      "relics": []
+    }
+  ]
+}

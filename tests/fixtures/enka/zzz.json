@@ -1,0 +1,20 @@
+{
+  "uid": "100000001",
+  "ttl": 60,
+  "PlayerInfo": {
+    "SocialDetail": {
+      "ProfileDetail": {
+        "Uid": "100000001",
+        "Nickname": "绳匠"
+      }
+    },
+    "ShowcaseDetail": {
+      "AvatarList": [
+        {
+          "Id": 1011,
+          "EquippedList": []
+        }
+      ]
+    }
+  }
+}
