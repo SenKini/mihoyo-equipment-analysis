@@ -68,6 +68,8 @@ body {
   font: 14px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
   min-width: 1120px;
+  /* 页面本身不滚：顶栏固定，滚动只发生在侧栏与内容区内部 */
+  overflow: hidden;
 }
 h1,
 h2,
@@ -109,11 +111,15 @@ p {
 .shell {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  min-height: calc(100vh - 60px);
+  /* 顶栏之外的高度，正好填满窗口；两栏各自滚动，页面不出现全局滚动条 */
+  height: calc(100vh - 60px);
+  overflow: hidden;
 }
 .rail {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   border-right: 1px solid var(--line);
   padding-top: 26px;
 }
@@ -187,6 +193,8 @@ p {
 .main {
   padding: 38px 44px 44px;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
 }
 h1.lede {
   font-size: 38px;

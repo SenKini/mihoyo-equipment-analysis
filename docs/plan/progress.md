@@ -5,12 +5,13 @@
 
 ## 当前
 
-- 里程碑：M1–M5 全部交付；之后按用户 m03074 做了一轮界面重构（M6）
-- 当前切片：M6 收尾——EP 重构已实现并验证，等用户看新界面
+- 里程碑：M1–M5 全部交付；M6 界面重构完成；M7 体验修正进行中
+- 当前切片：M7（用户 m03775）——录入页加「下一件」、去掉全局滚动条已实现；42 天默认目标线处在调研（只出文档与脚本，未改需求）
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M7（用户 m03775）：录入页加「下一件」（保存后跳到下一部位，最后一个部位回角色页）；页面去掉全局滚动条，顶栏固定、侧栏与内容区各自滚动（base.css 的 body/html overflow:hidden + .shell 高度 calc(100vh - 60px)）；42 天目标线调研：docs/research/42天目标线方案.md + target_line_42d.py + set_assignment_mc.py，结论 p50 为原神 29 / 星铁 30 / 绝区零 37
 - M6（用户 m03074）：界面全量改用 Element Plus。五页与弹窗换成 el-table / el-form / el-select / el-radio-group / el-switch / el-progress / el-dialog / el-popconfirm / el-empty；全局只留令牌与 EP 主题覆盖（base.css 972 行 → 429 行），自研控件类与 76 条死 CSS 全部删除；抽了 ResultPanel（右侧结论面板）、SetMark（套装记号）、SubstatEditor（副词条表）三个共用组件。入口 348→208 行、配置 328→297 行
 - M6 换回 EP 的理由与代价见 ADR-0003；EP 弹窗必须加 v-if="modelValue"，否则后台窗口里遮罩关不掉
 - M6 验证：五页 + 三游戏页签 + 录入选部位/加删副词条/改读法 + 配置改目标线 + 设置保存 + 添加角色弹窗全走了一遍；npm run check、scripts/check.ps1（71 条 pytest）、npm run build、PyInstaller onefile 全绿；打包产物用 --dev 起过，/api/v1/meta 与 /assets/*.js 都正常，data/ 与 logs/ 建在 exe 同目录
@@ -53,6 +54,7 @@
 
 ## 下一步
 
+0. 等用户确认 42 天目标线的口径（p50、29/30/37）后再改 FR-01 与设置页
 1. 用户看一眼新界面（EP 版），确认视觉与交互口径没走样
 2. 用户在真实 Windows 环境双击 dist\词条台账.exe 验收（本会话沙箱下 onefile 无法解包到工作区外，只能在用户机器上做）
 3. 按验收反馈决定是否补「改 TEMP」的手动说明或换 PyInstaller 的 runtime_tmpdir

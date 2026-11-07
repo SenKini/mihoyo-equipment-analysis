@@ -79,6 +79,25 @@ async function save(): Promise<void> {
   }
 }
 
+function nextSlot(): { slot_id: string } | null {
+  const list = detail.value?.analysis.slots ?? [];
+  const index = list.findIndex((row) => row.slot_id === store.slotId);
+  return index >= 0 && index + 1 < list.length ? list[index + 1] : null;
+}
+
+async function saveAndNext(): Promise<void> {
+  await store.save();
+  if (!store.saved) return;
+  await characters.load();
+  const next = nextSlot();
+  if (!next) {
+    void router.push("/character/" + props.id);
+    return;
+  }
+  // 用 query 驱动：watch 会重新读详情并按新部位铺开草稿
+  void router.replace({ path: route.path, query: { slot: next.slot_id } });
+}
+
 async function remove(): Promise<void> {
   await store.removeGear();
   if (store.saved) {
@@ -157,6 +176,7 @@ async function remove(): Promise<void> {
 
       <div class="actions">
         <el-button type="primary" :loading="store.busy" @click="save">保存</el-button>
+        <el-button :disabled="store.busy" @click="saveAndNext">下一件</el-button>
         <el-popconfirm
           v-if="detail.gear.some((row) => row.slot_id === store.slotId)"
           title="删掉这件？不可恢复。"
