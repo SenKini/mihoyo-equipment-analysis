@@ -2,6 +2,7 @@
 import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 
+import type { OverviewRow } from "../api/types";
 import { formatAmount, formatRate } from "../lib/format";
 import { useCharactersStore } from "../stores/characters";
 import { useSettingsStore } from "../stores/settings";
@@ -23,17 +24,29 @@ const axisMax = computed(() => {
   const worst = Math.max(0, ...store.overview.map((row) => row.cheapest?.stamina ?? 0));
   return Math.max(100, Math.ceil(worst / 100) * 100);
 });
-const ticks = computed(() =>
-  [0, 0.25, 0.5, 0.75, 1].map((part) => Math.round(axisMax.value * part)),
-);
-function width(stamina: number | null): number {
+
+function percent(stamina: number | null | undefined): number {
   if (!stamina) return 0;
   return Math.min(100, (stamina / axisMax.value) * 100);
 }
-function daysFor(stamina: number | null): string {
+
+function runsText(row: OverviewRow): string {
+  if (!row.cheapest?.runs) return "—";
+  return Math.round(row.cheapest.runs) + " 次";
+}
+
+function daysFor(stamina: number | null | undefined): string {
   const daily = settings.values.daily_stamina;
   if (!stamina || daily <= 0) return "—";
-  return `${Math.ceil(stamina / daily)} 天`;
+  return Math.ceil(stamina / daily) + " 天";
+}
+
+function openRow(row: OverviewRow): void {
+  void router.push("/character/" + row.id);
+}
+
+function rowClass({ row }: { row: OverviewRow }): string {
+  return row === picked.value ? "pick" : "";
 }
 </script>
 
@@ -55,60 +68,53 @@ function daysFor(stamina: number | null): string {
       <span class="meta">横向为期望体力</span>
     </div>
 
-    <div v-if="store.overview.length === 0" class="empty">
-      <p>左侧点「+ 添加角色」，只填名字；再录入装备，这里就会排出先后。</p>
-      <button type="button" class="btn" @click="ui.addCharacterOpen = true">+ 添加角色</button>
-    </div>
+    <el-empty v-if="store.overview.length === 0" description="还没有角色">
+      <el-button type="primary" @click="ui.addCharacterOpen = true">+ 添加角色</el-button>
+    </el-empty>
 
-    <div v-else class="chart">
-      <div class="axis">
-        <span class="cap">#</span>
-        <span class="cap">角色 · 最便宜部位</span>
-        <span class="scale">
-          <i v-for="(tick, index) in ticks" :key="tick" :style="{ left: index * 25 + '%' }">{{
-            tick
-          }}</i>
-        </span>
-        <span class="cap hit">单次命中</span>
-        <span class="cap cost">期望体力</span>
-      </div>
-
-      <button
-        v-for="(row, index) in store.overview"
-        :key="row.id"
-        type="button"
-        class="row"
-        :class="{ pick: row === picked }"
-        @click="router.push(`/character/${row.id}`)"
-      >
-        <span class="rank">{{ index + 1 }}</span>
-        <span class="target">
-          <span class="t">
+    <el-table v-else :data="store.overview" :row-class-name="rowClass" @row-click="openRow">
+      <el-table-column type="index" label="#" width="60" />
+      <el-table-column label="角色 · 最便宜部位" min-width="260">
+        <template #default="{ row }">
+          <div class="who-line">
             <b>{{ row.name }}</b>
-            <span v-if="row === picked" class="tag">建议先补</span>
-          </span>
-          <span v-if="row.cheapest" class="d">
+            <el-tag v-if="row === picked" size="small" effect="dark" disable-transitions>
+              建议先补
+            </el-tag>
+          </div>
+          <div v-if="row.cheapest" class="where">
             {{ row.cheapest.label }} · {{ row.cheapest.main_label }}
-          </span>
-          <span v-else class="d">还没录装备，点进去录一件</span>
-        </span>
-        <span class="bar">
-          <span class="fill" :style="{ width: width(row.cheapest?.stamina ?? null) + '%' }" />
-          <span class="cap" :style="{ left: width(row.cheapest?.stamina ?? null) + '%' }" />
-        </span>
-        <span class="hit">
-          {{ formatRate(row.cheapest?.p_hit) }}
-          <small>{{ row.total_rolls }} / {{ row.target_rolls }} 条</small>
-        </span>
-        <span class="cost">
-          {{ formatAmount(row.cheapest?.stamina) }}
-          <small v-if="row.cheapest"
-            >{{ Math.round(row.cheapest.runs ?? 0) || "—" }} 次 ·
-            {{ daysFor(row.cheapest.stamina) }}</small
-          >
-        </span>
-      </button>
-    </div>
+          </div>
+          <div v-else class="where">还没录装备，点进去录一件</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="期望体力" min-width="240">
+        <template #default="{ row }">
+          <el-progress
+            :percentage="percent(row.cheapest?.stamina)"
+            :show-text="false"
+            :stroke-width="6"
+            color="#121a17"
+          />
+          <div v-if="row.cheapest" class="bar-note">
+            <span>{{ formatAmount(row.cheapest.stamina) }} 体力</span>
+            <span>{{ runsText(row) }} · {{ daysFor(row.cheapest.stamina) }}</span>
+          </div>
+          <div v-else class="bar-note"><span>还没录装备</span></div>
+        </template>
+      </el-table-column>
+      <el-table-column label="单次命中" width="110" align="right">
+        <template #default="{ row }">
+          <span class="mono">{{ formatRate(row.cheapest?.p_hit) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="词条进度" width="130" align="right">
+        <template #default="{ row }">
+          <span class="mono">{{ row.total_rolls }} / {{ row.target_rolls }}</span>
+          <div class="bar-note">缺 {{ Math.max(0, row.target_rolls - row.total_rolls) }} 条</div>
+        </template>
+      </el-table-column>
+    </el-table>
   </section>
 
   <div class="note">
@@ -122,25 +128,26 @@ function daysFor(stamina: number | null): string {
 </template>
 
 <style scoped>
-.empty {
-  padding: 26px 0;
+.who-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.who-line b {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.where {
+  font-size: 11.5px;
   color: var(--ink3);
-  font-size: 13.5px;
+  margin-top: 3px;
 }
-.empty p {
-  margin: 0 0 14px;
-}
-.row {
-  width: 100%;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-.row:hover .rank {
-  color: var(--ink);
+.bar-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink3);
 }
 </style>

@@ -2,6 +2,9 @@
 import { computed, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import type { SlotAnalysis } from "../api/types";
+import ResultPanel from "../components/ResultPanel.vue";
+import SetMark from "../components/SetMark.vue";
 import { formatAmount, formatRate } from "../lib/format";
 import { useCharactersStore } from "../stores/characters";
 
@@ -20,19 +23,37 @@ const parts = computed(() => {
   const slot = cheapestSlot.value;
   if (!slot) return [];
   return [
-    { label: "套装位 p_set", value: slot.p_set },
-    { label: "部位 p_slot", value: slot.p_slot },
-    { label: "主词条 p_main", value: slot.p_main },
-    { label: "词条达标 P_sub", value: slot.p_sub },
+    { label: "套装位 p_set", value: slot.p_set ?? 0 },
+    { label: "部位 p_slot", value: slot.p_slot ?? 0 },
+    { label: "主词条 p_main", value: slot.p_main ?? 0 },
+    { label: "词条达标 P_sub", value: slot.p_sub ?? 0 },
   ];
 });
-
-function setMark(slot: { set_code: string | null }): string {
-  return slot.set_code ?? "·";
-}
+const rows = computed(() => {
+  const a = analysis.value;
+  if (!a) return [];
+  return [
+    { label: "已录入部位", value: a.filled_slots + " / " + a.slot_count },
+    { label: "百分制评分", value: a.score },
+    { label: "最便宜的一件", value: a.cheapest?.label ?? "—" },
+    { label: "期望体力", value: formatAmount(a.cheapest?.stamina ?? 0) },
+  ];
+});
+const verdict = computed(() => {
+  const gap = analysis.value?.gap ?? 0;
+  return gap === 0 ? "已到目标线" : "还差 " + gap + " 条";
+});
 
 function openSlot(slotId: string): void {
-  void router.push({ path: `/entry/${props.id}`, query: { slot: slotId } });
+  void router.push({ path: "/entry/" + props.id, query: { slot: slotId } });
+}
+
+function rowClass({ row }: { row: SlotAnalysis }): string {
+  return row.current != null && row.slot_id === analysis.value?.cheapest?.slot_id ? "pick" : "";
+}
+
+function percent(current: number | null | undefined): number {
+  return ((current ?? 0) / 9) * 100;
 }
 
 watch(
@@ -44,7 +65,13 @@ watch(
 
 <template>
   <p v-if="store.detailLoading && !detail" class="hint">正在读这个角色…</p>
-  <p v-else-if="store.detailError" class="hint">{{ store.detailError }}</p>
+  <el-alert
+    v-else-if="store.detailError"
+    :title="store.detailError"
+    type="error"
+    :closable="false"
+    show-icon
+  />
 
   <template v-else-if="detail && analysis">
     <h1 class="lede">
@@ -67,138 +94,120 @@ watch(
           >
         </div>
 
-        <div class="chead">
-          <span>部位</span>
-          <span>主词条</span>
-          <span>词条数</span>
-          <span>单次命中</span>
-          <span>期望次数</span>
-          <span>期望体力</span>
-        </div>
-
-        <div
-          v-for="slot in analysis.slots"
-          :key="slot.slot_id"
-          class="crow"
-          :class="{ pick: slot.current != null && slot.slot_id === analysis.cheapest?.slot_id }"
-          role="button"
-          tabindex="0"
-          @click="openSlot(slot.slot_id)"
-          @keyup.enter="openSlot(slot.slot_id)"
-          @keyup.space.prevent="openSlot(slot.slot_id)"
+        <el-table
+          :data="analysis.slots"
+          :row-class-name="rowClass"
+          @row-click="openSlot($event.slot_id)"
         >
-          <span class="part">
-            <span
-              class="setmark"
-              :class="{ free: slot.set_role === 'free', none: !slot.set_code }"
-              >{{ setMark(slot) }}</span
-            >
-            {{ slot.label }}
-            <span class="pm">{{ slot.main_label || "未设" }}</span>
-          </span>
-          <span class="prog">
-            <span class="track">
-              <span class="f" :style="{ width: ((slot.current ?? 0) / 9) * 100 + '%' }" />
-            </span>
-            <span class="figs">
-              <b>{{ slot.current ?? 0 }}</b> 条
-              <span v-if="slot.current == null">· 未录入</span>
-            </span>
-          </span>
-          <span class="num">{{ formatRate(slot.p_hit ?? 0) }}</span>
-          <span class="num">
-            {{ slot.runs == null ? "—" : Math.round(slot.runs) }}
-            <small v-if="slot.runs != null">次</small>
-          </span>
-          <span class="num">
-            {{ formatAmount(slot.stamina ?? 0) }}
-            <small v-if="slot.stamina != null">体力</small>
-          </span>
-        </div>
+          <el-table-column label="部位" min-width="200">
+            <template #default="{ row }">
+              <div class="part">
+                <SetMark :code="row.set_code" :free="row.set_role === 'free'" />
+                <b>{{ row.label }}</b>
+              </div>
+              <div class="pm">{{ row.main_label || "未设" }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column label="词条数" min-width="170">
+            <template #default="{ row }">
+              <el-progress
+                :percentage="percent(row.current)"
+                :show-text="false"
+                :stroke-width="6"
+                color="#121a17"
+              />
+              <div class="figs">
+                <b>{{ row.current ?? 0 }}</b> 条
+                <span v-if="row.current == null">· 未录入</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="单次命中" width="100" align="right">
+            <template #default="{ row }">
+              <span class="mono">{{ formatRate(row.p_hit ?? 0) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="期望次数" width="96" align="right">
+            <template #default="{ row }">
+              <span class="mono">{{ row.runs == null ? "—" : Math.round(row.runs) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="期望体力" width="110" align="right">
+            <template #default="{ row }">
+              <span class="mono">{{ formatAmount(row.stamina ?? 0) }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
 
-        <p class="foot">
-          <span>算不出成本的部位：主词条没配，或这件还没录入。</span>
-        </p>
+        <p class="foot">算不出成本的部位：主词条没配，或这件还没录入。</p>
       </section>
 
-      <aside class="res">
-        <span class="lab">当前练度</span>
-        <p class="big">
-          {{ analysis.total_rolls }}<small>/ 目标 {{ analysis.target_rolls }} 条</small>
-        </p>
-        <p class="verdict">
-          {{ analysis.gap === 0 ? "已到目标线" : `还差 ${analysis.gap} 条` }}
-        </p>
-
-        <div class="rrow">
-          <span>已录入部位</span><b>{{ analysis.filled_slots }} / {{ analysis.slot_count }}</b>
-        </div>
-        <div class="rrow">
-          <span>百分制评分</span><b>{{ analysis.score }}</b>
-        </div>
-        <div class="rrow">
-          <span>最便宜的一件</span><b>{{ analysis.cheapest?.label ?? "—" }}</b>
-        </div>
-        <div class="rrow">
-          <span>期望体力</span>
-          <b>{{ formatAmount(analysis.cheapest?.stamina ?? 0) }}</b>
-        </div>
-
+      <ResultPanel
+        label="当前练度"
+        :value="analysis.total_rolls"
+        :suffix="'/ 目标 ' + analysis.target_rolls + ' 条'"
+        :verdict="verdict"
+        :rows="rows"
+      >
         <div v-if="cheapestSlot" class="fml">
           <span class="lab">单次命中怎么来的</span>
           <div v-for="part in parts" :key="part.label" class="fbar">
             <span>{{ part.label }}</span>
-            <i><b :style="{ width: (part.value ?? 0) * 100 + '%' }" /></i>
-            <em>{{ formatRate(part.value) }}</em>
+            <el-progress
+              :percentage="part.value * 100"
+              :show-text="false"
+              :stroke-width="3"
+              color="#121a17"
+            />
+            <em class="mono">{{ formatRate(part.value) }}</em>
           </div>
           <div class="ftot">
             <span>四项相乘</span>
-            <b>{{ formatRate(cheapestSlot.p_hit) }}</b>
+            <b class="mono">{{ formatRate(cheapestSlot.p_hit) }}</b>
           </div>
         </div>
 
         <div class="actions">
-          <button type="button" class="btn" @click="router.push(`/entry/${props.id}`)">
-            录入装备
-          </button>
-          <button type="button" class="btn ghost" @click="router.push(`/config/${props.id}`)">
-            角色配置
-          </button>
+          <el-button type="primary" @click="router.push('/entry/' + props.id)">录入装备</el-button>
+          <el-button @click="router.push('/config/' + props.id)">角色配置</el-button>
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   </template>
 
-  <p v-else class="hint">这个角色不存在，可能已经被删了。</p>
+  <el-empty v-else description="这个角色不存在，可能已经被删了" />
 </template>
 
 <style scoped>
-.chead {
-  grid-template-columns: 96px 132px minmax(170px, 1fr) 78px 78px 96px;
+.hint {
+  font-size: 13px;
+  color: var(--ink2);
 }
-.crow {
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--line-soft);
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
+.part {
+  display: flex;
+  align-items: center;
 }
-.crow:hover .part {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.part b {
+  font-size: 14.5px;
+  font-weight: 600;
 }
-.crow .part .pm {
-  display: block;
-}
-.crow .pm {
+.pm {
   font-size: 11.5px;
   color: var(--ink3);
+  margin-top: 3px;
+}
+.figs {
+  margin-top: 6px;
+  font-family: var(--num);
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+.figs b {
+  color: var(--ink);
+  font-weight: 400;
 }
 .foot {
-  display: block;
-  margin-top: 18px;
+  margin-top: 16px;
   font-size: 11.5px;
   color: var(--ink3);
 }
@@ -220,21 +229,9 @@ watch(
   font-size: 11.5px;
   color: var(--ink3);
 }
-.fbar i {
-  display: block;
-  height: 3px;
-  background: var(--line-soft);
-}
-.fbar i b {
-  display: block;
-  height: 3px;
-  background: var(--ink);
-}
 .fbar em {
   font-style: normal;
   text-align: right;
-  font-family: var(--num);
-  font-variant-numeric: tabular-nums;
 }
 .ftot {
   display: flex;
@@ -246,8 +243,7 @@ watch(
   font-size: 12.5px;
 }
 .ftot b {
-  font-family: var(--num);
   font-size: 16px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 400;
 }
 </style>

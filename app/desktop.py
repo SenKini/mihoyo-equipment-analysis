@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import socket
+import sys
 import threading
 import time
-from collections.abc import Callable
 from typing import Any
 
 import uvicorn
+from uvicorn.config import LOGGING_CONFIG
 
 DEV_PORT = 8731
 
@@ -20,10 +21,25 @@ def free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def start_server(app: Callable[..., Any], port: int) -> uvicorn.Server:
+def server_config(app: Any, port: int) -> uvicorn.Config:
+    """uvicorn 配置；无控制台（打包态窗口程序）时不装它那套彩色日志。
+
+    默认日志配置里的格式化器会调 sys.stdout.isatty()，而窗口程序没有 stdout，
+    uvicorn 起服务时会直接抛 AttributeError。关掉它，日志走我们自己的文件。
+    """
+    log_config = None if sys.stdout is None else LOGGING_CONFIG
+    return uvicorn.Config(
+        app,
+        host="127.0.0.1",
+        port=port,
+        log_level="warning",
+        log_config=log_config,
+    )
+
+
+def start_server(app: Any, port: int) -> uvicorn.Server:
     """后台线程跑 uvicorn；返回 server 以便退出时优雅关闭。"""
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning")
-    server = uvicorn.Server(config)
+    server = uvicorn.Server(server_config(app, port))
     threading.Thread(target=server.run, daemon=True, name="uvicorn").start()
     return server
 

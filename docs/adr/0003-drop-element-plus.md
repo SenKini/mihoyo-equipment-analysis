@@ -1,6 +1,6 @@
 # ADR-0003 去掉 Element Plus，界面用自带的纸质样式
 
-- 状态：已采纳
+- 状态：已废弃（由 [ADR-0004](0004-adopt-element-plus.md) 取代）
 - 日期：2026-11-07
 - 影响：`web/package.json`、`web/src/main.ts`、`web/src/components/AddCharacterDialog.vue`、`docs/plan/architecture.md`
 

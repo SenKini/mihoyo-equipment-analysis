@@ -38,8 +38,14 @@ def _parse(argv: list[str] | None) -> argparse.Namespace:
 
 
 def _say(message: str) -> int:
-    """记录并告知用户；没有控制台时补一个对话框。"""
+    """记录并告知用户；没有控制台时补一个对话框。
+
+    窗口程序（打包态）里 sys.stderr 是 None，不能再往它写，也不能问它 isatty。
+    """
     logging.error(message)
+    if sys.stderr is None:
+        show_error(message)
+        return 1
     print(f"[{APP_NAME}] {message}", file=sys.stderr)
     if not sys.stderr.isatty():
         show_error(message)

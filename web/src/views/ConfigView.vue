@@ -3,6 +3,9 @@ import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { charactersApi } from "../api/characters";
+import type { MainStat } from "../api/types";
+import ResultPanel from "../components/ResultPanel.vue";
+import SetMark from "../components/SetMark.vue";
 import { useCharactersStore } from "../stores/characters";
 import { useConfigStore } from "../stores/config";
 
@@ -21,16 +24,26 @@ const setGroups = computed(() => {
   }
   return [...counts.entries()].map(([code, count]) => ({ code, count }));
 });
+const rows = computed(() => {
+  const a = detail.value?.analysis;
+  if (!a) return [];
+  return [
+    { label: "计入词条", value: store.counted.length + " 种" },
+    { label: "已录部位", value: a.filled_slots + " / " + a.slot_count },
+  ];
+});
+const verdict = computed(() => {
+  const total = detail.value?.analysis.total_rolls ?? 0;
+  return store.target > total ? "还差 " + (store.target - total) + " 条" : "已到目标线";
+});
 
 const nameDraft = ref("");
 const notice = ref("");
-const deleting = ref(false);
 
 watch(
   () => props.id,
   async (id) => {
     notice.value = "";
-    deleting.value = false;
     await characters.loadDetail(Number(id));
     if (characters.detail) {
       await store.open(characters.detail);
@@ -43,9 +56,12 @@ watch(
   { immediate: true },
 );
 
-function onTargetInput(event: Event): void {
-  const value = Number((event.target as HTMLInputElement).value);
-  store.setTarget(Number.isFinite(value) ? Math.trunc(value) : 0);
+function mainsOf(slotId: string): MainStat[] {
+  return store.gameData?.slots.find((row) => row.id === slotId)?.main_stats ?? [];
+}
+
+function onTargetInput(value: number | undefined): void {
+  store.setTarget(Number.isFinite(value) ? Math.trunc(value as number) : 0);
 }
 
 async function save(): Promise<void> {
@@ -53,22 +69,22 @@ async function save(): Promise<void> {
   if (store.saved) {
     await characters.loadDetail(Number(props.id));
     await characters.load();
-    router.push(`/character/${props.id}`);
+    void router.push("/character/" + props.id);
   }
 }
 
 async function rename(): Promise<void> {
-  const name = nameDraft.value.trim();
-  if (!name) {
+  const next = nameDraft.value.trim();
+  if (!next) {
     notice.value = "角色名不能为空";
     return;
   }
-  if (name.length > 20) {
+  if (next.length > 20) {
     notice.value = "角色名最多 20 个字";
     return;
   }
   try {
-    const updated = await charactersApi.rename(Number(props.id), name);
+    const updated = await charactersApi.rename(Number(props.id), next);
     nameDraft.value = updated.name;
     notice.value = "已改名";
     await characters.loadDetail(Number(props.id));
@@ -83,10 +99,9 @@ async function removeCharacter(): Promise<void> {
   try {
     await charactersApi.remove(Number(props.id));
     await characters.load();
-    router.push("/");
+    void router.push("/");
   } catch (error) {
     notice.value = (error as Error).message;
-    deleting.value = false;
   }
 }
 </script>
@@ -95,94 +110,96 @@ async function removeCharacter(): Promise<void> {
   <h1 class="lede">{{ detail?.character.name ?? "角色" }} <em>· 配置</em></h1>
   <p class="sub">目标线决定缺口，主词条决定能不能命中，期望词条决定哪些副词条算数。</p>
 
-  <div v-if="!detail" class="hint">
-    {{ characters.detailError || "正在读这个角色…" }}
-  </div>
+  <el-alert
+    v-if="!detail"
+    :title="characters.detailError || '正在读这个角色…'"
+    type="info"
+    :closable="false"
+    show-icon
+  />
 
   <div v-else class="split">
     <section>
-      <div class="frow">
-        <label>角色</label>
-        <div class="chips namerow">
-          <input v-model="nameDraft" class="inp text" maxlength="20" aria-label="角色名" />
-          <button type="button" class="btn ghost sm" @click="rename">改名</button>
-        </div>
-      </div>
+      <el-form label-width="88px" label-position="left" class="form">
+        <el-form-item label="角色名">
+          <div class="namerow">
+            <el-input v-model="nameDraft" maxlength="20" aria-label="角色名" />
+            <el-button @click="rename">改名</el-button>
+          </div>
+        </el-form-item>
 
-      <div class="frow">
-        <label>目标线</label>
-        <div class="chips">
-          <button
-            v-for="preset in presets"
-            :key="preset"
-            type="button"
-            class="chip"
-            :aria-pressed="store.target === preset"
-            @click="store.setTarget(preset)"
-          >
-            {{ preset }} 条
-          </button>
-          <input
-            class="inp"
-            type="number"
-            min="1"
-            max="60"
-            step="1"
-            :value="store.target"
-            aria-label="自定义目标线"
-            @input="onTargetInput"
-          />
-        </div>
-      </div>
+        <el-form-item label="目标线">
+          <div class="rowline">
+            <el-radio-group :model-value="store.target" @change="onTargetInput($event as number)">
+              <el-radio-button v-for="preset in presets" :key="preset" :value="preset">
+                {{ preset }} 条
+              </el-radio-button>
+            </el-radio-group>
+            <el-input-number
+              :model-value="store.target"
+              :min="1"
+              :max="60"
+              :step="1"
+              controls-position="right"
+              @change="onTargetInput($event)"
+            />
+          </div>
+        </el-form-item>
 
-      <div class="frow">
-        <label>套装达成</label>
-        <div class="chips">
-          <span v-for="group in setGroups" :key="group.code" class="chip" aria-pressed="true">
-            <span class="setmark">{{ group.code }}</span
-            >{{ group.count }} 件
-          </span>
-          <span v-if="setGroups.length === 0" class="note-sm">还没录装备</span>
-        </div>
-      </div>
+        <el-form-item label="套装达成">
+          <div class="rowline">
+            <template v-if="setGroups.length">
+              <el-tag
+                v-for="group in setGroups"
+                :key="group.code"
+                size="large"
+                effect="plain"
+                disable-transitions
+              >
+                <SetMark :code="group.code" />{{ group.count }} 件
+              </el-tag>
+            </template>
+            <span v-else class="muted">还没录装备</span>
+          </div>
+        </el-form-item>
+      </el-form>
 
       <div class="block">
         <div class="rulehead">
           <h2>部位主词条</h2>
           <span class="meta">按当前游戏的池子</span>
         </div>
-        <div v-for="slot in detail.analysis.slots" :key="slot.slot_id" class="erow">
-          <span class="nm">{{ slot.label }}</span>
-          <span class="selbox">
-            <select
-              :value="store.mains[slot.slot_id] ?? ''"
-              :disabled="
-                (store.gameData?.slots.find((row) => row.id === slot.slot_id)?.main_stats.length ??
-                  0) < 2
-              "
-              @change="store.setMain(slot.slot_id, ($event.target as HTMLSelectElement).value)"
-            >
-              <option
-                v-if="
-                  (store.gameData?.slots.find((row) => row.id === slot.slot_id)?.main_stats
-                    .length ?? 0) > 1
-                "
-                value=""
+        <el-table :data="detail.analysis.slots" class="plain">
+          <el-table-column label="部位" width="120">
+            <template #default="{ row }">
+              <SetMark :code="row.set_code" :free="row.set_role === 'free'" />{{ row.label }}
+            </template>
+          </el-table-column>
+          <el-table-column label="主词条">
+            <template #default="{ row }">
+              <el-select
+                :model-value="store.mains[row.slot_id] ?? ''"
+                :disabled="mainsOf(row.slot_id).length < 2"
+                placeholder="未设"
+                style="width: 240px"
+                @change="store.setMain(row.slot_id, $event as string)"
               >
-                未设
-              </option>
-              <option
-                v-for="stat in store.gameData?.slots.find((row) => row.id === slot.slot_id)
-                  ?.main_stats ?? []"
-                :key="stat.id"
-                :value="stat.id"
-              >
-                {{ stat.label }}
-              </option>
-            </select>
-          </span>
-          <span class="cnt">{{ slot.current ?? 0 }}<em>条</em></span>
-        </div>
+                <el-option v-if="mainsOf(row.slot_id).length > 1" label="未设" value="" />
+                <el-option
+                  v-for="stat in mainsOf(row.slot_id)"
+                  :key="stat.id"
+                  :label="stat.label"
+                  :value="stat.id"
+                />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="当前条数" width="110" align="right">
+            <template #default="{ row }">
+              <span class="mono">{{ row.current ?? 0 }} 条</span>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
 
       <div class="block">
@@ -190,72 +207,74 @@ async function removeCharacter(): Promise<void> {
           <h2>期望词条</h2>
           <span class="meta">打勾的才计入词条数</span>
         </div>
-        <div class="ehead"><span>词条</span><span>说明</span><span>计入</span></div>
-        <div v-for="stat in store.gameData?.substats ?? []" :key="stat.id" class="erow">
-          <span class="nm">{{ stat.label }}</span>
-          <span class="u">副词条池</span>
-          <button
-            type="button"
-            class="yn"
-            :class="{ off: !store.isCounted(stat.id) }"
-            @click="store.toggleCounted(stat.id)"
-          >
-            {{ store.isCounted(stat.id) ? "计入" : "不计入" }}
-          </button>
-        </div>
+        <el-table :data="store.gameData?.substats ?? []" class="plain">
+          <el-table-column label="词条" prop="label" width="150" />
+          <el-table-column label="计入" width="110" align="right">
+            <template #default="{ row }">
+              <el-switch
+                :model-value="store.isCounted(row.id)"
+                @change="store.toggleCounted(row.id)"
+              />
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
 
-      <p v-if="store.error" class="hint">{{ store.error }}</p>
-      <p v-if="notice" class="hint">{{ notice }}</p>
+      <el-alert
+        v-if="store.error"
+        :title="store.error"
+        type="error"
+        :closable="false"
+        show-icon
+        class="form-alert"
+      />
+      <el-alert
+        v-if="notice"
+        :title="notice"
+        type="success"
+        :closable="false"
+        show-icon
+        class="form-alert"
+      />
 
       <div class="actions">
-        <button type="button" class="btn" :disabled="store.busy" @click="save">保存配置</button>
-        <button type="button" class="btn ghost" @click="router.push(`/character/${props.id}`)">
-          返回
-        </button>
-        <button v-if="!deleting" type="button" class="btn ghost" @click="deleting = true">
-          删除角色
-        </button>
-        <template v-else>
-          <span class="hint">删掉这个角色和全部装备？不可恢复。</span>
-          <button type="button" class="btn" :disabled="store.busy" @click="removeCharacter">
-            确认删除
-          </button>
-          <button type="button" class="btn ghost" @click="deleting = false">取消</button>
-        </template>
+        <el-button type="primary" :loading="store.busy" @click="save">保存配置</el-button>
+        <el-button @click="router.push('/character/' + props.id)">返回</el-button>
+        <el-popconfirm
+          title="删掉这个角色和全部装备？不可恢复。"
+          confirm-button-text="确认删除"
+          cancel-button-text="取消"
+          @confirm="removeCharacter"
+        >
+          <template #reference>
+            <el-button type="danger" plain>删除角色</el-button>
+          </template>
+        </el-popconfirm>
       </div>
     </section>
 
-    <aside class="res">
-      <span class="lab">当前练度</span>
-      <p class="big">
-        {{ detail.analysis.total_rolls }}<small>/ 目标 {{ store.target }} 条</small>
-      </p>
-      <p class="verdict">
-        {{
-          store.target > detail.analysis.total_rolls
-            ? `还差 ${store.target - detail.analysis.total_rolls} 条`
-            : "已到目标线"
-        }}
-      </p>
-      <div class="rrow">
-        <span>计入词条</span><b>{{ store.counted.length }} 种</b>
-      </div>
-      <div class="rrow">
-        <span>已录部位</span
-        ><b>{{ detail.analysis.filled_slots }} / {{ detail.analysis.slot_count }}</b>
-      </div>
-      <p class="tip">改目标线或期望词条后，概览页与角色页的数字会跟着重算。</p>
-    </aside>
+    <ResultPanel
+      label="当前练度"
+      :value="detail.analysis.total_rolls"
+      :suffix="'/ 目标 ' + store.target + ' 条'"
+      :verdict="verdict"
+      :rows="rows"
+      tip="改目标线或期望词条后，概览页与角色页的数字会跟着重算。"
+    />
   </div>
 </template>
 
 <style scoped>
 .namerow {
-  align-items: center;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
 }
-.namerow .inp.text {
-  flex: 1;
-  min-width: 0;
+.rowline {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 </style>

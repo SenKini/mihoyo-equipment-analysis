@@ -43,73 +43,99 @@ async function save(): Promise<void> {
   <h1 class="lede">设置</h1>
   <p class="sub">体力口径与默认目标线改完立刻生效，不需要重启。</p>
 
-  <p v-if="store.error" class="hint">{{ store.error }}</p>
-  <p v-if="invalid" class="hint">{{ invalid }}</p>
+  <el-alert
+    v-if="store.error"
+    :title="store.error"
+    type="error"
+    :closable="false"
+    show-icon
+    class="page-alert"
+  />
+  <el-alert
+    v-if="invalid"
+    :title="invalid"
+    type="warning"
+    :closable="false"
+    show-icon
+    class="page-alert"
+  />
 
-  <div class="setrow">
-    <div>
-      <h4>默认目标线</h4>
-      <p class="desc">新建角色时用的目标词条总数；每个角色都能在配置页单独改。</p>
-    </div>
-    <div class="val">
-      <b>{{ store.values.default_target }}</b> 条
-    </div>
-    <div class="acts">
-      <input
-        v-model.number="store.values.default_target"
-        class="inp"
-        type="number"
-        min="1"
-        max="60"
-        step="1"
-        aria-label="默认目标线"
-        @input="dirty"
+  <el-form label-width="180px" label-position="left" class="form">
+    <el-form-item label="默认目标线">
+      <el-input-number
+        v-model="store.values.default_target"
+        :min="1"
+        :max="60"
+        :step="1"
+        controls-position="right"
+        @change="dirty"
       />
-    </div>
-  </div>
+      <span class="unit">条</span>
+      <span class="desc">新建角色时用的目标词条总数；每个角色都能在配置页单独改。</span>
+    </el-form-item>
 
-  <div class="setrow">
-    <div>
-      <h4>每天自然恢复体力</h4>
-      <p class="desc">只用于把期望体力换算成「要刷几天」。</p>
-    </div>
-    <div class="val">
-      <b>{{ store.values.daily_stamina }}</b> / 天
-    </div>
-    <div class="acts">
-      <input
-        v-model.number="store.values.daily_stamina"
-        class="inp"
-        type="number"
-        min="1"
-        max="10000"
-        step="1"
-        aria-label="每天自然恢复体力"
-        @input="dirty"
+    <el-form-item label="每天自然恢复体力">
+      <el-input-number
+        v-model="store.values.daily_stamina"
+        :min="1"
+        :max="10000"
+        :step="10"
+        controls-position="right"
+        @change="dirty"
       />
-    </div>
-  </div>
+      <span class="unit">/ 天</span>
+      <span class="desc">只用于把期望体力换算成「要刷几天」。</span>
+    </el-form-item>
+  </el-form>
 
-  <div class="setrow">
-    <div>
-      <h4>数据版本</h4>
-      <p class="desc">内置静态数据与规则数据的版本；启动时按 schema_version 校验。</p>
-    </div>
-    <div class="val">{{ meta?.data_version ?? "—" }} / {{ meta?.rules_version ?? "—" }}</div>
-    <div class="acts" />
-  </div>
-
-  <div class="setrow">
-    <div>
-      <h4>关于</h4>
-      <p class="desc">单人自用的装备词条台账：只存你输的数字，概率与成本每次现算。</p>
-    </div>
-    <div class="val">v{{ meta?.app_version ?? "0.1.0" }}</div>
-    <div class="acts" />
+  <div class="block">
+    <div class="rulehead"><h2>数据与版本</h2></div>
+    <el-descriptions :column="1" class="desc-rows">
+      <el-descriptions-item label="数据版本">
+        {{ meta?.data_version ?? "—" }} / {{ meta?.rules_version ?? "—" }}
+      </el-descriptions-item>
+      <el-descriptions-item label="说明">
+        内置静态数据与规则数据的版本；启动时按 schema_version 校验。
+      </el-descriptions-item>
+      <el-descriptions-item label="关于">
+        单人自用的装备词条台账：只存你输的数字，概率与成本每次现算。v{{
+          meta?.app_version ?? "0.1.0"
+        }}
+      </el-descriptions-item>
+    </el-descriptions>
   </div>
 
   <div class="actions">
-    <button type="button" class="btn" @click="save">保存</button>
-    <span v-if="store.saved" class="note-sm">已保存</span>
+    <el-button type="primary" @click="save">保存</el-button>
+    <span v-if="store.saved" class="saved">已保存</span>
   </div>
 </template>
+
+<style scoped>
+.page-alert {
+  margin-top: 18px;
+}
+/* 设置页每行比另两页略高，单独覆盖 */
+.form :deep(.el-form-item) {
+  padding: 16px 0;
+}
+.unit {
+  margin-left: 8px;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.desc {
+  margin-left: 22px;
+  font-size: 12px;
+  color: var(--ink3);
+  max-width: 360px;
+}
+.desc-rows :deep(.el-descriptions__content) {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.saved {
+  font-size: 12.5px;
+  color: var(--ok);
+}
+</style>

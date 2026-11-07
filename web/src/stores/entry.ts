@@ -167,7 +167,7 @@ export const useEntryStore = defineStore("entry", {
         set_code: this.setCode,
         main_stat_id: this.mainStatId,
         substats: this.substats
-          .filter((row) => row.id)
+          .filter((row) => row.id && row.raw.trim() !== "")
           .map((row) => ({ id: row.id, value: readValue(row.raw) ?? 0 })),
       };
     },
