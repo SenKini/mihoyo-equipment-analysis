@@ -52,6 +52,7 @@ export interface SlotAnalysis {
   label: string;
   set_role: string;
   set_code: string | null;
+  gear_set_code?: string | null;
   main_stat_id: string;
   main_label: string;
   current: number | null;
@@ -87,6 +88,7 @@ export interface Analysis {
   score: number;
   counted: string[];
   mains: Record<string, string>;
+  sets: Record<string, string>;
   cheapest: Cheapest | null;
   slots: SlotAnalysis[];
 }
@@ -107,6 +109,7 @@ export interface GearRow {
 export interface CharacterConfig {
   mains: Record<string, string>;
   counted: string[];
+  sets: Record<string, string>;
 }
 
 export interface Detail {

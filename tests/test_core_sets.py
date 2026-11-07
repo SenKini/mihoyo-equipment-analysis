@@ -46,6 +46,7 @@ def test_genshin_rejects_more_than_one_single() -> None:
     problem = validate_sets(game, {"goblet": "free", "sands": "free"})
     assert problem is not None
     assert "单件" in problem
+    assert "free" not in problem
 
 
 def test_hsr_accepts_4_and_2_plus_2() -> None:

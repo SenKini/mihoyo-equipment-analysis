@@ -49,7 +49,8 @@ def _names(slots: Sequence[Slot]) -> str:
 def _describe(game: GameData, sets: dict[str, str], slots: Sequence[Slot]) -> str:
     counts = Counter(sets[s.id] for s in slots)
     return "；".join(
-        f"{code} {'、'.join(s.label for s in slots if sets[s.id] == code)}"
+        f"{'单件' if code == SINGLE else code} "
+        f"{'、'.join(s.label for s in slots if sets[s.id] == code)}"
         for code in sorted(counts)
     )
 

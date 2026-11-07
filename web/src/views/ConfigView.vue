@@ -15,13 +15,26 @@ const characters = useCharactersStore();
 const router = useRouter();
 
 const detail = computed(() => store.detail);
-const setGroups = computed(() => {
+const SET_LABELS: Record<string, string> = {
+  A: "套装 A",
+  B: "套装 B",
+  C: "套装 C",
+  free: "单件",
+};
+const setOptions = [
+  { value: "A", label: "套装 A" },
+  { value: "B", label: "套装 B" },
+  { value: "C", label: "套装 C" },
+  { value: "free", label: "单件" },
+];
+const setSummary = computed(() => {
   const counts = new Map<string, number>();
-  for (const gear of detail.value?.gear ?? []) {
-    if (gear.set_code === "free") continue;
-    counts.set(gear.set_code, (counts.get(gear.set_code) ?? 0) + 1);
+  for (const code of Object.values(store.sets)) {
+    counts.set(code, (counts.get(code) ?? 0) + 1);
   }
-  return [...counts.entries()].map(([code, count]) => ({ code, count }));
+  return ["A", "B", "C", "free"]
+    .filter((code) => counts.has(code))
+    .map((code) => SET_LABELS[code] + " " + counts.get(code));
 });
 const rows = computed(() => {
   const a = detail.value?.analysis;
@@ -137,20 +150,18 @@ async function removeCharacter(): Promise<void> {
           </div>
         </el-form-item>
 
-        <el-form-item label="套装达成">
+        <el-form-item label="配装">
           <div class="rowline">
-            <template v-if="setGroups.length">
-              <el-tag
-                v-for="group in setGroups"
-                :key="group.code"
-                size="large"
-                effect="plain"
-                disable-transitions
-              >
-                <SetMark :code="group.code" />{{ group.count }} 件
-              </el-tag>
-            </template>
-            <span v-else class="muted">还没录装备</span>
+            <el-tag
+              v-for="item in setSummary"
+              :key="item"
+              size="large"
+              effect="plain"
+              disable-transitions
+            >
+              {{ item }}
+            </el-tag>
+            <span class="desc">单件位不受套装限制，每次掉到它的概率更高。</span>
           </div>
         </el-form-item>
       </el-form>
@@ -163,7 +174,7 @@ async function removeCharacter(): Promise<void> {
         <el-table :data="detail.analysis.slots" class="plain">
           <el-table-column label="部位" width="120">
             <template #default="{ row }">
-              <SetMark :code="row.set_code" :free="row.set_role === 'free'" />{{ row.label }}
+              <SetMark :code="row.set_code" />{{ row.label }}
             </template>
           </el-table-column>
           <el-table-column label="主词条">
@@ -181,6 +192,22 @@ async function removeCharacter(): Promise<void> {
                   :key="stat.id"
                   :label="stat.label"
                   :value="stat.id"
+                />
+              </el-select>
+            </template>
+          </el-table-column>
+          <el-table-column label="套装" width="130">
+            <template #default="{ row }">
+              <el-select
+                :model-value="store.sets[row.slot_id] ?? 'A'"
+                style="width: 104px"
+                @change="store.setSet(row.slot_id, $event as string)"
+              >
+                <el-option
+                  v-for="option in setOptions"
+                  :key="option.value"
+                  :label="option.label"
+                  :value="option.value"
                 />
               </el-select>
             </template>
@@ -250,7 +277,7 @@ async function removeCharacter(): Promise<void> {
       :suffix="'/ 目标 ' + detail.analysis.target_rolls + ' 条'"
       :verdict="verdict"
       :rows="rows"
-      tip="改主词条或期望词条后，目标线与概览页的数字会跟着重算。"
+      tip="改主词条、配装或期望词条后，目标线与概览页的数字会跟着重算。"
     />
   </div>
 </template>

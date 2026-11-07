@@ -102,7 +102,7 @@ watch(
           <el-table-column label="部位" min-width="200">
             <template #default="{ row }">
               <div class="part">
-                <SetMark :code="row.set_code" :free="row.set_role === 'free'" />
+                <SetMark :code="row.set_code" />
                 <b>{{ row.label }}</b>
               </div>
               <div class="pm">{{ row.main_label || "未设" }}</div>

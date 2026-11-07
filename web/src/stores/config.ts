@@ -11,6 +11,7 @@ interface State {
   gameData: GamePayload | null;
   mains: Record<string, string>;
   counted: string[];
+  sets: Record<string, string>;
   busy: boolean;
   error: string;
   saved: boolean;
@@ -22,6 +23,7 @@ export const useConfigStore = defineStore("config", {
     gameData: null,
     mains: {},
     counted: [],
+    sets: {},
     busy: false,
     error: "",
     saved: false,
@@ -39,17 +41,24 @@ export const useConfigStore = defineStore("config", {
         Object.entries(detail.analysis.mains).filter(([, statId]) => statId !== ""),
       );
       this.counted = [...detail.analysis.counted];
+      this.sets = { ...detail.analysis.sets };
       this.saved = false;
       this.error = "";
     },
     reset(): void {
       this.detail = null;
       this.gameData = null;
+      this.sets = {};
       this.error = "";
       this.saved = false;
     },
     setMain(slotId: string, statId: string): void {
       this.mains = { ...this.mains, [slotId]: statId };
+      this.saved = false;
+      this.error = "";
+    },
+    setSet(slotId: string, code: string): void {
+      this.sets = { ...this.sets, [slotId]: code };
       this.saved = false;
       this.error = "";
     },
@@ -67,7 +76,7 @@ export const useConfigStore = defineStore("config", {
       const mains = Object.fromEntries(
         Object.entries(this.mains).filter(([, statId]) => statId !== ""),
       );
-      return { mains, counted: this.counted };
+      return { mains, counted: this.counted, sets: this.sets };
     },
     async save(): Promise<void> {
       if (!this.detail) return;
