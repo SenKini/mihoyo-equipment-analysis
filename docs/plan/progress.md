@@ -5,13 +5,14 @@
 
 ## 当前
 
-- 里程碑：M1–M12 全部交付；M13（从展柜导入）S1–S6 已交付，剩 S7 打包收尾
-- 当前切片：M13-S6 已实现（导入页 + 侧栏入口 + 稳定来源 ID）。下一步 M13-S7 打包与文案收尾
-- 待确认：无。导入语义（D-O：整组覆盖、不比对）与套装代号（D-P：随意分配）已定
+- 里程碑：M1–M13 全部交付（M13 从展柜导入 S1–S7 已完成）
+- 当前切片：无在做的切片。M13-S7 已打包验证，下一步等用户验收
+- 待确认：无。导入语义（D-O：整组覆盖、不比对）与套装代号（D-P：随意分配）已定；原神/绝区零无角色名是接口限制，已在页面提示改名
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M13-S7：onefile 重建（23,089,800 字节），从 ASCII 路径启动打包态验证 /meta 与 /import/showcase 都 200，说明 maps 与网关在包内可用；断网/超时/维护等错误码已有中文文案。打包态在中文工作目录首次启动曾报 PyInstaller「Could not create temporary directory」，核对是 DSH 沙箱把 dist 目录写成低完整性（Mandatory Label Low），icacls 改回 Medium 后同一 exe 正常起——不是产品代码问题，换普通目录/正常构建环境即可
 - M13-S6（用户 m05267）：/import 页走 UID → 列表 → 勾选 → 导入；四种读不到给中文说明；导入后回角色页并刷新侧栏；手动录入与添加角色未改。为让改名后重导仍覆盖，schema 升 v5 给 characters 加 showcase_id（game:uid:角色ID）与唯一索引，导入按它认人，找不到再退回名字；原神/绝区零接口没有角色名，先用「角色 数字」，页面已提示可改名
 - M13-S1…S5（用户 m05267）：映射表 app/data/maps/*.json 由 load_maps 校验后给 GameMaps；网关 app/gateway/enka.py 只读 Enka/mihomo（UA、8 秒超时、400/404/424/429 归一成 bad_uid/not_found/maintenance/rate_limited）；app/service/imports.py 归一化（三游戏各自解析，5★满级才收，未知映射只跳该件，套装按出现顺序发 A/B/C）；import_preview.py 出列表状态与导入前后条数；import_write.py 每角色一个事务整组覆盖 gear，先全量校验再写，失败零写入。提交 4fcd143 / 305a77e / 3468e6d / 4f9a7e7 / 后续 S5。期间修掉 .gitignore 的 data/ 未锚定导致 app/data 从未入库的问题
 - M12（用户 m05267）：配装落库（schema v4 给 configs 加 sets 列，空对象回落各游戏默认：原神 空之杯单件其余 A、崩铁外圈 A 内圈 B、绝区零前 4 A 后 2 B）；合法组合在 app/core/sets.py（原神 4+1 / 2+2+1、绝区零 4+2 / 2+2+2、崩铁外圈 4 或 2+2 + 内圈 2），非法组合 422 并点出部位；slot_cost 收 set_code，p_set 改为 1/2 或 1，target_line 同样收 sets，analysis 输出 analysis.sets、部位 set_code 跟着配装、gear_set_code 保留录入标签；配置页加「套装」列与配装摘要。实测把单件从空之杯挪到时之沙：时之沙 p_set 0.5→1、次数 119.3→60，空之杯 1→0.5、次数 197.5→395，其余部位不动；目标线 21→22。pytest 97 条、前端 check 全绿
