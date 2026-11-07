@@ -29,6 +29,11 @@ def validate(
     allowed = (*VALID_SET_CODES, "free") if slot.set_role == "free" else VALID_SET_CODES
     if set_code not in allowed:
         raise InvalidInputError(f"套装代号只能是 {'/'.join(allowed)}")
+    return set_code, main_stat_id, _clean_substats(game, main_stat_id, substats)
+
+
+def _clean_substats(game: GameData, main_stat_id: str, substats: list[dict]) -> list[dict]:
+    """副词条：最多 4 条、互不重复、且不能等于这件装备的主词条（游戏规则：主副不重复）。"""
     if len(substats) > MAX_SUBSTAS:
         raise InvalidInputError("一件装备最多 4 条副词条")
 
@@ -38,6 +43,8 @@ def validate(
         stat_id = str(raw.get("id", ""))
         if stat_id not in game.substats_by_id:
             raise InvalidInputError(f"{game.label} 没有副词条 {stat_id}")
+        if stat_id == main_stat_id:
+            raise InvalidInputError(f"副词条不能和主词条相同：{game.substat(stat_id).label}")
         if stat_id in seen:
             raise InvalidInputError(f"副词条重复：{stat_id}")
         seen.add(stat_id)
@@ -48,7 +55,7 @@ def validate(
         if value < 0:
             raise InvalidInputError(f"副词条 {stat_id} 的数值不能为负")
         cleaned.append({"id": stat_id, "value": value})
-    return set_code, main_stat_id, cleaned
+    return cleaned
 
 
 def upsert(

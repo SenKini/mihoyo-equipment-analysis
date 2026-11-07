@@ -13,6 +13,11 @@ function pickedOf(id: string): number | undefined {
   return store.rows.find((row) => row.id === id)?.picked;
 }
 
+// 下拉里不能选：这件装备的主词条（主副不重复），以及已经被别的行占用的词条
+function taken(id: string, current: string): boolean {
+  return id !== current && store.substats.some((item) => item.id === id);
+}
+
 function readingHint(row: Reading): string {
   if (row.exact || row.nearest == null) return "";
   return "凑不出来，最近 " + row.nearest;
@@ -39,7 +44,7 @@ function rowClass({ rowIndex }: { rowIndex: number }): string {
               :key="stat.id"
               :label="stat.label"
               :value="stat.id"
-              :disabled="row.id !== stat.id && store.substats.some((item) => item.id === stat.id)"
+              :disabled="stat.id === store.mainStatId || taken(stat.id, row.id)"
             />
           </el-select>
         </template>

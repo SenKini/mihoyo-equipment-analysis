@@ -142,7 +142,7 @@ export const useEntryStore = defineStore("entry", {
     },
     addRow(): void {
       if (this.substats.length >= MAX_SUBSTAS) return;
-      const used = new Set(this.substats.map((row) => row.id));
+      const used = new Set([...this.substats.map((row) => row.id), this.mainStatId]);
       const next = this.gameData?.substats.find((stat) => !used.has(stat.id));
       this.substats.push({ id: next?.id ?? "", raw: "" });
     },

@@ -49,6 +49,26 @@ def test_duplicate_substat_rejected(client: TestClient) -> None:
     assert client.put(f"/api/v1/characters/{cid}/gear/sands", json=payload).status_code == 422
 
 
+def test_substat_equal_to_main_stat_rejected(client: TestClient) -> None:
+    """主副不重复：时之沙主词条是攻击力%，副词条不能再录攻击力%。"""
+    cid = _character(client)
+    reply = client.put(
+        f"/api/v1/characters/{cid}/gear/sands",
+        json=_gear(substats=[{"id": "atk_pct", "value": 5.3}]),
+    )
+    assert reply.status_code == 422
+    assert "主词条" in reply.json()["detail"]
+
+
+def test_preview_rejects_substat_equal_to_main_stat(client: TestClient) -> None:
+    cid = _character(client)
+    reply = client.post(
+        f"/api/v1/characters/{cid}/preview?slot_id=sands",
+        json=_gear(substats=[{"id": "atk_pct", "value": 5.3}]),
+    )
+    assert reply.status_code == 422
+
+
 def test_more_than_four_substats_rejected(client: TestClient) -> None:
     cid = _character(client)
     substats = [
@@ -78,7 +98,7 @@ def test_preview_compares_with_current_gear(client: TestClient) -> None:
         substats=[
             {"id": "crit_rate", "value": 6.6},
             {"id": "crit_dmg", "value": 6.2},
-            {"id": "atk_pct", "value": 5.3},
+            {"id": "em", "value": 19},
         ]
     )
     reply = client.post(f"/api/v1/characters/{cid}/preview?slot_id=sands", json=better).json()

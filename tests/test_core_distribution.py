@@ -18,6 +18,13 @@ def test_count_never_exceeds_nine() -> None:
     assert max(dist) == 9
 
 
+def test_main_stat_is_excluded_from_substat_pool() -> None:
+    """主副不重复：空之杯主词条是生命值%时，副词条里不可能再出生命值%。"""
+    dist = count_distribution(GENSHIN, GENSHIN.slot("goblet"), "hp_pct", ("hp_pct",))
+    assert set(dist) == {0}
+    assert math.isclose(dist[0], 1.0, abs_tol=1e-9)
+
+
 def test_flower_is_cheaper_than_goblet() -> None:
     flower = slot_cost(GENSHIN, GENSHIN.slot("flower"), "hp_flat", HUTAO, 4)
     goblet = slot_cost(GENSHIN, GENSHIN.slot("goblet"), "dmg_pyro", HUTAO, 4)
