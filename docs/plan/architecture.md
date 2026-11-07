@@ -45,7 +45,7 @@ Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排
 | character | id, name, game, created_at | name 是用户自由输入的标签，不校验、不唯一 |
 | config | character_id, mains, counted, updated_at（M12-S1 再加 sets） | 都按部位/词条 id 存 JSON：mains 主词条、counted 计入清单，sets 是 M12 才加的配装列（A/B/单件）。部位数由游戏决定（原神 5、崩铁 6、绝区零 6）；未配置的部位可缺省 |
 | expected_substat | character_id, substat, counted | 二值，覆盖该游戏副词条池全部条目 |
-| gear | id, character_id, slot_id, set_code, main_stat_id, substats(JSON), updated_at | 每角色每部位至多 1 件（UNIQUE）；副词条存在 substats JSON 里，各条 tiers = 计 1~6 档、reading 记录多解时的当前读法 |
+| gear | id, character_id, slot_id, set_code, main_stat_id, substats(JSON), updated_at | 每角色每部位至多 1 件（UNIQUE）；副词条存在 substats JSON 里，各条 tiers = 计 1~6 档、reading 记录多解时的当前读法；set_code 只是标签，导入时按出现顺序随手给（D-P） |
 | setting | key, value | 体力口径、目标线天数 |
 
 ## 不变量
