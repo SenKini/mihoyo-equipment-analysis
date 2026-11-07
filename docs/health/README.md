@@ -19,10 +19,10 @@
 | core 不许 import api/db/service | import-linter 契约 1 | 3 契约全 KEPT；已反证：故意 import 会 BROKEN |
 | db 不许 import api/service | import-linter 契约 2 | 同上 |
 | service 不许 import api | import-linter 契约 3 | 同上 |
-| views 不许直接 fetch / import axios | dependency-cruiser views-go-through-api | 6 模块 0 违规 |
+| views 不许直接 fetch / import axios | dependency-cruiser views-go-through-api | 29 模块 / 64 依赖，0 违规 |
 | lib 层不许依赖 UI 框架 | dependency-cruiser lib-must-stay-framework-free | 同上 |
 | 无循环依赖 | dependency-cruiser no-circular | 同上 |
-| 单文件 ≤300 行、单函数 ≤50 行 | scripts/check_limits.py（只扫 app/ tests/） | 7 文件通过；已反证：60 行函数 exit 1 |
+| 单文件 ≤300 行、单函数 ≤50 行 | scripts/check_limits.py（只扫 app/ tests/） | 55 文件通过；已反证：60 行函数 exit 1 |
 | 复杂度 ≤10 | ruff C901 / eslint complexity | 通过 |
 
 ## L2 契约
@@ -40,7 +40,7 @@
 
 - docs/health/baseline.md：改完代码或加完模块后重跑
   `.venv\Scripts\python.exe scripts\degradation_report.py . --check`
-- 当前：17 文件 / 653 SLOC / 单文件 p90 55 / 最大 285 / 重复率 0%
+- 当前：80 文件 / 3561 SLOC / 单文件 p90 93 / 最大 285 / 重复率 1.5%
 - 超过阈值时先看是不是又长出新的大文件，别急着调阈值
 
 ## 自检（本轮落地时逐条验过）
