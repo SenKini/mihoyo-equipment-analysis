@@ -35,7 +35,7 @@ function onGameChange(value: string | number | boolean): void {
 }
 
 function targetOf(id: number): number {
-  return store.rowFor(id)?.target_rolls ?? store.defaultTarget;
+  return store.rowFor(id)?.target_rolls ?? 0;
 }
 </script>
 

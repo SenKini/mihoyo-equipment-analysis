@@ -78,6 +78,8 @@ export interface Cheapest {
 
 export interface Analysis {
   target_rolls: number;
+  target_runs: number;
+  target_quantile: number;
   total_rolls: number;
   gap: number;
   filled_slots: number;
@@ -103,7 +105,6 @@ export interface GearRow {
 }
 
 export interface CharacterConfig {
-  target_rolls: number;
   mains: Record<string, string>;
   counted: string[];
 }
@@ -129,7 +130,7 @@ export interface OverviewRow {
 
 export interface OverviewResponse {
   items: OverviewRow[];
-  default_target: number;
+  target_runs: number;
 }
 
 export interface Preview {
@@ -144,7 +145,7 @@ export interface Preview {
 }
 
 export interface Settings {
-  default_target: number;
+  target_days: number;
   daily_stamina: number;
 }
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 CONFIG = {
-    "target_rolls": 22,
     "mains": {
         "flower": "hp_flat",
         "plume": "atk_flat",
@@ -26,7 +25,7 @@ GEAR = {
 def test_empty_overview(client: TestClient) -> None:
     payload = client.get("/api/v1/overview", params={"game": "genshin"}).json()
     assert payload["items"] == []
-    assert payload["default_target"] == 22
+    assert payload["target_runs"] == 378
 
 
 def test_overview_lists_cheapest_first(client: TestClient) -> None:

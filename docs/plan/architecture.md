@@ -42,7 +42,7 @@ Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排
 | expected_substat | character_id, substat, counted | 二值，覆盖该游戏副词条池全部条目 |
 | equipment | id, character_id, slot, main_stat, set_code | 每角色每部位至多 1 件当前装备 |
 | equipment_substat | equipment_id, substat, display_value, tiers, reading | tiers = 计 1~6 档；reading 记录多解时的当前读法 |
-| setting | key, value | 体力口径、默认目标线 |
+| setting | key, value | 体力口径、目标线天数 |
 
 ## 不变量
 

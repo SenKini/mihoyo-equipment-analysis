@@ -1,4 +1,4 @@
-/** 全局设置：体力口径与默认目标线。 */
+/** 全局设置：体力口径与目标线天数。 */
 
 import { request } from "./http";
 import type { Settings } from "./types";

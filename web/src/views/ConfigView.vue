@@ -14,7 +14,6 @@ const store = useConfigStore();
 const characters = useCharactersStore();
 const router = useRouter();
 
-const presets = [14, 18, 22];
 const detail = computed(() => store.detail);
 const setGroups = computed(() => {
   const counts = new Map<string, number>();
@@ -33,8 +32,11 @@ const rows = computed(() => {
   ];
 });
 const verdict = computed(() => {
-  const total = detail.value?.analysis.total_rolls ?? 0;
-  return store.target > total ? "还差 " + (store.target - total) + " 条" : "已到目标线";
+  const a = detail.value?.analysis;
+  if (!a) return "";
+  return a.target_rolls > a.total_rolls
+    ? "还差 " + (a.target_rolls - a.total_rolls) + " 条"
+    : "已到目标线";
 });
 
 const nameDraft = ref("");
@@ -58,10 +60,6 @@ watch(
 
 function mainsOf(slotId: string): MainStat[] {
   return store.gameData?.slots.find((row) => row.id === slotId)?.main_stats ?? [];
-}
-
-function onTargetInput(value: number | undefined): void {
-  store.setTarget(Number.isFinite(value) ? Math.trunc(value as number) : 0);
 }
 
 async function save(): Promise<void> {
@@ -108,7 +106,9 @@ async function removeCharacter(): Promise<void> {
 
 <template>
   <h1 class="lede">{{ detail?.character.name ?? "角色" }} <em>· 配置</em></h1>
-  <p class="sub">目标线决定缺口，主词条决定能不能命中，期望词条决定哪些副词条算数。</p>
+  <p class="sub">
+    目标线按当前装备与期望词条现算，主词条决定能不能命中，期望词条决定哪些副词条算数。
+  </p>
 
   <el-alert
     v-if="!detail"
@@ -130,19 +130,10 @@ async function removeCharacter(): Promise<void> {
 
         <el-form-item label="目标线">
           <div class="rowline">
-            <el-radio-group :model-value="store.target" @change="onTargetInput($event as number)">
-              <el-radio-button v-for="preset in presets" :key="preset" :value="preset">
-                {{ preset }} 条
-              </el-radio-button>
-            </el-radio-group>
-            <el-input-number
-              :model-value="store.target"
-              :min="1"
-              :max="60"
-              :step="1"
-              controls-position="right"
-              @change="onTargetInput($event)"
-            />
+            <span class="mono">{{ detail.analysis.target_rolls }} 条</span>
+            <span class="desc">
+              按当前装备与期望词条现算：再刷 {{ detail.analysis.target_runs }} 次，75% 把握达到。
+            </span>
           </div>
         </el-form-item>
 
@@ -256,10 +247,10 @@ async function removeCharacter(): Promise<void> {
     <ResultPanel
       label="当前练度"
       :value="detail.analysis.total_rolls"
-      :suffix="'/ 目标 ' + store.target + ' 条'"
+      :suffix="'/ 目标 ' + detail.analysis.target_rolls + ' 条'"
       :verdict="verdict"
       :rows="rows"
-      tip="改目标线或期望词条后，概览页与角色页的数字会跟着重算。"
+      tip="改主词条或期望词条后，目标线与概览页的数字会跟着重算。"
     />
   </div>
 </template>

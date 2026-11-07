@@ -57,11 +57,14 @@ def character_detail(character_id: int, conn: Conn) -> dict:
     game = load_game(character["game"])
     gear_rows = gear_service.list_for(conn, character)
     config = configs_service.get(conn, character_id)
-    default_target = int(settings_repo.all_settings(conn)["default_target"])
+    values = settings_repo.all_settings(conn)
+    runs = analysis_service.budget_runs(
+        game, int(values["target_days"]), int(values["daily_stamina"])
+    )
     return {
         "character": character,
         "game": {"game": game.game, "label": game.label},
         "gear": gear_rows,
         "config": config,
-        "analysis": analysis_service.analyse(game, gear_rows, config, default_target),
+        "analysis": analysis_service.analyse(game, gear_rows, config, runs),
     }

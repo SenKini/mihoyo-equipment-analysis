@@ -1,4 +1,4 @@
-"""角色配置：目标线、部位主词条、期望词条清单。"""
+"""角色配置：部位主词条、期望词条清单。目标线每次现算，不存库。"""
 
 from __future__ import annotations
 
@@ -8,12 +8,8 @@ from app.data.models import GameData
 from app.db.repo import configs as repo
 from app.service.errors import InvalidInputError
 
-MAX_TARGET = 60
 
-
-def validate(game: GameData, target_rolls: int, mains: dict[str, str], counted: list[str]) -> None:
-    if not 1 <= target_rolls <= MAX_TARGET:
-        raise InvalidInputError(f"目标线要在 1~{MAX_TARGET} 条之间")
+def validate(game: GameData, mains: dict[str, str], counted: list[str]) -> None:
     for slot_id, main_id in mains.items():
         if not main_id:
             continue
@@ -37,12 +33,11 @@ def save(
     conn: sqlite3.Connection,
     game: GameData,
     character_id: int,
-    target_rolls: int,
     mains: dict[str, str],
     counted: list[str],
 ) -> dict:
-    validate(game, target_rolls, mains, counted)
-    repo.upsert(conn, character_id, target_rolls, mains, counted)
+    validate(game, mains, counted)
+    repo.upsert(conn, character_id, mains, counted)
     saved = repo.get(conn, character_id)
     assert saved is not None
     return saved

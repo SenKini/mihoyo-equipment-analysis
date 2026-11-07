@@ -1,4 +1,4 @@
-"""设置：默认目标线与每日体力。"""
+"""设置：目标线天数与每日体力。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
 class SettingsIn(BaseModel):
-    default_target: int = Field(ge=1, le=60)
+    target_days: int = Field(ge=1, le=365)
     daily_stamina: int = Field(ge=1, le=10000)
 
 
@@ -24,7 +24,7 @@ class SettingsIn(BaseModel):
 def read_settings(conn: Conn) -> dict:
     values = repo.all_settings(conn)
     return {
-        "default_target": int(values["default_target"]),
+        "target_days": int(values["target_days"]),
         "daily_stamina": int(values["daily_stamina"]),
     }
 
@@ -34,7 +34,7 @@ def write_settings(payload: SettingsIn, conn: Conn) -> dict:
     repo.set_many(
         conn,
         {
-            "default_target": str(payload.default_target),
+            "target_days": str(payload.target_days),
             "daily_stamina": str(payload.daily_stamina),
         },
     )

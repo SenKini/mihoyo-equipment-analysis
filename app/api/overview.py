@@ -23,12 +23,14 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 def overview(conn: Conn, game: str = Query(default="genshin", pattern=GAME_PATTERN)) -> dict:
     data = load_game(game)
     settings = settings_repo.all_settings(conn)
-    default_target = int(settings["default_target"])
+    runs = analysis_service.budget_runs(
+        data, int(settings["target_days"]), int(settings["daily_stamina"])
+    )
     rows = []
     for character in characters_service.list_all(conn, game):
         gear_rows = gear_service.list_for(conn, character)
         config = configs_service.get(conn, character["id"])
-        report = analysis_service.analyse(data, gear_rows, config, default_target)
+        report = analysis_service.analyse(data, gear_rows, config, runs)
         rows.append(
             {
                 "id": character["id"],
@@ -46,6 +48,6 @@ def overview(conn: Conn, game: str = Query(default="genshin", pattern=GAME_PATTE
     return {
         "game": data.game,
         "label": data.label,
-        "default_target": default_target,
+        "target_runs": runs,
         "items": rows,
     }

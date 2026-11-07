@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _V1_CHARACTERS = """
 CREATE TABLE IF NOT EXISTS characters (
@@ -46,9 +46,27 @@ _V2_TABLES = (
     """,
 )
 
+_V3_CONFIGS_WITHOUT_TARGET = (
+    """
+    CREATE TABLE IF NOT EXISTS configs_v3 (
+        character_id INTEGER PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,
+        mains        TEXT    NOT NULL,
+        counted      TEXT    NOT NULL,
+        updated_at   TEXT    NOT NULL
+    )
+    """,
+    """
+    INSERT INTO configs_v3 (character_id, mains, counted, updated_at)
+    SELECT character_id, mains, counted, updated_at FROM configs
+    """,
+    "DROP TABLE configs",
+    "ALTER TABLE configs_v3 RENAME TO configs",
+)
+
 MIGRATIONS: dict[int, tuple[str, ...]] = {
     1: (_V1_CHARACTERS,),
     2: _V2_TABLES,
+    3: _V3_CONFIGS_WITHOUT_TARGET,
 }
 
 

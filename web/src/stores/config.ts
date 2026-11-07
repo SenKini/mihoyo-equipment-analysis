@@ -1,4 +1,4 @@
-/** 角色配置草稿：目标线、五部位主词条、期望词条清单。 */
+/** 角色配置草稿：五部位主词条、期望词条清单。目标线由后端现算。 */
 
 import { defineStore } from "pinia";
 
@@ -9,7 +9,6 @@ import type { CharacterConfig, Detail, GamePayload } from "../api/types";
 interface State {
   detail: Detail | null;
   gameData: GamePayload | null;
-  target: number;
   mains: Record<string, string>;
   counted: string[];
   busy: boolean;
@@ -21,7 +20,6 @@ export const useConfigStore = defineStore("config", {
   state: (): State => ({
     detail: null,
     gameData: null,
-    target: 22,
     mains: {},
     counted: [],
     busy: false,
@@ -37,7 +35,6 @@ export const useConfigStore = defineStore("config", {
     async open(detail: Detail): Promise<void> {
       this.detail = detail;
       this.gameData = await gamesApi.get(detail.character.game);
-      this.target = detail.analysis.target_rolls;
       this.mains = Object.fromEntries(
         Object.entries(detail.analysis.mains).filter(([, statId]) => statId !== ""),
       );
@@ -50,11 +47,6 @@ export const useConfigStore = defineStore("config", {
       this.gameData = null;
       this.error = "";
       this.saved = false;
-    },
-    setTarget(target: number): void {
-      this.target = target;
-      this.saved = false;
-      this.error = "";
     },
     setMain(slotId: string, statId: string): void {
       this.mains = { ...this.mains, [slotId]: statId };
@@ -75,14 +67,10 @@ export const useConfigStore = defineStore("config", {
       const mains = Object.fromEntries(
         Object.entries(this.mains).filter(([, statId]) => statId !== ""),
       );
-      return { target_rolls: this.target, mains, counted: this.counted };
+      return { mains, counted: this.counted };
     },
     async save(): Promise<void> {
       if (!this.detail) return;
-      if (!Number.isInteger(this.target) || this.target < 1 || this.target > 60) {
-        this.error = "目标线要在 1~60 条之间";
-        return;
-      }
       this.busy = true;
       try {
         await configApi.save(this.detail.character.id, this.payload());

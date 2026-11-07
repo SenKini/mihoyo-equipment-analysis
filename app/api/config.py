@@ -18,7 +18,6 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 
 class ConfigIn(BaseModel):
-    target_rolls: int = Field(ge=1, le=60)
     mains: dict[str, str] = Field(default_factory=dict)
     counted: list[str] = Field(default_factory=list)
 
@@ -27,7 +26,5 @@ class ConfigIn(BaseModel):
 def save_config(character_id: int, payload: ConfigIn, conn: Conn) -> dict:
     character = gear_service.ensure_character(conn, character_id)
     game = load_game(character["game"])
-    saved = configs_service.save(
-        conn, game, character_id, payload.target_rolls, payload.mains, payload.counted
-    )
+    saved = configs_service.save(conn, game, character_id, payload.mains, payload.counted)
     return {"config": saved}

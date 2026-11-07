@@ -1,4 +1,4 @@
-/** 全局设置：体力口径和默认目标线。 */
+/** 全局设置：体力口径和目标线天数。 */
 
 import { defineStore } from "pinia";
 
@@ -14,7 +14,7 @@ interface State {
 
 export const useSettingsStore = defineStore("settings", {
   state: (): State => ({
-    values: { default_target: 22, daily_stamina: 180 },
+    values: { target_days: 42, daily_stamina: 180 },
     loading: false,
     error: "",
     saved: false,

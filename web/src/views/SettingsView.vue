@@ -24,10 +24,10 @@ function dirty(): void {
 }
 
 async function save(): Promise<void> {
-  const target = Number(store.values.default_target);
+  const days = Number(store.values.target_days);
   const daily = Number(store.values.daily_stamina);
-  if (!Number.isInteger(target) || target < 1 || target > 60) {
-    invalid.value = "默认目标线要在 1~60 条之间";
+  if (!Number.isInteger(days) || days < 1 || days > 365) {
+    invalid.value = "目标线天数要在 1~365 天之间";
     return;
   }
   if (!Number.isInteger(daily) || daily < 1 || daily > 10000) {
@@ -41,7 +41,7 @@ async function save(): Promise<void> {
 
 <template>
   <h1 class="lede">设置</h1>
-  <p class="sub">体力口径与默认目标线改完立刻生效，不需要重启。</p>
+  <p class="sub">体力口径与目标线天数改完立刻生效，不需要重启。</p>
 
   <el-alert
     v-if="store.error"
@@ -61,17 +61,19 @@ async function save(): Promise<void> {
   />
 
   <el-form label-width="180px" label-position="left" class="form">
-    <el-form-item label="默认目标线">
+    <el-form-item label="目标线天数">
       <el-input-number
-        v-model="store.values.default_target"
+        v-model="store.values.target_days"
         :min="1"
-        :max="60"
+        :max="365"
         :step="1"
         controls-position="right"
         @change="dirty"
       />
-      <span class="unit">条</span>
-      <span class="desc">新建角色时用的目标词条总数；每个角色都能在配置页单独改。</span>
+      <span class="unit">天</span>
+      <span class="desc">
+        目标线 = 按当前装备与期望词条，把这段时间的体力投给一个角色，75% 把握能达到的词条总数。
+      </span>
     </el-form-item>
 
     <el-form-item label="每天自然恢复体力">

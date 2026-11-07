@@ -9,7 +9,7 @@ def test_delete_character_removes_children(client: TestClient) -> None:
     cid = int(client.post("/api/v1/characters", json={"name": "胡桃"}).json()["id"])
     client.put(
         f"/api/v1/characters/{cid}/config",
-        json={"target_rolls": 20, "mains": {}, "counted": ["crit_rate"]},
+        json={"mains": {}, "counted": ["crit_rate"]},
     )
     client.put(
         f"/api/v1/characters/{cid}/gear/sands",

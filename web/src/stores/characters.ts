@@ -9,7 +9,6 @@ import type { Character, Detail, GameId, OverviewRow } from "../api/types";
 interface State {
   items: Character[];
   overview: OverviewRow[];
-  defaultTarget: number;
   game: GameId;
   loading: boolean;
   error: string;
@@ -22,7 +21,6 @@ export const useCharactersStore = defineStore("characters", {
   state: (): State => ({
     items: [],
     overview: [],
-    defaultTarget: 22,
     game: "genshin",
     loading: false,
     error: "",
@@ -44,7 +42,6 @@ export const useCharactersStore = defineStore("characters", {
         const [list, board] = await Promise.all([charactersApi.list(), overviewApi.get(this.game)]);
         this.items = list.items;
         this.overview = board.items;
-        this.defaultTarget = board.default_target;
         this.error = "";
       } catch (error) {
         this.error = (error as Error).message;

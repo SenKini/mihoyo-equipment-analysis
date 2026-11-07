@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 
 DEFAULTS: dict[str, str] = {
-    "default_target": "22",
+    "target_days": "42",
     "daily_stamina": "180",
 }
 

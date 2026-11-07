@@ -38,6 +38,11 @@ def p_set(slot: Slot) -> float:
     return 1.0 if slot.set_role == "free" else SET_PROBABILITY
 
 
+def slot_share(game: GameData, slot: Slot) -> float:
+    """一次掉落落在这个部位上的概率：同一副本内部位均分（崩铁外圈 1/4、内圈 1/2）。"""
+    return slot.slot_p if slot.slot_p is not None else game.slot_p
+
+
 def half_life(p: float) -> float:
     """50% 命中所需的次数；p 为 0 时返回 inf。"""
     if p <= 0:
@@ -62,14 +67,15 @@ def slot_cost(
 
     p_main = slot.main_probability(main_stat_id)
     p_sub = gain_probability(game, slot, main_stat_id, counted_ids, current, gain)
-    p_hit = p_set(slot) * game.slot_p * p_main * p_sub
+    share = slot_share(game, slot)
+    p_hit = p_set(slot) * share * p_main * p_sub
     runs = half_life(p_hit)
     return SlotCost(
         slot_id=slot.id,
         main_stat_id=main_stat_id,
         current=current,
         p_set=p_set(slot),
-        p_slot=game.slot_p,
+        p_slot=share,
         p_main=p_main,
         p_sub=p_sub,
         p_hit=p_hit,

@@ -10,7 +10,17 @@ import math
 from app.core.cost import slot_cost
 from app.core.rolls import read_rolls
 from app.core.score import score_from_rolls
+from app.core.target import target_line
 from app.data.models import GameData, Slot
+
+DEFAULT_QUANTILE = 0.75
+
+
+def budget_runs(game: GameData, target_days: int, daily_stamina: int) -> int:
+    """目标线预算：天数 × 每天体力 ÷ 每次体力，向下取整。"""
+    if game.stamina <= 0:
+        return 0
+    return max(0, int(target_days * daily_stamina // game.stamina))
 
 
 def _finite(value: float, digits: int = 1) -> float | None:
@@ -91,27 +101,51 @@ def _slot_row(
     return row
 
 
-def analyse(
+def _build_rows(
     game: GameData,
     gear_rows: list[dict],
-    config: dict | None,
-    default_target: int,
-) -> dict:
-    """一个角色的五个（或六个）部位 + 汇总。没录的部位 current 为 None。"""
-    config = config or {}
-    counted = tuple(config.get("counted") or default_counted(game))
-    target_rolls = int(config.get("target_rolls") or default_target)
-    mains: dict[str, str] = config.get("mains") or {}
+    mains: dict[str, str],
+    counted: tuple[str, ...],
+) -> list[dict]:
+    """每个部位一行：有装备就读数，没录就留空；主词条优先用配置。"""
     by_slot = {row["slot_id"]: row for row in gear_rows}
-
     slots: list[dict] = []
     for slot in game.slots:
         gear = by_slot.get(slot.id)
         main_stat_id = mains.get(slot.id) or _default_main(game, slot, gear)
         if gear is None or not main_stat_id:
-            slots.append(_empty_slot(slot, main_stat_id, target_rolls))
+            slots.append(_empty_slot(slot, main_stat_id, 0))
             continue
-        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, target_rolls))
+        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, 0))
+    return slots
+
+
+def analyse(
+    game: GameData,
+    gear_rows: list[dict],
+    config: dict | None,
+    runs: int,
+    quantile: float = DEFAULT_QUANTILE,
+) -> dict:
+    """一个角色的五个（或六个）部位 + 汇总。没录的部位 current 为 None。
+
+    目标线不存库：每次按当前装备 + 期望词条 + 预算次数现算，取分位数（默认 P75）。
+    """
+    config = config or {}
+    counted = tuple(config.get("counted") or default_counted(game))
+    mains: dict[str, str] = config.get("mains") or {}
+    slots = _build_rows(game, gear_rows, mains, counted)
+
+    tally = target_line(
+        game,
+        [(game.slot(s["slot_id"]), s["main_stat_id"], int(s["current"] or 0)) for s in slots],
+        counted,
+        runs,
+        quantile,
+    )
+    target_rolls = int(tally["target"])
+    for row in slots:
+        row["target_rolls"] = target_rolls
 
     filled = [s for s in slots if s["current"] is not None]
     total = sum(int(s["current"]) for s in filled)
@@ -121,6 +155,8 @@ def analyse(
 
     return {
         "target_rolls": target_rolls,
+        "target_runs": runs,
+        "target_quantile": quantile,
         "total_rolls": total,
         "gap": max(0, target_rolls - total),
         "filled_slots": len(filled),
