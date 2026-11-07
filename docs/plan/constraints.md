@@ -1,6 +1,7 @@
 # 约束
 
 > 出处写「文件名 §章节」。`（推断）` = 文档没写、我判断的；`待确认` = 判断不了。
+> 编号一旦分配就不复用，删掉的号留空（如 C-23 已并入 C-04）。
 
 ## 技术栈与版本
 
@@ -9,7 +10,7 @@
 | C-01 | 后端语言 Python 3.12，作为唯一计算运行时 | 用户 m01053（版本号=推断） |
 | C-02 | 桌面窗口用 pywebview 5.x（Windows 走系统 WebView2），不用 Electron / Tauri | （推断：Python + 单 exe 的唯一零额外运行时方案） |
 | C-03 | 本地 HTTP 服务 FastAPI + Uvicorn，只监听 127.0.0.1 的随机空闲端口 | （推断：前端要 Vite 调试就必须有 HTTP 层） |
-| C-04 | 前端 Vue 3 + Vite，路由用 Vue Router，状态用 Pinia，控件用 Element Plus；主题令牌与 EP 覆盖在 web/src/styles/base.css | 用户 m03074（路由/状态=推断；组件库见 ADR-0004） |
+| C-04 | 前端 Vue 3 + Vite，路由用 Vue Router，状态用 Pinia，控件用 Element Plus 2.14，弹窗必须加 v-if="modelValue"；主题令牌与 EP 覆盖在 web/src/styles/base.css | 用户 m03074（路由/状态=推断；组件库见 ADR-0003） |
 | C-05 | 数据库 SQLite（stdlib sqlite3，WAL），单文件 | 用户 m01053 |
 | C-06 | 交付物是单个 .exe（PyInstaller onefile），不带安装器 | 用户 m01053 |
 | C-07 | 运行期产出物一律写在 exe 同目录（data/、logs/），不写 AppData / 注册表 | 用户 m01053 |
@@ -36,7 +37,6 @@
 | C-20 | Microsoft Edge WebView2 Runtime | 系统级 | Win10 21H2+ / Win11 自带；缺失时启动阶段给出明确提示，不静默崩溃 |
 | C-21 | 概率数据表（docs/research/概率数据表.md） | 转成 JSON 落进 app/data/ | 主词条池按部位、副词条出现权重、每档数值与档位表 |
 | C-22 | 前端 ↔ 后端 | HTTP JSON，前缀 /api/v1，同源 | 前端不得直连 SQLite，也不得在前端重算概率 |
-| C-23 | 界面控件用 Element Plus（2.14）；弹窗必须加 v-if="modelValue" | 已采纳 | 见 docs/adr/0004-adopt-element-plus.md |
 | C-24 | 三套游戏数据（部位 / 主词条池 / 副词条池 / 档位 / 分布） | app/data/*.json，按 game 字段分组 | 字段同名同义，游戏差异只体现在数据不在代码；不许按游戏写分支逻辑 |
 
 ## 合规红线
