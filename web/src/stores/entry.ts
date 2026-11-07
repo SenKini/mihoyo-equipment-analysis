@@ -45,6 +45,14 @@ function pickSet(
   return pool?.set_role === "free" ? "free" : "A";
 }
 
+function readValue(raw: string): number | null {
+  const text = raw.trim();
+  if (text === "") return 0;
+  const value = Number(text);
+  if (!Number.isFinite(value) || value < 0) return null;
+  return value;
+}
+
 function toDrafts(gear: { substats: { id: string; value: number }[] } | undefined): DraftRow[] {
   if (!gear) return [];
   return gear.substats.map((row) => ({ id: row.id, raw: String(row.value) }));
@@ -94,6 +102,18 @@ export const useEntryStore = defineStore("entry", {
     },
   },
   actions: {
+    reset(): void {
+      this.detail = null;
+      this.slotId = "";
+      this.mainStatId = "";
+      this.substats = [];
+      this.preview = null;
+      this.error = "";
+      this.saved = false;
+    },
+    invalidValue(): boolean {
+      return this.substats.some((row) => row.id !== "" && readValue(row.raw) === null);
+    },
     async open(detail: Detail, slotId: string): Promise<void> {
       this.detail = detail;
       this.error = "";
@@ -148,11 +168,16 @@ export const useEntryStore = defineStore("entry", {
         main_stat_id: this.mainStatId,
         substats: this.substats
           .filter((row) => row.id)
-          .map((row) => ({ id: row.id, value: Number(row.raw) || 0 })),
+          .map((row) => ({ id: row.id, value: readValue(row.raw) ?? 0 })),
       };
     },
     async refreshPreview(): Promise<void> {
       if (!this.detail || !this.slotId || !this.mainStatId) return;
+      if (this.invalidValue()) {
+        this.preview = null;
+        this.error = "显示值要填不小于 0 的数字";
+        return;
+      }
       try {
         this.preview = await gearApi.preview(this.detail.character.id, this.slotId, this.payload());
         this.error = "";
@@ -163,6 +188,10 @@ export const useEntryStore = defineStore("entry", {
     },
     async save(): Promise<void> {
       if (!this.detail) return;
+      if (this.invalidValue()) {
+        this.error = "显示值要填不小于 0 的数字";
+        return;
+      }
       this.busy = true;
       try {
         await gearApi.save(this.detail.character.id, this.slotId, this.payload());

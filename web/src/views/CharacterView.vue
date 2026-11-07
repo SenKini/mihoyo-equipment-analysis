@@ -85,6 +85,7 @@ watch(
           tabindex="0"
           @click="openSlot(slot.slot_id)"
           @keyup.enter="openSlot(slot.slot_id)"
+          @keyup.space.prevent="openSlot(slot.slot_id)"
         >
           <span class="part">
             <span
@@ -131,6 +132,9 @@ watch(
 
         <div class="rrow">
           <span>已录入部位</span><b>{{ analysis.filled_slots }} / {{ analysis.slot_count }}</b>
+        </div>
+        <div class="rrow">
+          <span>百分制评分</span><b>{{ analysis.score }}</b>
         </div>
         <div class="rrow">
           <span>最便宜的一件</span><b>{{ analysis.cheapest?.label ?? "—" }}</b>

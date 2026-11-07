@@ -38,30 +38,51 @@ export const useConfigStore = defineStore("config", {
       this.detail = detail;
       this.gameData = await gamesApi.get(detail.character.game);
       this.target = detail.analysis.target_rolls;
-      this.mains = { ...detail.analysis.mains };
+      this.mains = Object.fromEntries(
+        Object.entries(detail.analysis.mains).filter(([, statId]) => statId !== ""),
+      );
       this.counted = [...detail.analysis.counted];
       this.saved = false;
       this.error = "";
     },
+    reset(): void {
+      this.detail = null;
+      this.gameData = null;
+      this.error = "";
+      this.saved = false;
+    },
     setTarget(target: number): void {
       this.target = target;
+      this.saved = false;
+      this.error = "";
     },
     setMain(slotId: string, statId: string): void {
       this.mains = { ...this.mains, [slotId]: statId };
+      this.saved = false;
+      this.error = "";
     },
     toggleCounted(statId: string): void {
       this.counted = this.counted.includes(statId)
         ? this.counted.filter((id) => id !== statId)
         : [...this.counted, statId];
+      this.saved = false;
+      this.error = "";
     },
     isCounted(statId: string): boolean {
       return this.counted.includes(statId);
     },
     payload(): CharacterConfig {
-      return { target_rolls: this.target, mains: this.mains, counted: this.counted };
+      const mains = Object.fromEntries(
+        Object.entries(this.mains).filter(([, statId]) => statId !== ""),
+      );
+      return { target_rolls: this.target, mains, counted: this.counted };
     },
     async save(): Promise<void> {
       if (!this.detail) return;
+      if (!Number.isInteger(this.target) || this.target < 1 || this.target > 60) {
+        this.error = "目标线要在 1~60 条之间";
+        return;
+      }
       this.busy = true;
       try {
         await configApi.save(this.detail.character.id, this.payload());

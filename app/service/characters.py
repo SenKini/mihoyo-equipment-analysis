@@ -5,6 +5,8 @@ from __future__ import annotations
 import sqlite3
 
 from app.db.repo import characters as repo
+from app.db.repo import configs as configs_repo
+from app.db.repo import settings as settings_repo
 from app.service.errors import CharacterNotFoundError, InvalidInputError
 
 
@@ -33,8 +35,14 @@ def get(conn: sqlite3.Connection, character_id: int) -> dict:
 
 
 def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
-    """建角色：只存名字与所属游戏。"""
-    return repo.create(conn, _clean_name(name), game)
+    """建角色：存名字与所属游戏，并把当前默认目标线固化进该角色的配置。
+
+    这样以后改设置里的默认目标线，不会连带改动已有角色（R-017）。
+    """
+    character = repo.create(conn, _clean_name(name), game)
+    default_target = int(settings_repo.all_settings(conn)["default_target"])
+    configs_repo.upsert(conn, int(character["id"]), default_target, {}, [])
+    return character
 
 
 def rename(conn: sqlite3.Connection, character_id: int, name: str) -> dict:

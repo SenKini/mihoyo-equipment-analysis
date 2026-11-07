@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
+import { charactersApi } from "../api/characters";
 import { useCharactersStore } from "../stores/characters";
 import { useConfigStore } from "../stores/config";
 
@@ -21,20 +22,71 @@ const setGroups = computed(() => {
   return [...counts.entries()].map(([code, count]) => ({ code, count }));
 });
 
+const nameDraft = ref("");
+const notice = ref("");
+const deleting = ref(false);
+
 watch(
   () => props.id,
   async (id) => {
+    notice.value = "";
+    deleting.value = false;
     await characters.loadDetail(Number(id));
-    if (characters.detail) await store.open(characters.detail);
+    if (characters.detail) {
+      await store.open(characters.detail);
+      nameDraft.value = characters.detail.character.name;
+    } else {
+      store.reset();
+      nameDraft.value = "";
+    }
   },
   { immediate: true },
 );
+
+function onTargetInput(event: Event): void {
+  const value = Number((event.target as HTMLInputElement).value);
+  store.setTarget(Number.isFinite(value) ? Math.trunc(value) : 0);
+}
 
 async function save(): Promise<void> {
   await store.save();
   if (store.saved) {
     await characters.loadDetail(Number(props.id));
+    await characters.load();
     router.push(`/character/${props.id}`);
+  }
+}
+
+async function rename(): Promise<void> {
+  const name = nameDraft.value.trim();
+  if (!name) {
+    notice.value = "角色名不能为空";
+    return;
+  }
+  if (name.length > 20) {
+    notice.value = "角色名最多 20 个字";
+    return;
+  }
+  try {
+    const updated = await charactersApi.rename(Number(props.id), name);
+    nameDraft.value = updated.name;
+    notice.value = "已改名";
+    await characters.loadDetail(Number(props.id));
+    await characters.load();
+    if (characters.detail) await store.open(characters.detail);
+  } catch (error) {
+    notice.value = (error as Error).message;
+  }
+}
+
+async function removeCharacter(): Promise<void> {
+  try {
+    await charactersApi.remove(Number(props.id));
+    await characters.load();
+    router.push("/");
+  } catch (error) {
+    notice.value = (error as Error).message;
+    deleting.value = false;
   }
 }
 </script>
@@ -43,14 +95,17 @@ async function save(): Promise<void> {
   <h1 class="lede">{{ detail?.character.name ?? "角色" }} <em>· 配置</em></h1>
   <p class="sub">目标线决定缺口，主词条决定能不能命中，期望词条决定哪些副词条算数。</p>
 
-  <div v-if="!detail" class="hint">正在读这个角色…</div>
+  <div v-if="!detail" class="hint">
+    {{ characters.detailError || "正在读这个角色…" }}
+  </div>
 
   <div v-else class="split">
     <section>
       <div class="frow">
         <label>角色</label>
-        <div class="chips">
-          <span class="chip" aria-pressed="true">{{ detail.character.name }}</span>
+        <div class="chips namerow">
+          <input v-model="nameDraft" class="inp text" maxlength="20" aria-label="角色名" />
+          <button type="button" class="btn ghost sm" @click="rename">改名</button>
         </div>
       </div>
 
@@ -67,6 +122,16 @@ async function save(): Promise<void> {
           >
             {{ preset }} 条
           </button>
+          <input
+            class="inp"
+            type="number"
+            min="1"
+            max="60"
+            step="1"
+            :value="store.target"
+            aria-label="自定义目标线"
+            @input="onTargetInput"
+          />
         </div>
       </div>
 
@@ -141,12 +206,23 @@ async function save(): Promise<void> {
       </div>
 
       <p v-if="store.error" class="hint">{{ store.error }}</p>
+      <p v-if="notice" class="hint">{{ notice }}</p>
 
       <div class="actions">
         <button type="button" class="btn" :disabled="store.busy" @click="save">保存配置</button>
         <button type="button" class="btn ghost" @click="router.push(`/character/${props.id}`)">
           返回
         </button>
+        <button v-if="!deleting" type="button" class="btn ghost" @click="deleting = true">
+          删除角色
+        </button>
+        <template v-else>
+          <span class="hint">删掉这个角色和全部装备？不可恢复。</span>
+          <button type="button" class="btn" :disabled="store.busy" @click="removeCharacter">
+            确认删除
+          </button>
+          <button type="button" class="btn ghost" @click="deleting = false">取消</button>
+        </template>
       </div>
     </section>
 
@@ -173,3 +249,13 @@ async function save(): Promise<void> {
     </aside>
   </div>
 </template>
+
+<style scoped>
+.namerow {
+  align-items: center;
+}
+.namerow .inp.text {
+  flex: 1;
+  min-width: 0;
+}
+</style>

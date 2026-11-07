@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 
 import { useCharactersStore } from "../stores/characters";
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits<{ "update:modelValue": [value: boolean] }>();
 const store = useCharactersStore();
+const router = useRouter();
 
 const name = ref("");
 const busy = ref(false);
@@ -24,8 +26,9 @@ async function submit(): Promise<void> {
   if (!canSubmit.value) return;
   busy.value = true;
   try {
-    await store.create(name.value.trim());
+    const created = await store.create(name.value.trim());
     close();
+    void router.push(`/character/${created.id}`);
   } catch (caught) {
     error.value = (caught as Error).message;
   } finally {
@@ -36,9 +39,22 @@ async function submit(): Promise<void> {
 watch(
   () => props.modelValue,
   (open) => {
-    if (open) void input.value?.focus();
+    if (open) {
+      void nextTick(() => input.value?.focus());
+    }
   },
+  { flush: "post" },
 );
+
+function onKeydown(event: KeyboardEvent): void {
+  if (props.modelValue && event.key === "Escape") {
+    event.preventDefault();
+    close();
+  }
+}
+
+onMounted(() => window.addEventListener("keydown", onKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
 </script>
 
 <template>

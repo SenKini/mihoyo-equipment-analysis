@@ -35,6 +35,14 @@ def test_main_stat_must_be_in_slot_pool(client: TestClient) -> None:
     assert client.put(f"/api/v1/characters/{cid}/config", json=bad).status_code == 422
 
 
+def test_empty_main_means_unset(client: TestClient) -> None:
+    cid = _character(client)
+    payload = dict(CONFIG, mains={"flower": "", "sands": "atk_pct"})
+    response = client.put(f"/api/v1/characters/{cid}/config", json=payload)
+    assert response.status_code == 200
+    assert response.json()["config"]["mains"]["flower"] == ""
+
+
 def test_unknown_substat_rejected(client: TestClient) -> None:
     cid = _character(client)
     bad = dict(CONFIG, counted=["crit_rate", "nope"])

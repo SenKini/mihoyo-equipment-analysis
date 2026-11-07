@@ -1,12 +1,21 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
 
 import { formatAmount, formatRate } from "../lib/format";
 import { useCharactersStore } from "../stores/characters";
+import { useSettingsStore } from "../stores/settings";
+import { useUiStore } from "../stores/ui";
 
 const store = useCharactersStore();
+const settings = useSettingsStore();
+const ui = useUiStore();
 const router = useRouter();
+
+onMounted(() => {
+  void store.load();
+  void settings.load();
+});
 
 const top = computed(() => store.overview[0]);
 const picked = computed(() => store.overview.find((row) => row.cheapest) ?? null);
@@ -20,6 +29,11 @@ const ticks = computed(() =>
 function width(stamina: number | null): number {
   if (!stamina) return 0;
   return Math.min(100, (stamina / axisMax.value) * 100);
+}
+function daysFor(stamina: number | null): string {
+  const daily = settings.values.daily_stamina;
+  if (!stamina || daily <= 0) return "—";
+  return `${Math.ceil(stamina / daily)} 天`;
 }
 </script>
 
@@ -41,9 +55,10 @@ function width(stamina: number | null): number {
       <span class="meta">横向为期望体力</span>
     </div>
 
-    <p v-if="store.overview.length === 0" class="empty">
-      左侧点「+ 添加角色」，只填名字；再录入装备，这里就会排出先后。
-    </p>
+    <div v-if="store.overview.length === 0" class="empty">
+      <p>左侧点「+ 添加角色」，只填名字；再录入装备，这里就会排出先后。</p>
+      <button type="button" class="btn" @click="ui.addCharacterOpen = true">+ 添加角色</button>
+    </div>
 
     <div v-else class="chart">
       <div class="axis">
@@ -87,7 +102,10 @@ function width(stamina: number | null): number {
         </span>
         <span class="cost">
           {{ formatAmount(row.cheapest?.stamina) }}
-          <small v-if="row.cheapest">{{ Math.round(row.cheapest.runs ?? 0) || "—" }} 次</small>
+          <small v-if="row.cheapest"
+            >{{ Math.round(row.cheapest.runs ?? 0) || "—" }} 次 ·
+            {{ daysFor(row.cheapest.stamina) }}</small
+          >
         </span>
       </button>
     </div>
@@ -108,6 +126,9 @@ function width(stamina: number | null): number {
   padding: 26px 0;
   color: var(--ink3);
   font-size: 13.5px;
+}
+.empty p {
+  margin: 0 0 14px;
 }
 .row {
   width: 100%;

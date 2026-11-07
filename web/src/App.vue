@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 
 import AddCharacterDialog from "./components/AddCharacterDialog.vue";
 import type { GameId } from "./api/types";
 import { useCharactersStore } from "./stores/characters";
+import { useUiStore } from "./stores/ui";
 
 const games: { id: GameId; label: string }[] = [
   { id: "genshin", label: "原神" },
@@ -13,9 +14,9 @@ const games: { id: GameId; label: string }[] = [
 ];
 
 const store = useCharactersStore();
+const ui = useUiStore();
 const route = useRoute();
 const router = useRouter();
-const showAdd = ref(false);
 
 const activeId = computed(() => Number(route.params.id ?? 0));
 
@@ -65,7 +66,7 @@ async function switchGame(game: GameId): Promise<void> {
       <p v-if="!store.loading && store.visible.length === 0" class="rail-empty">还没有角色</p>
 
       <div class="add">
-        <button type="button" class="link" @click="showAdd = true">+ 添加角色</button>
+        <button type="button" class="link" @click="ui.addCharacterOpen = true">+ 添加角色</button>
       </div>
 
       <nav class="railnav">
@@ -80,7 +81,7 @@ async function switchGame(game: GameId): Promise<void> {
     </main>
   </div>
 
-  <AddCharacterDialog v-model="showAdd" />
+  <AddCharacterDialog v-model="ui.addCharacterOpen" />
 </template>
 
 <style scoped>

@@ -15,6 +15,8 @@ def validate(game: GameData, target_rolls: int, mains: dict[str, str], counted: 
     if not 1 <= target_rolls <= MAX_TARGET:
         raise InvalidInputError(f"目标线要在 1~{MAX_TARGET} 条之间")
     for slot_id, main_id in mains.items():
+        if not main_id:
+            continue
         slot = game.slots_by_id.get(slot_id)
         if slot is None:
             raise InvalidInputError(f"{game.label} 没有部位 {slot_id}")

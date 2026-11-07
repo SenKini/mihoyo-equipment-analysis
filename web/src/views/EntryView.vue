@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import type { Reading } from "../api/types";
@@ -13,6 +13,7 @@ const route = useRoute();
 const router = useRouter();
 
 const detail = computed(() => store.detail);
+const confirming = ref(false);
 const mark = (slot: { set_code: string | null }): string => slot.set_code ?? "·";
 
 function readingFor(index: number): Reading | null {
@@ -41,11 +42,14 @@ watch(
 onBeforeUnmount(() => window.clearTimeout(timer));
 
 watch(
-  () => props.id,
-  async (id) => {
-    await characters.loadDetail(Number(id));
+  () => [props.id, route.query.slot],
+  async () => {
+    await characters.loadDetail(Number(props.id));
     const loaded = characters.detail;
-    if (!loaded) return;
+    if (!loaded) {
+      store.reset();
+      return;
+    }
     const wanted = String(route.query.slot ?? "");
     const fallback = loaded.analysis.slots[0]?.slot_id ?? "";
     await store.open(loaded, wanted || fallback);
@@ -58,14 +62,17 @@ async function save(): Promise<void> {
   await store.save();
   if (store.saved) {
     await characters.loadDetail(Number(props.id));
+    await characters.load();
     router.push(`/character/${props.id}`);
   }
 }
 
 async function remove(): Promise<void> {
+  confirming.value = false;
   await store.removeGear();
   if (store.saved) {
     await characters.loadDetail(Number(props.id));
+    await characters.load();
     router.push(`/character/${props.id}`);
   }
 }
@@ -75,7 +82,8 @@ async function remove(): Promise<void> {
   <h1 class="lede">照着游戏里抄<em>一遍</em>就行</h1>
   <p class="sub">只填看得见的数字；档数、词条数、能不能替换，由工具算。</p>
 
-  <div v-if="!detail" class="hint">正在读这个角色…</div>
+  <p v-if="!detail && characters.detailError" class="hint">{{ characters.detailError }}</p>
+  <div v-else-if="!detail" class="hint">正在读这个角色…</div>
 
   <div v-else class="split">
     <section>
@@ -105,6 +113,7 @@ async function remove(): Promise<void> {
         <span class="selbox">
           <select
             :value="store.mainStatId"
+            :disabled="store.mainOptions.length < 2"
             @change="store.setMain(($event.target as HTMLSelectElement).value)"
           >
             <option v-for="stat in store.mainOptions" :key="stat.id" :value="stat.id">
@@ -154,6 +163,7 @@ async function remove(): Promise<void> {
                 v-for="stat in store.gameData?.substats ?? []"
                 :key="stat.id"
                 :value="stat.id"
+                :disabled="draft.id !== stat.id && store.substats.some((row) => row.id === stat.id)"
               >
                 {{ stat.label }}
               </option>
@@ -213,14 +223,19 @@ async function remove(): Promise<void> {
       <div class="actions">
         <button type="button" class="btn" :disabled="store.busy" @click="save">保存</button>
         <button
-          v-if="detail.gear.some((row) => row.slot_id === store.slotId)"
+          v-if="detail.gear.some((row) => row.slot_id === store.slotId) && !confirming"
           type="button"
           class="btn ghost"
           :disabled="store.busy"
-          @click="remove"
+          @click="confirming = true"
         >
           删掉这件
         </button>
+        <template v-if="confirming">
+          <span class="hint">删掉这件？不可恢复。</span>
+          <button type="button" class="btn" :disabled="store.busy" @click="remove">确认删掉</button>
+          <button type="button" class="btn ghost" @click="confirming = false">取消</button>
+        </template>
         <button type="button" class="btn ghost" @click="router.push(`/character/${props.id}`)">
           返回
         </button>
@@ -246,6 +261,9 @@ async function remove(): Promise<void> {
       <div class="rrow">
         <span>这件差多少</span
         ><b>{{ store.delta == null ? "—" : store.delta > 0 ? "+" + store.delta : store.delta }}</b>
+      </div>
+      <div class="rrow">
+        <span>百分制评分</span><b>{{ store.preview?.score ?? "—" }}</b>
       </div>
       <div class="rrow">
         <span>计入的词条</span><b>{{ store.preview?.counted.length ?? 0 }} 种</b>

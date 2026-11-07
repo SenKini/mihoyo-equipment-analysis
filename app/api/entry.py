@@ -63,7 +63,7 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
     substats = [item.model_dump() for item in payload.substats]
     gear_service.validate(game, slot_id, payload.set_code, payload.main_stat_id, substats)
     config = configs_service.get(conn, character_id)
-    counted = tuple(config["counted"]) if config else analysis_service.default_counted(game)
+    counted = tuple((config or {}).get("counted") or analysis_service.default_counted(game))
     rows = []
     total = 0
     for item in payload.substats:

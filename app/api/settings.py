@@ -17,7 +17,7 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 
 class SettingsIn(BaseModel):
     default_target: int = Field(ge=1, le=60)
-    daily_stamina: int = Field(ge=0, le=10000)
+    daily_stamina: int = Field(ge=1, le=10000)
 
 
 @router.get("/settings")
