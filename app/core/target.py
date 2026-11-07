@@ -87,7 +87,10 @@ def _quantile(dist: dict[int, float], quantile: float) -> int:
 
 
 def _build_parts(
-    game: GameData, slots: Sequence[tuple[Slot, str | None, int]], counted: tuple[str, ...]
+    game: GameData,
+    slots: Sequence[tuple[Slot, str | None, int]],
+    counted: tuple[str, ...],
+    sets: dict[str, str] | None = None,
 ) -> tuple[list[dict], list[str]]:
     """主词条对得上、词条池可算的部位才参与；其余记进 skipped。"""
     parts: list[dict] = []
@@ -109,7 +112,9 @@ def _build_parts(
             {
                 "slot_id": slot.id,
                 "current": current,
-                "q": p_set(slot) * slot_share(game, slot) * p_main,
+                "q": p_set(slot, sets.get(slot.id) if sets else None)
+                * slot_share(game, slot)
+                * p_main,
                 "cdf": _cdf(dist),
             }
         )
@@ -144,9 +149,10 @@ def target_line(
     counted: tuple[str, ...],
     runs: int,
     quantile: float = 0.75,
+    sets: dict[str, str] | None = None,
 ) -> dict:
     """返回 {target, expected, runs, quantile, slots[], skipped[]}。current 为 0 表示没录。"""
-    parts, skipped = _build_parts(game, slots, counted)
+    parts, skipped = _build_parts(game, slots, counted, sets)
     if not parts:
         empty = {"target": 0, "expected": 0.0, "runs": runs, "quantile": quantile}
         return {**empty, "slots": [], "skipped": skipped}

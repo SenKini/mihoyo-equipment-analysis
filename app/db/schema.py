@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _V1_CHARACTERS = """
 CREATE TABLE IF NOT EXISTS characters (
@@ -63,10 +63,14 @@ _V3_CONFIGS_WITHOUT_TARGET = (
     "ALTER TABLE configs_v3 RENAME TO configs",
 )
 
+# 配装：{部位 id: 代号}，空对象表示按游戏的默认配装（见 app/core/sets.py）。
+_V4_CONFIGS_WITH_SETS = ("ALTER TABLE configs ADD COLUMN sets TEXT NOT NULL DEFAULT '{}'",)
+
 MIGRATIONS: dict[int, tuple[str, ...]] = {
     1: (_V1_CHARACTERS,),
     2: _V2_TABLES,
     3: _V3_CONFIGS_WITHOUT_TARGET,
+    4: _V4_CONFIGS_WITH_SETS,
 }
 
 

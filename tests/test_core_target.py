@@ -59,6 +59,15 @@ def test_main_outside_pool_is_skipped() -> None:
     assert result["skipped"] == ["flower"]
 
 
+def test_single_slot_has_higher_q_than_set_slot() -> None:
+    game = load_game("genshin")
+    counted = default_counted(game)
+    slots = [(game.slot("sands"), "atk_pct", 0)]
+    single = target_line(game, slots, counted, 60, sets={"sands": "free"})
+    normal = target_line(game, slots, counted, 60, sets={"sands": "A"})
+    assert single["expected"] > normal["expected"]
+
+
 def test_hsr_groups_split_budget() -> None:
     game = load_game("hsr")
     slots = [(slot, slot.main_stats[0].id, 0) for slot in game.slots]

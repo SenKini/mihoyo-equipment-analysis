@@ -36,7 +36,7 @@ def get(conn: sqlite3.Connection, character_id: int) -> dict:
 def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
     """建角色：存名字与所属游戏，并建一份空配置（主词条、期望词条都等用户填）。"""
     character = repo.create(conn, _clean_name(name), game)
-    configs_repo.upsert(conn, int(character["id"]), {}, [])
+    configs_repo.upsert(conn, int(character["id"]), {}, [], {})
     return character
 
 
