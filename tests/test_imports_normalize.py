@@ -42,6 +42,14 @@ def test_same_real_set_gets_same_letter() -> None:
     assert all(len(codes) == 1 for codes in by_set.values())
 
 
+def test_different_real_sets_get_different_letters() -> None:
+    character = normalize("genshin", _payload("genshin.json"))[0]
+    by_set: dict[str, str] = {}
+    for piece in character["pieces"]:
+        by_set.setdefault(piece["set_id"], piece["set_code"])
+    assert len(set(by_set.values())) == len(by_set)
+
+
 def test_hsr_uses_character_name_and_six_slots() -> None:
     character = normalize("hsr", _payload("hsr.json"))[0]
     assert character["name"] == "遐蝶"
