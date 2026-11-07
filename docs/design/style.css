@@ -308,54 +308,11 @@ h1.lede{
 .rolls .arw{color:var(--ink3);margin:0 5px;font-size:13px}
 .rolls.todo{font-family:var(--sans);font-size:12.5px;color:var(--ink3)}
 .improw .st{text-align:right;font-size:12px;color:var(--ink2)}
-.improw .st a{display:block;margin-top:3px;font-size:11.5px;color:var(--ink3);text-decoration:none}
-.improw .st a:hover{color:var(--ink);text-decoration:underline}
 .improw .st .muted{display:block;margin-top:3px;color:var(--ink3)}
 .ift{display:flex;align-items:center;gap:20px;margin-top:24px}
 .ift .sel{font-size:13px;color:var(--ink2)}
 .ift .sel b{font-family:var(--num);font-size:15px;font-weight:400;color:var(--ink)}
 .ift .btn{margin-left:auto}
-
-/* 导入对照 */
-.rvhead{
-  display:grid;grid-template-columns:96px minmax(0,1fr) 92px 92px 132px;gap:0 18px;align-items:baseline;
-  padding:9px 0;margin-top:26px;background:#E4E8DE;
-  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
-  font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink);
-}
-.rvhead span:nth-child(n+3){text-align:right}
-.rvrow{
-  display:grid;grid-template-columns:96px minmax(0,1fr) 92px 92px 132px;gap:0 18px;align-items:center;
-  min-height:78px;border-bottom:1px solid var(--line-soft);
-}
-.rvrow .part{font-size:14.5px;font-weight:600}
-.rvrow .ms{font-size:13.5px}
-.rvrow .pm{font-size:11.5px;color:var(--ink3);margin-top:3px}
-.rvrow .pm.miss{color:var(--danger)}
-.rvrow .num{text-align:right;font-family:var(--num);font-size:17px;font-variant-numeric:tabular-nums}
-.rvrow .num small{display:block;font-family:var(--sans);font-size:11px;color:var(--ink3);margin-top:2px}
-.rvrow .res2{text-align:right;font-size:12.5px;color:var(--ok)}
-.rvrow .res2 small{display:block;font-size:11px;color:var(--danger);margin-top:2px}
-.rvrow.skip{background:rgba(174,53,39,.055)}
-.rvrow.skip .res2{color:var(--danger)}
-.rvrow.skip .num{color:var(--ink3)}
-.rv .setchange{font-size:12.5px;color:var(--ink)}
-
-/* 配装与主词条一张表 */
-.phead{
-  display:grid;grid-template-columns:96px minmax(0,1fr) 168px 96px;gap:0 18px;align-items:baseline;
-  padding:9px 0;margin-top:6px;background:#E4E8DE;
-  border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
-  font-size:11px;font-weight:600;letter-spacing:.06em;
-}
-.phead span:nth-child(4){text-align:right}
-.prow2{
-  display:grid;grid-template-columns:96px minmax(0,1fr) 168px 96px;gap:0 18px;align-items:center;
-  min-height:64px;border-bottom:1px solid var(--line-soft);
-}
-.prow2 .part{font-size:14.5px;font-weight:600}
-.prow2 .selbox{display:block}
-.prow2 .selbox select{max-width:100%}
 
 /* 读不到的状态 */
 .state{border:1px solid var(--line);padding:22px 24px;margin-top:16px;background:var(--surface)}

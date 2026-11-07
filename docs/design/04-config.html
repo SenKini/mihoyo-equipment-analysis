@@ -19,18 +19,18 @@
 <div class="shell">
   <aside class="rail">
     <h2>角色</h2>
-    <a class="who" href="02-character.html" aria-current="true">
+    <button class="who" aria-current="true">
       <span class="n"><span>胡桃</span><em>18</em></span>
-      <span class="m">目标 30 条</span>
-    </a>
-    <a class="who" href="02-character.html">
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
       <span class="n"><span>雷电将军</span><em>22</em></span>
-      <span class="m">目标 30 条</span>
-    </a>
-    <a class="who" href="02-character.html">
+      <span class="m">目标 22 条</span>
+    </button>
+    <button class="who">
       <span class="n"><span>夜兰</span><em>12</em></span>
-      <span class="m">目标 29 条</span>
-    </a>
+      <span class="m">目标 18 条</span>
+    </button>
     <div class="add"><a href="00-new-character.html">+ 添加角色</a></div>
     <nav class="railnav">
       <a href="01-overview.html">谁最容易提升</a>
@@ -42,14 +42,14 @@
   </aside>
 
   <main class="main">
-    <h1 class="lede">胡桃：<em>配装</em>决定套装位贵不贵</h1>
-    <p class="sub">哪几件凑一套、哪件当单件，在这里定；成本和目标线都按这个配装算。</p>
+    <h1 class="lede">胡桃：<em>主词条</em>与<em>期望词条</em></h1>
+    <p class="sub">每个部位该出哪个主词条，哪些副词条算数，都在这一页定。</p>
 
     <div class="split">
       <section>
         <div class="rulehead">
           <h2>角色与目标</h2>
-          <span class="meta">目标 30 条</span>
+          <span class="meta">目标 22 条</span>
         </div>
 
         <div class="frow">
@@ -59,75 +59,66 @@
 
         <div class="frow">
           <label>目标线</label>
-          <div><strong>30 条</strong><span class="note-sm">再刷 378 次，75% 把握 · 按当前装备现算，不能手填</span></div>
+          <div class="chips">
+            <button class="chip">过渡 14 条</button>
+            <button class="chip">可用 18 条</button>
+            <button class="chip" aria-pressed="true">毕业 22 条</button>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>套装达成</label>
+          <div class="chips">
+            <span class="chip" style="cursor:default;border-color:var(--ink)"><span class="setmark">A</span>4 件</span>
+            <span class="chip" style="cursor:default"><span class="setmark free">·</span>自由位 1 件</span>
+          </div>
         </div>
 
         <div class="rulehead" style="margin-top:34px">
-          <h2>配装与主词条</h2>
-          <span class="meta">原神要凑 4+1 或 2+2+1；现在 2+2+1</span>
+          <h2>部位主词条</h2>
+          <span class="meta">当前 18 条</span>
         </div>
 
-        <div class="phead">
-          <span>部位</span><span>主词条</span><span>套装</span><span>当前条数</span>
-        </div>
-        <div class="prow2">
-          <div class="part">生之花</div>
-          <div class="selbox">
-            <select><option selected>生命值</option></select>
+        <div class="frow">
+          <label>生之花</label>
+          <div class="selbox" style="width:100%">
+            <select><option>生命值</option></select>
             <span class="note-sm">固定</span>
+            <span class="note-sm" style="margin-left:auto">当前 5 条</span>
           </div>
-          <div class="selbox">
-            <select><option selected>套装 A</option><option>套装 B</option><option>套装 C</option><option>单件</option></select>
-          </div>
-          <div class="cnt">5<em>条</em></div>
-        </div>
-        <div class="prow2">
-          <div class="part">死之羽</div>
-          <div class="selbox">
-            <select><option selected>攻击力</option></select>
-            <span class="note-sm">固定</span>
-          </div>
-          <div class="selbox">
-            <select><option selected>套装 A</option><option>套装 B</option><option>套装 C</option><option>单件</option></select>
-          </div>
-          <div class="cnt">4<em>条</em></div>
-        </div>
-        <div class="prow2">
-          <div class="part">时之沙</div>
-          <div class="selbox">
-            <select><option selected>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option><option>元素充能效率</option></select>
-            
-          </div>
-          <div class="selbox">
-            <select><option>套装 A</option><option selected>套装 B</option><option>套装 C</option><option>单件</option></select>
-          </div>
-          <div class="cnt">3<em>条</em></div>
-        </div>
-        <div class="prow2">
-          <div class="part">空之杯</div>
-          <div class="selbox">
-            <select><option selected>火元素伤害</option><option>水元素伤害</option><option>雷元素伤害</option><option>冰元素伤害</option><option>风元素伤害</option><option>岩元素伤害</option><option>草元素伤害</option><option>物理伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
-            
-          </div>
-          <div class="selbox">
-            <select><option>套装 A</option><option>套装 B</option><option>套装 C</option><option selected>单件</option></select>
-          </div>
-          <div class="cnt">4<em>条</em></div>
-        </div>
-        <div class="prow2">
-          <div class="part">理之冠</div>
-          <div class="selbox">
-            <select><option>暴击率</option><option selected>暴击伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
-            
-          </div>
-          <div class="selbox">
-            <select><option>套装 A</option><option selected>套装 B</option><option>套装 C</option><option>单件</option></select>
-          </div>
-          <div class="cnt">2<em>条</em></div>
         </div>
 
-        <div class="hint" style="color:var(--ink3)">
-          <span>凑在同一套里的部位只能等那一套，掉到的概率是 1/2；单件位不限套装，更容易刷到。</span>
+        <div class="frow">
+          <label>死之羽</label>
+          <div class="selbox" style="width:100%">
+            <select><option>攻击力</option></select>
+            <span class="note-sm">固定</span>
+            <span class="note-sm" style="margin-left:auto">当前 4 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>时之沙</label>
+          <div class="selbox" style="width:100%">
+            <select><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option><option>元素充能效率</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 3 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>空之杯</label>
+          <div class="selbox" style="width:100%">
+            <select><option>火元素伤害</option><option>水元素伤害</option><option>雷元素伤害</option><option>冰元素伤害</option><option>风元素伤害</option><option>岩元素伤害</option><option>草元素伤害</option><option>物理伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 4 条</span>
+          </div>
+        </div>
+
+        <div class="frow">
+          <label>理之冠</label>
+          <div class="selbox" style="width:100%">
+            <select><option>暴击率</option><option>暴击伤害</option><option>攻击力%</option><option>生命值%</option><option>防御力%</option><option>元素精通</option></select>
+            <span class="note-sm" style="margin-left:auto">当前 2 条</span>
+          </div>
         </div>
 
         <div class="rulehead" style="margin-top:34px">
@@ -202,17 +193,16 @@
 
       <aside class="res">
         <div class="lab">当前练度</div>
-        <div class="big">18<small>条 / 目标 30</small></div>
-        <div class="verdict">离目标还差 12 条</div>
+        <div class="big">18<small>条 / 目标 22</small></div>
+        <div class="verdict">离毕业还差 4 条</div>
 
         <div style="margin-top:26px">
-          <div class="rrow"><span>配装</span><b>A 2 · B 2 · 单件 1</b></div>
           <div class="rrow"><span>最便宜的提升</span><b>死之羽 · 560</b></div>
           <div class="rrow"><span>计入的词条</span><b>4 / 10</b></div>
         </div>
 
-        <p class="tip"><strong>套装位 / 单件位</strong><br>
-        标记「套装 X」的部位，每次掉落要是那一套才算，乘 1/2；标记「单件」的不限套装，乘 1。</p>
+        <p class="tip"><strong>套装位 / 自由位</strong><br>
+        4 件同套装才生效，第 5 件是自由位，不占套装名额。</p>
       </aside>
     </div>
   </main>
