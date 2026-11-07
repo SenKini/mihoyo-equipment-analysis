@@ -71,11 +71,14 @@ watch(
 );
 
 async function save(): Promise<void> {
-  await store.save();
-  if (store.saved) {
+  try {
+    await store.save();
+    if (!store.saved) return;
     await characters.loadDetail(Number(props.id));
     await characters.load();
     void router.push("/character/" + props.id);
+  } catch (error) {
+    store.error = (error as Error).message;
   }
 }
 
@@ -86,16 +89,26 @@ function nextSlot(): { slot_id: string } | null {
 }
 
 async function saveAndNext(): Promise<void> {
-  await store.save();
-  if (!store.saved) return;
-  await characters.load();
-  const next = nextSlot();
-  if (!next) {
-    void router.push("/character/" + props.id);
-    return;
+  try {
+    const carry = store.substats.map((row) => row.id).filter((id) => id !== "");
+    await store.save();
+    if (!store.saved) {
+      if (!store.error) store.error = "没保存成功，再点一次试试";
+      return;
+    }
+    await characters.load();
+    const next = nextSlot();
+    if (!next) {
+      void router.push("/character/" + props.id);
+      return;
+    }
+    // 下一件若还是空白，就带上这件的副词条（只有词条名）
+    store.setCarry(carry);
+    // 用 query 驱动：watch 会重新读详情并按新部位铺开草稿
+    await router.replace({ path: route.path, query: { slot: next.slot_id } });
+  } catch (error) {
+    store.error = (error as Error).message;
   }
-  // 用 query 驱动：watch 会重新读详情并按新部位铺开草稿
-  void router.replace({ path: route.path, query: { slot: next.slot_id } });
 }
 
 async function remove(): Promise<void> {
@@ -176,7 +189,7 @@ async function remove(): Promise<void> {
 
       <div class="actions">
         <el-button type="primary" :loading="store.busy" @click="save">保存</el-button>
-        <el-button :disabled="store.busy" @click="saveAndNext">下一件</el-button>
+        <el-button :disabled="store.busy || !store.slotId" @click="saveAndNext">下一件</el-button>
         <el-popconfirm
           v-if="detail.gear.some((row) => row.slot_id === store.slotId)"
           title="删掉这件？不可恢复。"

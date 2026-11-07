@@ -5,13 +5,14 @@
 
 ## 当前
 
-- 里程碑：M1–M5 全部交付；M6 界面重构完成；M7 体验修正完成；M8 目标线现算完成；M9 应用图标完成；M10 主副不重复补校验完成
-- 当前切片：M10（用户 m04329）——副词条不得等于主词条：概率模型本来就从池子里剔了主词条，但录入与校验没管，现已在下拉置灰 + 后端 validate 拦截（D-025）
+- 里程碑：M1–M5 全部交付；M6 界面重构完成；M7 体验修正完成；M8 目标线现算完成；M9 应用图标完成；M10 主副不重复补校验完成；M11 录入连续性与侧栏读数完成
+- 当前切片：M11（用户 m04447）——「下一件」修成不会静默失败（save 先复位 saved、异常兜底成中文提示、详情没铺好前按钮不可点）；下一件空白时继承上一件的副词条（只带词条名，跳过与下一件主词条同名的）；侧栏角色行显示「当前 X / 目标 Y 条」；提交信息改中文
 - 待确认：目标线口径仍是 42 天 / P75（用户尚未回复）
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M11（用户 m04447）：Next 继承的纯函数在 web/src/lib/drafts.ts（carryRows：去重、丢空、跳过下一件主词条），store 用 carry 一次性消费；save/removeGear 开头顶掉 saved，避免「上次成功、这次失败」被当成保存成功而静默跳页；saveAndNext 包 try/catch，异常与「没保存成功」都落到页内红条；「下一件」在详情未铺开时禁用。侧栏读数来自 overview 的 total_rolls，不额外请求
 - M9（用户 m04175）：应用图标 scripts/make_icon.py 出 assets/icon/app.ico（9 个尺寸，小尺寸单独加重笔画）+ app-512.png + web/public/favicon.png；ledger.spec 的 EXE 加 icon=；打包后从 exe 里提图标核对过。为什么是「9」而不是齿轮/放大镜：9 是「一件装备满值 9 档」这个核心常量，Georgia 与界面数字同字体，黄条对应 h1 的高亮下划线；墨底保证在深浅任务栏都立得住。开发态窗口标题栏仍是 python.exe 图标（pywebview on Windows 不支持单独指定）
 - M7（用户 m03775）：录入页加「下一件」（保存后跳到下一部位，最后一个部位回角色页）；页面去掉全局滚动条，顶栏固定、侧栏与内容区各自滚动（base.css 的 body/html overflow:hidden + .shell 高度 calc(100vh - 60px)）；42 天目标线调研：docs/research/42天目标线方案.md + target_line_42d.py + set_assignment_mc.py，结论 p50 为原神 29 / 星铁 30 / 绝区零 37
 - M8（用户 m03945）：目标线改为现算 P75。核心 app/core/target.py（单部位「当前这件 vs 刷 R 次最好的那件」+ 按副本组贪心分配预算 + 卷积取分位）；预算 = 设置里的目标线天数（默认 42）× 每天体力 ÷ 20；设置项 default_target 换成 target_days；configs 表删 target_rolls（schema v3 迁移）；崩铁按副本内部位给 p_slot（外圈 1/4、内圈 1/2，app/data/games/hsr.json 的 slot_p）。零装备 42 天：原神 29 / 星铁 29 / 绝区零 39；配好主词条后 31/32 量级

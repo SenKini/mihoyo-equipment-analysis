@@ -37,6 +37,10 @@ function onGameChange(value: string | number | boolean): void {
 function targetOf(id: number): number {
   return store.rowFor(id)?.target_rolls ?? 0;
 }
+
+function rollsOf(id: number): number {
+  return store.rowFor(id)?.total_rolls ?? 0;
+}
 </script>
 
 <template>
@@ -55,7 +59,9 @@ function targetOf(id: number): number {
       <el-menu class="railmenu" :default-active="activePath" router>
         <el-menu-item v-for="item in store.visible" :key="item.id" :index="'/character/' + item.id">
           <span class="who-name">{{ item.name }}</span>
-          <span class="who-meta">目标 {{ targetOf(item.id) }} 条</span>
+          <span class="who-meta"
+            >当前 {{ rollsOf(item.id) }} / 目标 {{ targetOf(item.id) }} 条</span
+          >
         </el-menu-item>
       </el-menu>
 

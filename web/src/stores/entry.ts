@@ -4,6 +4,7 @@ import { defineStore } from "pinia";
 
 import { gamesApi } from "../api/games";
 import { gearApi } from "../api/gear";
+import { carryRows } from "../lib/drafts";
 import type { Detail, GamePayload, GearInput, Preview, SlotAnalysis } from "../api/types";
 
 interface DraftRow {
@@ -23,6 +24,8 @@ interface State {
   busy: boolean;
   error: string;
   saved: boolean;
+  /** 「下一件」要继承的副词条（只有词条名），跳过去铺完草稿就清空。 */
+  carry: string[];
 }
 
 const MAX_SUBSTAS = 4;
@@ -71,6 +74,7 @@ export const useEntryStore = defineStore("entry", {
     busy: false,
     error: "",
     saved: false,
+    carry: [],
   }),
   getters: {
     slot(state): SlotAnalysis | undefined {
@@ -110,6 +114,7 @@ export const useEntryStore = defineStore("entry", {
       this.preview = null;
       this.error = "";
       this.saved = false;
+      this.carry = [];
     },
     invalidValue(): boolean {
       return this.substats.some((row) => row.id !== "" && readValue(row.raw) === null);
@@ -130,9 +135,13 @@ export const useEntryStore = defineStore("entry", {
       this.slotId = slotId;
       this.mainStatId = pickMain(gear, slot, pool);
       this.setCode = pickSet(gear, pool);
-      this.substats = toDrafts(gear);
+      this.substats = gear ? toDrafts(gear) : carryRows(this.carry, this.mainStatId);
       this.chosen = {};
       this.preview = null;
+      this.carry = [];
+    },
+    setCarry(ids: string[]): void {
+      this.carry = ids;
     },
     setMain(statId: string): void {
       this.mainStatId = statId;
@@ -188,6 +197,7 @@ export const useEntryStore = defineStore("entry", {
     },
     async save(): Promise<void> {
       if (!this.detail) return;
+      this.saved = false;
       if (this.invalidValue()) {
         this.error = "显示值要填不小于 0 的数字";
         return;
@@ -205,6 +215,7 @@ export const useEntryStore = defineStore("entry", {
     },
     async removeGear(): Promise<void> {
       if (!this.detail) return;
+      this.saved = false;
       this.busy = true;
       try {
         await gearApi.remove(this.detail.character.id, this.slotId);
