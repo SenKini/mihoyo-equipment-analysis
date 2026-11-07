@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "game": "genshin",
+  "label": "原神",
+  "source": "miyoushe / bwiki，见 docs/research/概率数据表.md",
+  "drop": {
+    "slot_p": 0.2,
+    "stamina": 20
+  },
+  "rules": {
+    "initial_four_p": 0.2,
+    "upgrade_rolls": 5,
+    "max_rolls_per_substat": 6
+  },
+  "substats": [
+    {
+      "id": "atk_flat",
+      "label": "数值攻击力",
+      "weight": 150,
+      "tiers": [
+        13.62,
+        15.56,
+        17.51,
+        19.45
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "hp_flat",
+      "label": "数值生命值",
+      "weight": 150,
+      "tiers": [
+        209.13,
+        239,
+        268.88,
+        298.75
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "def_flat",
+      "label": "数值防御力",
+      "weight": 150,
+      "tiers": [
+        16.2,
+        18.52,
+        20.83,
+        23.15
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "atk_pct",
+      "label": "攻击力百分比",
+      "weight": 100,
+      "tiers": [
+        4.08,
+        4.66,
+        5.25,
+        5.83
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "hp_pct",
+      "label": "生命值百分比",
+      "weight": 100,
+      "tiers": [
+        4.08,
+        4.66,
+        5.25,
+        5.83
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "def_pct",
+      "label": "防御力百分比",
+      "weight": 100,
+      "tiers": [
+        5.1,
+        5.83,
+        6.56,
+        7.29
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "em",
+      "label": "元素精通",
+      "weight": 100,
+      "tiers": [
+        16.32,
+        18.65,
+        20.98,
+        23.31
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "er",
+      "label": "元素充能效率",
+      "weight": 100,
+      "tiers": [
+        4.53,
+        5.18,
+        5.83,
+        6.48
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_rate",
+      "label": "暴击率",
+      "weight": 75,
+      "tiers": [
+        2.72,
+        3.11,
+        3.5,
+        3.89
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_dmg",
+      "label": "暴击伤害",
+      "weight": 75,
+      "tiers": [
+        5.44,
+        6.22,
+        6.99,
+        7.77
+      ],
+      "tier_weights": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "decimals": 1
+    }
+  ],
+  "slots": [
+    {
+      "id": "flower",
+      "label": "生之花",
+      "set_role": "set",
+      "main_stats": [
+        {
+          "id": "hp_flat",
+          "label": "生命值",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "plume",
+      "label": "死之羽",
+      "set_role": "set",
+      "main_stats": [
+        {
+          "id": "atk_flat",
+          "label": "攻击力",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "sands",
+      "label": "时之沙",
+      "set_role": "set",
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 26.67
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 26.67
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 26.67
+        },
+        {
+          "id": "er",
+          "label": "元素充能效率",
+          "p": 10
+        },
+        {
+          "id": "em",
+          "label": "元素精通",
+          "p": 10
+        }
+      ]
+    },
+    {
+      "id": "goblet",
+      "label": "空之杯",
+      "set_role": "free",
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 19.18
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 19.18
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 19.18
+        },
+        {
+          "id": "em",
+          "label": "元素精通",
+          "p": 2.49
+        },
+        {
+          "id": "dmg_physical",
+          "label": "物理伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_pyro",
+          "label": "火元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_hydro",
+          "label": "水元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_electro",
+          "label": "雷元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_dendro",
+          "label": "草元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_anemo",
+          "label": "风元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_cryo",
+          "label": "冰元素伤害加成",
+          "p": 5
+        },
+        {
+          "id": "dmg_geo",
+          "label": "岩元素伤害加成",
+          "p": 5
+        }
+      ]
+    },
+    {
+      "id": "circlet",
+      "label": "理之冠",
+      "set_role": "set",
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 22
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 22
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 22
+        },
+        {
+          "id": "crit_rate",
+          "label": "暴击率",
+          "p": 10
+        },
+        {
+          "id": "crit_dmg",
+          "label": "暴击伤害",
+          "p": 10
+        },
+        {
+          "id": "heal",
+          "label": "治疗加成",
+          "p": 10
+        },
+        {
+          "id": "em",
+          "label": "元素精通",
+          "p": 4.01
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "game": "zzz",
+  "label": "绝区零",
+  "source": "miyoushe 62166057 / bwiki，见 docs/research/概率数据表.md",
+  "drop": {
+    "slot_p": 0.16666666666666666,
+    "stamina": 20
+  },
+  "rules": {
+    "initial_four_p": 0.2,
+    "upgrade_rolls": 5,
+    "max_rolls_per_substat": 6
+  },
+  "substats": [
+    {
+      "id": "atk_flat",
+      "label": "攻击力数值",
+      "weight": 90,
+      "tiers": [
+        19
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "hp_flat",
+      "label": "生命值数值",
+      "weight": 100,
+      "tiers": [
+        112
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "def_flat",
+      "label": "防御力数值",
+      "weight": 100,
+      "tiers": [
+        15
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "atk_pct",
+      "label": "攻击力百分比",
+      "weight": 90,
+      "tiers": [
+        3
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "hp_pct",
+      "label": "生命值百分比",
+      "weight": 100,
+      "tiers": [
+        3
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "def_pct",
+      "label": "防御力百分比",
+      "weight": 100,
+      "tiers": [
+        4.8
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_rate",
+      "label": "暴击率",
+      "weight": 80,
+      "tiers": [
+        2.4
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_dmg",
+      "label": "暴击伤害",
+      "weight": 80,
+      "tiers": [
+        4.8
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "pen_flat",
+      "label": "穿透值",
+      "weight": 80,
+      "tiers": [
+        9
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "anomaly",
+      "label": "异常精通",
+      "weight": 80,
+      "tiers": [
+        9
+      ],
+      "tier_weights": [
+        1
+      ],
+      "decimals": 0
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot1",
+      "label": "1 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "hp_flat",
+          "label": "生命值",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "slot2",
+      "label": "2 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "atk_flat",
+          "label": "攻击力",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "slot3",
+      "label": "3 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "def_flat",
+          "label": "防御力",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "slot4",
+      "label": "4 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 22.28
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 20.61
+        },
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 18.21
+        },
+        {
+          "id": "anomaly",
+          "label": "异常精通",
+          "p": 14.78
+        },
+        {
+          "id": "crit_rate",
+          "label": "暴击率",
+          "p": 12.02
+        },
+        {
+          "id": "crit_dmg",
+          "label": "暴击伤害",
+          "p": 12.1
+        }
+      ]
+    },
+    {
+      "id": "slot5",
+      "label": "5 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 20.87
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 20.63
+        },
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 18.72
+        },
+        {
+          "id": "pen_rate",
+          "label": "穿透率",
+          "p": 9.31
+        },
+        {
+          "id": "dmg_physical",
+          "label": "物理属性伤害加成",
+          "p": 5.075
+        },
+        {
+          "id": "dmg_ether",
+          "label": "以太属性伤害加成",
+          "p": 5.075
+        },
+        {
+          "id": "dmg_electric",
+          "label": "电属性伤害加成",
+          "p": 5.075
+        },
+        {
+          "id": "dmg_fire",
+          "label": "火属性伤害加成",
+          "p": 5.075
+        },
+        {
+          "id": "dmg_ice",
+          "label": "冰属性伤害加成",
+          "p": 5.075
+        },
+        {
+          "id": "dmg_wind",
+          "label": "风属性伤害加成",
+          "p": 5.075
+        }
+      ]
+    },
+    {
+      "id": "slot6",
+      "label": "6 号位",
+      "set_role": "set",
+      "set_group": "drive",
+      "main_stats": [
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 21.54
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 20.39
+        },
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 17.66
+        },
+        {
+          "id": "impact",
+          "label": "冲击力",
+          "p": 15.75
+        },
+        {
+          "id": "anomaly_control",
+          "label": "异常掌控",
+          "p": 14.93
+        },
+        {
+          "id": "energy_regen",
+          "label": "能量自动回复",
+          "p": 9.74
+        }
+      ]
+    }
+  ]
+}

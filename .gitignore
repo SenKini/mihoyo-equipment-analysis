@@ -16,9 +16,9 @@ web/node_modules/
 web/dist/
 web/coverage/
 
-# 运行期数据（不随仓库走）
-data/
-logs/
+# 运行期数据（不随仓库走；只忽略仓库根的 data/ 与 logs/）
+/data/
+/logs/
 
 # pip 临时目录（--no-cache-dir 时可能落在仓库根下）
 pip-unpack-*/

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "game": "genshin",
+  "source": "Enka.Network 展柜接口：equipType / reliquaryMainstat.mainPropId / reliquarySubstats.appendPropId",
+  "slots": {
+    "EQUIP_BRACER": "flower",
+    "EQUIP_NECKLACE": "plume",
+    "EQUIP_SHOES": "sands",
+    "EQUIP_RING": "goblet",
+    "EQUIP_DRESS": "circlet"
+  },
+  "slots_by_id_suffix": {},
+  "main_stats": {
+    "FIGHT_PROP_HP": "hp_flat",
+    "FIGHT_PROP_ATTACK": "atk_flat",
+    "FIGHT_PROP_HP_PERCENT": "hp_pct",
+    "FIGHT_PROP_ATTACK_PERCENT": "atk_pct",
+    "FIGHT_PROP_DEFENSE_PERCENT": "def_pct",
+    "FIGHT_PROP_ELEMENT_MASTERY": "em",
+    "FIGHT_PROP_CHARGE_EFFICIENCY": "er",
+    "FIGHT_PROP_CRITICAL": "crit_rate",
+    "FIGHT_PROP_CRITICAL_HURT": "crit_dmg",
+    "FIGHT_PROP_HEAL_ADD": "heal",
+    "FIGHT_PROP_PHYSICAL_ADD_HURT": "dmg_physical",
+    "FIGHT_PROP_FIRE_ADD_HURT": "dmg_pyro",
+    "FIGHT_PROP_WATER_ADD_HURT": "dmg_hydro",
+    "FIGHT_PROP_ELEC_ADD_HURT": "dmg_electro",
+    "FIGHT_PROP_GRASS_ADD_HURT": "dmg_dendro",
+    "FIGHT_PROP_WIND_ADD_HURT": "dmg_anemo",
+    "FIGHT_PROP_ICE_ADD_HURT": "dmg_cryo",
+    "FIGHT_PROP_ROCK_ADD_HURT": "dmg_geo"
+  },
+  "substats": {
+    "FIGHT_PROP_HP": "hp_flat",
+    "FIGHT_PROP_ATTACK": "atk_flat",
+    "FIGHT_PROP_DEFENSE": "def_flat",
+    "FIGHT_PROP_HP_PERCENT": "hp_pct",
+    "FIGHT_PROP_ATTACK_PERCENT": "atk_pct",
+    "FIGHT_PROP_DEFENSE_PERCENT": "def_pct",
+    "FIGHT_PROP_ELEMENT_MASTERY": "em",
+    "FIGHT_PROP_CHARGE_EFFICIENCY": "er",
+    "FIGHT_PROP_CRITICAL": "crit_rate",
+    "FIGHT_PROP_CRITICAL_HURT": "crit_dmg"
+  }
+}

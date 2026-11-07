@@ -1,0 +1,405 @@
+{
+  "schema_version": 1,
+  "game": "hsr",
+  "label": "崩坏：星穹铁道",
+  "source": "miyoushe 41612842 / bwiki，见 docs/research/概率数据表.md",
+  "drop": {
+    "slot_p": 0.16666666666666666,
+    "stamina": 20
+  },
+  "rules": {
+    "initial_four_p": 0.2,
+    "upgrade_rolls": 5,
+    "max_rolls_per_substat": 6
+  },
+  "substats": [
+    {
+      "id": "atk_flat",
+      "label": "攻击力数值",
+      "weight": 125,
+      "tiers": [
+        16,
+        19,
+        21
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "hp_flat",
+      "label": "生命值数值",
+      "weight": 125,
+      "tiers": [
+        33,
+        38,
+        42
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "def_flat",
+      "label": "防御力数值",
+      "weight": 125,
+      "tiers": [
+        16,
+        19,
+        21
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 0
+    },
+    {
+      "id": "atk_pct",
+      "label": "攻击力百分比",
+      "weight": 125,
+      "tiers": [
+        3.4,
+        3.8,
+        4.3
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "hp_pct",
+      "label": "生命值百分比",
+      "weight": 125,
+      "tiers": [
+        3.4,
+        3.8,
+        4.3
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "def_pct",
+      "label": "防御力百分比",
+      "weight": 125,
+      "tiers": [
+        4.3,
+        4.8,
+        5.4
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "effect_hit",
+      "label": "效果命中",
+      "weight": 100,
+      "tiers": [
+        3.4,
+        3.8,
+        4.3
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "effect_res",
+      "label": "效果抵抗",
+      "weight": 100,
+      "tiers": [
+        3.4,
+        3.8,
+        4.3
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "break_effect",
+      "label": "击破特攻",
+      "weight": 100,
+      "tiers": [
+        5.1,
+        5.8,
+        6.4
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_rate",
+      "label": "暴击率",
+      "weight": 75,
+      "tiers": [
+        2.5,
+        2.9,
+        3.2
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "crit_dmg",
+      "label": "暴击伤害",
+      "weight": 75,
+      "tiers": [
+        5.1,
+        5.8,
+        6.4
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    },
+    {
+      "id": "spd",
+      "label": "速度",
+      "weight": 50,
+      "tiers": [
+        2,
+        2.3,
+        2.6
+      ],
+      "tier_weights": [
+        0.3333,
+        0.3333,
+        0.3334
+      ],
+      "decimals": 1
+    }
+  ],
+  "slots": [
+    {
+      "id": "head",
+      "label": "头部",
+      "set_role": "set",
+      "set_group": "outer",
+      "slot_p": 0.25,
+      "main_stats": [
+        {
+          "id": "hp_flat",
+          "label": "生命值",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "hands",
+      "label": "手部",
+      "set_role": "set",
+      "set_group": "outer",
+      "slot_p": 0.25,
+      "main_stats": [
+        {
+          "id": "atk_flat",
+          "label": "攻击力",
+          "p": 100
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "label": "躯干",
+      "set_role": "set",
+      "set_group": "outer",
+      "slot_p": 0.25,
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 20
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 20
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 20
+        },
+        {
+          "id": "crit_rate",
+          "label": "暴击率",
+          "p": 10
+        },
+        {
+          "id": "crit_dmg",
+          "label": "暴击伤害",
+          "p": 10
+        },
+        {
+          "id": "heal",
+          "label": "治疗量加成",
+          "p": 10
+        },
+        {
+          "id": "effect_hit",
+          "label": "效果命中",
+          "p": 10
+        }
+      ]
+    },
+    {
+      "id": "feet",
+      "label": "脚部",
+      "set_role": "set",
+      "set_group": "outer",
+      "slot_p": 0.25,
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 30
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 30
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 30
+        },
+        {
+          "id": "spd",
+          "label": "速度",
+          "p": 10
+        }
+      ]
+    },
+    {
+      "id": "orb",
+      "label": "位面球",
+      "set_role": "set",
+      "set_group": "inner",
+      "slot_p": 0.5,
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 12.33
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 12.33
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 12.33
+        },
+        {
+          "id": "dmg_physical",
+          "label": "物理属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_fire",
+          "label": "火属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_ice",
+          "label": "冰属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_lightning",
+          "label": "雷属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_wind",
+          "label": "风属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_quantum",
+          "label": "量子属性伤害加成",
+          "p": 9
+        },
+        {
+          "id": "dmg_imaginary",
+          "label": "虚数属性伤害加成",
+          "p": 9
+        }
+      ]
+    },
+    {
+      "id": "rope",
+      "label": "连结绳",
+      "set_role": "set",
+      "set_group": "inner",
+      "slot_p": 0.5,
+      "main_stats": [
+        {
+          "id": "atk_pct",
+          "label": "攻击力百分比",
+          "p": 26.67
+        },
+        {
+          "id": "hp_pct",
+          "label": "生命值百分比",
+          "p": 26.67
+        },
+        {
+          "id": "def_pct",
+          "label": "防御力百分比",
+          "p": 26.67
+        },
+        {
+          "id": "break_effect",
+          "label": "击破特攻",
+          "p": 15
+        },
+        {
+          "id": "er",
+          "label": "能量恢复效率",
+          "p": 5
+        }
+      ]
+    }
+  ]
+}

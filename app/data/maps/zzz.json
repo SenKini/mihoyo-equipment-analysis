@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "game": "zzz",
+  "source": "Enka.Network ZZZ 展柜：EquippedList[].Equipment.MainStatList/RandomPropertyList 的 PropertyId，部位取驱动盘 Id 末位",
+  "slots": {},
+  "slots_by_id_suffix": {
+    "1": "slot1",
+    "2": "slot2",
+    "3": "slot3",
+    "4": "slot4",
+    "5": "slot5",
+    "6": "slot6"
+  },
+  "main_stats": {
+    "11102": "hp_pct",
+    "11103": "hp_flat",
+    "12102": "atk_pct",
+    "12103": "atk_flat",
+    "12202": "impact",
+    "13102": "def_pct",
+    "13103": "def_flat",
+    "20103": "crit_rate",
+    "21103": "crit_dmg",
+    "23103": "pen_rate",
+    "30502": "energy_regen",
+    "30503": "energy_regen",
+    "31203": "anomaly",
+    "31402": "anomaly_control",
+    "31403": "anomaly_control",
+    "31503": "dmg_physical",
+    "31603": "dmg_fire",
+    "31703": "dmg_ice",
+    "31803": "dmg_electric",
+    "31903": "dmg_ether"
+  },
+  "substats": {
+    "11102": "hp_pct",
+    "11103": "hp_flat",
+    "12102": "atk_pct",
+    "12103": "atk_flat",
+    "13102": "def_pct",
+    "13103": "def_flat",
+    "20103": "crit_rate",
+    "21103": "crit_dmg",
+    "23203": "pen_flat",
+    "31203": "anomaly"
+  }
+}
