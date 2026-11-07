@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>词条台账 · 从展柜导入</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><b>词条台账</b></div>
+  <nav class="tabs">
+    <a href="01-overview.html" aria-current="page">原神</a>
+    <a href="#" class="off" aria-disabled="true">星穹铁道</a>
+    <a href="#" class="off" aria-disabled="true">绝区零</a>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <h2>角色</h2>
+    <a class="who" href="02-character.html">
+      <span class="n"><span>钟离</span><em>18</em></span>
+      <span class="m">目标 30 条</span>
+    </a>
+    <a class="who" href="02-character.html">
+      <span class="n"><span>雷电将军</span><em>22</em></span>
+      <span class="m">目标 30 条</span>
+    </a>
+    <a class="who" href="02-character.html">
+      <span class="n"><span>夜兰</span><em>12</em></span>
+      <span class="m">目标 29 条</span>
+    </a>
+    <div class="add"><a href="00-new-character.html">+ 添加角色</a></div>
+    <nav class="railnav">
+      <a href="01-overview.html">谁最容易提升</a>
+      <a href="03-entry.html">录入装备</a>
+      <a href="06-import.html" aria-current="page">从展柜导入</a>
+      <a href="04-config.html">角色配置</a>
+      <a href="05-settings.html">设置</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <h1 class="lede">照 UID 读一遍，<em>不用一件件抄</em></h1>
+    <p class="sub">只读公开的角色详情，读到的还是游戏里显示的数字，档数照旧由工具反推。</p>
+
+    <div class="uidbar">
+      <span class="lab" id="uidlab">UID</span>
+      <input class="inp" id="uid" value="618285856" aria-labelledby="uidlab">
+      <button class="btn ghost sm">重读</button>
+      <span class="meta">读到 4 个角色 · 用时 0.8 秒</span>
+    </div>
+
+    <section class="block">
+      <div class="rulehead">
+        <h2>展柜里的角色</h2>
+        <span class="meta">按词条数排 · 只有已装备的件，没有背包</span>
+      </div>
+
+      <div class="ihead">
+        <span></span>
+        <span>角色</span>
+        <span>展柜装备</span>
+        <span>词条数</span>
+        <span>状态</span>
+      </div>
+
+      <div class="improw">
+        <span class="box on" role="checkbox" aria-checked="true" aria-label="选中钟离">✓</span>
+        <div><div class="n2">钟离</div><div class="m2">90 级 · 5 件</div></div>
+        <div class="shelf">
+          <span class="setmark">A</span><span class="setmark">A</span><span class="setmark">B</span><span class="setmark">B</span><span class="setmark free">·</span>
+        </div>
+        <div class="rolls"><span class="was">18</span><span class="arw">→</span>25<em>条</em></div>
+        <div class="st">覆盖现有<a href="07-import-review.html">看对照</a></div>
+      </div>
+
+      <div class="improw">
+        <span class="box on" role="checkbox" aria-checked="true" aria-label="选中甘雨">✓</span>
+        <div><div class="n2">甘雨</div><div class="m2">90 级 · 5 件</div></div>
+        <div class="shelf">
+          <span class="setmark">A</span><span class="setmark">A</span><span class="setmark">A</span><span class="setmark">A</span><span class="setmark free">·</span>
+        </div>
+        <div class="rolls todo">待配置</div>
+        <div class="st">新建角色</div>
+      </div>
+
+      <div class="improw">
+        <span class="box off" role="checkbox" aria-checked="false" aria-disabled="true" aria-label="雷电将军已是最新">✓</span>
+        <div><div class="n2">雷电将军</div><div class="m2">90 级 · 5 件</div></div>
+        <div class="shelf">
+          <span class="setmark">A</span><span class="setmark">A</span><span class="setmark">A</span><span class="setmark">A</span><span class="setmark free">·</span>
+        </div>
+        <div class="rolls">22<em>条</em></div>
+        <div class="st"><span class="muted">已是最新</span></div>
+      </div>
+
+      <div class="improw">
+        <span class="box off" role="checkbox" aria-checked="false" aria-label="选中夜兰">✓</span>
+        <div><div class="n2">夜兰</div><div class="m2">80 级 · 5 件</div></div>
+        <div class="shelf">
+          <span class="setmark">A</span><span class="setmark">A</span><span class="setmark free">·</span><span class="setmark free">·</span><span class="setmark free">·</span>
+        </div>
+        <div class="rolls"><span class="was">12</span><span class="arw">→</span>12<em>条</em></div>
+        <div class="st">覆盖现有<a href="07-import-review.html">看对照</a></div>
+      </div>
+
+      <div class="ift">
+        <span class="sel">已选 <b>2</b> 个 · 新建 <b>1</b> 个 · 覆盖 <b>1</b> 个</span>
+        <button class="btn">导入这 2 个角色</button>
+      </div>
+    </section>
+
+    <div class="note">
+      <h3>名词</h3>
+      <div class="body">
+        <p><strong>装备条</strong>　五个小方块是五个部位，字母是那件的套装，虚线块是不成套的单件。</p>
+        <p><strong>展柜</strong>　游戏里公开的角色详情。只有在游戏里打开「角色详情显示」，别人和工具才读得到。</p>
+        <p><strong>档数反推</strong>　抄进来的是显示值，档数由工具按档位表反推；一组显示值可能对应不止一种档数。</p>
+        <p><strong>覆盖</strong>　同一个角色再导一次，用展柜那几件换掉你录的；主词条和你配置不符的那件不导。</p>
+        <p><strong>待配置</strong>　新导进来的角色只有装备，主词条和期望词条还没设，所以还算不出词条数。</p>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>读取方式 Enka 公开接口 · 不登录 · 不上传</span>
+      <span style="margin-left:auto"><a href="03-entry.html" style="color:var(--ink)">还是一件件录</a></span>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>
