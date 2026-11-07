@@ -12,7 +12,231 @@
       "AvatarList": [
         {
           "Id": 1011,
-          "EquippedList": []
+          "Level": 60,
+          "EquippedList": [
+            {
+              "Slot": 1,
+              "Equipment": {
+                "Id": "31041",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "11103",
+                    "PropertyValue": 3160,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.024,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "12102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            },
+            {
+              "Slot": 2,
+              "Equipment": {
+                "Id": "31042",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "12103",
+                    "PropertyValue": 316,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.024,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "13102",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            },
+            {
+              "Slot": 3,
+              "Equipment": {
+                "Id": "31043",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "13103",
+                    "PropertyValue": 184,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.024,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "12102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            },
+            {
+              "Slot": 4,
+              "Equipment": {
+                "Id": "31044",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.24,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "12102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "11102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            },
+            {
+              "Slot": 5,
+              "Equipment": {
+                "Id": "31145",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "31603",
+                    "PropertyValue": 0.3,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.024,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "12102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            },
+            {
+              "Slot": 6,
+              "Equipment": {
+                "Id": "31146",
+                "Level": 15,
+                "BreakLevel": 5,
+                "MainStatList": [
+                  {
+                    "PropertyId": "30502",
+                    "PropertyValue": 0.6,
+                    "PropertyLevel": 0
+                  }
+                ],
+                "RandomPropertyList": [
+                  {
+                    "PropertyId": "20103",
+                    "PropertyValue": 0.024,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "21103",
+                    "PropertyValue": 0.048,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "12102",
+                    "PropertyValue": 0.03,
+                    "PropertyLevel": 1
+                  },
+                  {
+                    "PropertyId": "31203",
+                    "PropertyValue": 9,
+                    "PropertyLevel": 1
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     }

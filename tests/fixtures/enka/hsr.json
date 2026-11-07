@@ -1,13 +1,401 @@
 {
-  "player": {
-    "uid": "101000001",
-    "nickname": "开拓者"
-  },
   "characters": [
     {
-      "id": "1308",
-      "name": "穹",
-      "relics": []
+      "id": "1407",
+      "name": "遐蝶",
+      "level": 80,
+      "relics": [
+        {
+          "id": "61241",
+          "name": "诗人的莳萝花冠",
+          "type": 1,
+          "set_id": "124",
+          "set_name": "哀歌覆国的诗人",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/124_0.png",
+          "main_affix": {
+            "type": "HPDelta",
+            "field": "hp",
+            "name": "生命值",
+            "icon": "icon/property/IconMaxHP.png",
+            "value": 705.5999999999999,
+            "display": "705",
+            "percent": false
+          },
+          "sub_affix": [
+            {
+              "type": "DefenceAddedRatio",
+              "field": "def",
+              "name": "防御力",
+              "icon": "icon/property/IconDefence.png",
+              "value": 0.09720000000000001,
+              "display": "9.7%",
+              "percent": true,
+              "count": 2,
+              "step": 2
+            },
+            {
+              "type": "CriticalChanceBase",
+              "field": "crit_rate",
+              "name": "暴击率",
+              "icon": "icon/property/IconCriticalChance.png",
+              "value": 0.0874800006,
+              "display": "8.7%",
+              "percent": true,
+              "count": 3,
+              "step": 3
+            },
+            {
+              "type": "CriticalDamageBase",
+              "field": "crit_dmg",
+              "name": "暴击伤害",
+              "icon": "icon/property/IconCriticalDamage.png",
+              "value": 0.11664000079999999,
+              "display": "11.6%",
+              "percent": true,
+              "count": 2,
+              "step": 2
+            },
+            {
+              "type": "StatusResistanceBase",
+              "field": "effect_res",
+              "name": "效果抵抗",
+              "icon": "icon/property/IconStatusResistance.png",
+              "value": 0.043200002599999995,
+              "display": "4.3%",
+              "percent": true,
+              "count": 1,
+              "step": 2
+            }
+          ]
+        },
+        {
+          "id": "61242",
+          "name": "诗人的贵金手镯",
+          "type": 2,
+          "set_id": "124",
+          "set_name": "哀歌覆国的诗人",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/124_1.png",
+          "main_affix": {
+            "type": "AttackDelta",
+            "field": "atk",
+            "name": "攻击力",
+            "icon": "icon/property/IconAttack.png",
+            "value": 352.79999999999995,
+            "display": "352",
+            "percent": false
+          },
+          "sub_affix": [
+            {
+              "type": "HPDelta",
+              "field": "hp",
+              "name": "生命值",
+              "icon": "icon/property/IconMaxHP.png",
+              "value": 33.87004,
+              "display": "33",
+              "percent": false,
+              "count": 1,
+              "step": 0
+            },
+            {
+              "type": "HPAddedRatio",
+              "field": "hp",
+              "name": "生命值",
+              "icon": "icon/property/IconMaxHP.png",
+              "value": 0.069120004,
+              "display": "6.9%",
+              "percent": true,
+              "count": 2,
+              "step": 0
+            },
+            {
+              "type": "CriticalDamageBase",
+              "field": "crit_dmg",
+              "name": "暴击伤害",
+              "icon": "icon/property/IconCriticalDamage.png",
+              "value": 0.2203200008,
+              "display": "22.0%",
+              "percent": true,
+              "count": 4,
+              "step": 2
+            },
+            {
+              "type": "StatusProbabilityBase",
+              "field": "effect_hit",
+              "name": "效果命中",
+              "icon": "icon/property/IconStatusProbability.png",
+              "value": 0.0388800023,
+              "display": "3.8%",
+              "percent": true,
+              "count": 1,
+              "step": 1
+            }
+          ]
+        },
+        {
+          "id": "61243",
+          "name": "诗人的缀星裙摆",
+          "type": 3,
+          "set_id": "124",
+          "set_name": "哀歌覆国的诗人",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/124_2.png",
+          "main_affix": {
+            "type": "CriticalDamageBase",
+            "field": "crit_dmg",
+            "name": "暴击伤害",
+            "icon": "icon/property/IconCriticalDamage.png",
+            "value": 0.648,
+            "display": "64.8%",
+            "percent": true
+          },
+          "sub_affix": [
+            {
+              "type": "HPDelta",
+              "field": "hp",
+              "name": "生命值",
+              "icon": "icon/property/IconMaxHP.png",
+              "value": 71.97383500000001,
+              "display": "71",
+              "percent": false,
+              "count": 2,
+              "step": 1
+            },
+            {
+              "type": "DefenceDelta",
+              "field": "def",
+              "name": "防御力",
+              "icon": "icon/property/IconDefence.png",
+              "value": 21.168773,
+              "display": "21",
+              "percent": false,
+              "count": 1,
+              "step": 2
+            },
+            {
+              "type": "CriticalChanceBase",
+              "field": "crit_rate",
+              "name": "暴击率",
+              "icon": "icon/property/IconCriticalChance.png",
+              "value": 0.09396000099999999,
+              "display": "9.3%",
+              "percent": true,
+              "count": 3,
+              "step": 5
+            },
+            {
+              "type": "StatusProbabilityBase",
+              "field": "effect_hit",
+              "name": "效果命中",
+              "icon": "icon/property/IconStatusProbability.png",
+              "value": 0.0820800049,
+              "display": "8.2%",
+              "percent": true,
+              "count": 2,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "id": "61244",
+          "name": "诗人的钉银之履",
+          "type": 4,
+          "set_id": "124",
+          "set_name": "哀歌覆国的诗人",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/124_3.png",
+          "main_affix": {
+            "type": "HPAddedRatio",
+            "field": "hp",
+            "name": "生命值",
+            "icon": "icon/property/IconMaxHP.png",
+            "value": 0.43200000000000005,
+            "display": "43.2%",
+            "percent": true
+          },
+          "sub_affix": [
+            {
+              "type": "AttackDelta",
+              "field": "atk",
+              "name": "攻击力",
+              "icon": "icon/property/IconAttack.png",
+              "value": 16.935019,
+              "display": "16",
+              "percent": false,
+              "count": 1,
+              "step": 0
+            },
+            {
+              "type": "AttackAddedRatio",
+              "field": "atk",
+              "name": "攻击力",
+              "icon": "icon/property/IconAttack.png",
+              "value": 0.0388800023,
+              "display": "3.8%",
+              "percent": true,
+              "count": 1,
+              "step": 1
+            },
+            {
+              "type": "CriticalChanceBase",
+              "field": "crit_rate",
+              "name": "暴击率",
+              "icon": "icon/property/IconCriticalChance.png",
+              "value": 0.0615600006,
+              "display": "6.1%",
+              "percent": true,
+              "count": 2,
+              "step": 3
+            },
+            {
+              "type": "CriticalDamageBase",
+              "field": "crit_dmg",
+              "name": "暴击伤害",
+              "icon": "icon/property/IconCriticalDamage.png",
+              "value": 0.2268000012,
+              "display": "22.6%",
+              "percent": true,
+              "count": 4,
+              "step": 3
+            }
+          ]
+        },
+        {
+          "id": "63195",
+          "name": "哀地里亚的殁名祭碑",
+          "type": 5,
+          "set_id": "319",
+          "set_name": "谧宁拾骨地",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/319_0.png",
+          "main_affix": {
+            "type": "HPAddedRatio",
+            "field": "hp",
+            "name": "生命值",
+            "icon": "icon/property/IconMaxHP.png",
+            "value": 0.43200000000000005,
+            "display": "43.2%",
+            "percent": true
+          },
+          "sub_affix": [
+            {
+              "type": "AttackDelta",
+              "field": "atk",
+              "name": "攻击力",
+              "icon": "icon/property/IconAttack.png",
+              "value": 19.051896,
+              "display": "19",
+              "percent": false,
+              "count": 1,
+              "step": 1
+            },
+            {
+              "type": "AttackAddedRatio",
+              "field": "atk",
+              "name": "攻击力",
+              "icon": "icon/property/IconAttack.png",
+              "value": 0.0388800023,
+              "display": "3.8%",
+              "percent": true,
+              "count": 1,
+              "step": 1
+            },
+            {
+              "type": "DefenceAddedRatio",
+              "field": "def",
+              "name": "防御力",
+              "icon": "icon/property/IconDefence.png",
+              "value": 0.1026,
+              "display": "10.2%",
+              "percent": true,
+              "count": 2,
+              "step": 3
+            },
+            {
+              "type": "CriticalDamageBase",
+              "field": "crit_dmg",
+              "name": "暴击伤害",
+              "icon": "icon/property/IconCriticalDamage.png",
+              "value": 0.23328000159999998,
+              "display": "23.3%",
+              "percent": true,
+              "count": 4,
+              "step": 4
+            }
+          ]
+        },
+        {
+          "id": "63196",
+          "name": "哀地里亚的入溟骨链",
+          "type": 6,
+          "set_id": "319",
+          "set_name": "谧宁拾骨地",
+          "rarity": 5,
+          "level": 15,
+          "icon": "icon/relic/319_1.png",
+          "main_affix": {
+            "type": "HPAddedRatio",
+            "field": "hp",
+            "name": "生命值",
+            "icon": "icon/property/IconMaxHP.png",
+            "value": 0.43200000000000005,
+            "display": "43.2%",
+            "percent": true
+          },
+          "sub_affix": [
+            {
+              "type": "AttackAddedRatio",
+              "field": "atk",
+              "name": "攻击力",
+              "icon": "icon/property/IconAttack.png",
+              "value": 0.034560002,
+              "display": "3.4%",
+              "percent": true,
+              "count": 1,
+              "step": 0
+            },
+            {
+              "type": "CriticalChanceBase",
+              "field": "crit_rate",
+              "name": "暴击率",
+              "icon": "icon/property/IconCriticalChance.png",
+              "value": 0.1263600014,
+              "display": "12.6%",
+              "percent": true,
+              "count": 4,
+              "step": 7
+            },
+            {
+              "type": "CriticalDamageBase",
+              "field": "crit_dmg",
+              "name": "暴击伤害",
+              "icon": "icon/property/IconCriticalDamage.png",
+              "value": 0.05184,
+              "display": "5.1%",
+              "percent": true,
+              "count": 1,
+              "step": 0
+            },
+            {
+              "type": "BreakDamageAddedRatioBase",
+              "field": "break_dmg",
+              "name": "击破特攻",
+              "icon": "icon/property/IconBreakUp.png",
+              "value": 0.1101600004,
+              "display": "11.0%",
+              "percent": true,
+              "count": 2,
+              "step": 1
+            }
+          ]
+        }
+      ]
     }
   ]
 }
