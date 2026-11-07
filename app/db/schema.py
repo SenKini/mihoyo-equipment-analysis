@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 _V1_CHARACTERS = """
 CREATE TABLE IF NOT EXISTS characters (
@@ -66,11 +66,19 @@ _V3_CONFIGS_WITHOUT_TARGET = (
 # 配装：{部位 id: 代号}，空对象表示按游戏的默认配装（见 app/core/sets.py）。
 _V4_CONFIGS_WITH_SETS = ("ALTER TABLE configs ADD COLUMN sets TEXT NOT NULL DEFAULT '{}'",)
 
+# 展柜来源：导入的角色记住「游戏:UID:角色 ID」，改名后再导仍能对上，不新建重复角色。
+_V5_CHARACTERS_WITH_SHOWCASE = (
+    "ALTER TABLE characters ADD COLUMN showcase_id TEXT",
+    "CREATE UNIQUE INDEX IF NOT EXISTS characters_showcase_id "
+    "ON characters (showcase_id) WHERE showcase_id IS NOT NULL",
+)
+
 MIGRATIONS: dict[int, tuple[str, ...]] = {
     1: (_V1_CHARACTERS,),
     2: _V2_TABLES,
     3: _V3_CONFIGS_WITHOUT_TARGET,
     4: _V4_CONFIGS_WITH_SETS,
+    5: _V5_CHARACTERS_WITH_SHOWCASE,
 }
 
 

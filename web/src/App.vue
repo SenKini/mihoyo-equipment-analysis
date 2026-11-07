@@ -73,6 +73,7 @@ function rollsOf(id: number): number {
 
       <el-menu class="railmenu rail-nav" :default-active="route.path" router>
         <el-menu-item index="/">谁最容易提升</el-menu-item>
+        <el-menu-item index="/import">从展柜导入</el-menu-item>
         <el-menu-item index="/settings">设置</el-menu-item>
       </el-menu>
     </aside>

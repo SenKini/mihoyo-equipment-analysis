@@ -50,7 +50,7 @@ def test_v3_database_migrates_without_changing_costs(tmp_path: Path) -> None:
     assert init_db(path) == path
 
     conn = sqlite3.connect(path)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 4
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
     assert conn.execute("SELECT sets FROM configs WHERE character_id = 1").fetchone()[0] == "{}"
     conn.close()
 

@@ -31,12 +31,14 @@ class PieceIn(BaseModel):
 
 
 class ImportCharacterIn(BaseModel):
+    external_id: str = Field(min_length=1)
     name: str
     pieces: list[PieceIn]
 
 
 class ImportIn(BaseModel):
     game: str = Field(default="genshin", pattern=GAME_PATTERN)
+    uid: str = Field(pattern=r"^\d{9}$")
     characters: list[ImportCharacterIn] = Field(min_length=1)
 
 
@@ -55,4 +57,4 @@ def showcase(
 @router.post("/import")
 def import_showcase(payload: ImportIn, conn: Conn) -> dict:
     items = [item.model_dump() for item in payload.characters]
-    return import_write.write(conn, payload.game, items)
+    return import_write.write(conn, payload.game, payload.uid, items)

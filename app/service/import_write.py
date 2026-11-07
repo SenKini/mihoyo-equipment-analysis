@@ -31,13 +31,16 @@ def _clean_piece(game: GameData, raw: dict) -> dict:
 
 def _clean_character(game: GameData, raw: dict) -> dict:
     name = clean_name(str(raw.get("name", "")))
+    external_id = str(raw.get("external_id", "")).strip()
+    if not external_id:
+        raise InvalidInputError(f"「{name}」缺少展柜角色 ID")
     pieces = [_clean_piece(game, piece) for piece in (raw.get("pieces") or [])]
     if not pieces:
         raise InvalidInputError(f"「{name}」没有可导入的装备")
     slots = [piece["slot_id"] for piece in pieces]
     if len(set(slots)) != len(slots):
         raise InvalidInputError(f"「{name}」同一个部位出现了两次")
-    return {"name": name, "pieces": pieces}
+    return {"name": name, "external_id": external_id, "pieces": pieces}
 
 
 def _prepare(game: GameData, items: list[dict]) -> list[dict]:
@@ -49,10 +52,15 @@ def _prepare(game: GameData, items: list[dict]) -> list[dict]:
     return cleaned
 
 
-def _write_one(conn: sqlite3.Connection, game_id: str, item: dict) -> dict:
-    existing = characters_repo.find_by_name(conn, game_id, item["name"])
+def _write_one(conn: sqlite3.Connection, game_id: str, uid: str, item: dict) -> dict:
+    showcase_id = f"{game_id}:{uid}:{item['external_id']}"
+    existing = characters_repo.find_by_showcase(conn, showcase_id)
     if existing is None:
-        character = characters_repo.insert(conn, item["name"], game_id)
+        existing = characters_repo.find_by_name(conn, game_id, item["name"])
+        if existing is not None:
+            characters_repo.set_showcase(conn, int(existing["id"]), showcase_id)
+    if existing is None:
+        character = characters_repo.insert(conn, item["name"], game_id, showcase_id)
         status = "new"
     else:
         character = existing
@@ -66,14 +74,17 @@ def _write_one(conn: sqlite3.Connection, game_id: str, item: dict) -> dict:
     }
 
 
-def write(conn: sqlite3.Connection, game_id: str, items: list[dict]) -> dict:
+def write(conn: sqlite3.Connection, game_id: str, uid: str, items: list[dict]) -> dict:
     """每个角色一个事务：角色行与整套装备一起提交，中途失败就整角色回滚。"""
     game = load_game(game_id)
     cleaned = _prepare(game, items)
+    keys = [f"{game_id}:{uid}:{item['external_id']}" for item in cleaned]
+    if len(set(keys)) != len(keys):
+        raise InvalidInputError("同一批里有重复的展柜角色")
     written = []
     for item in cleaned:
         with conn:
-            written.append(_write_one(conn, game_id, item))
+            written.append(_write_one(conn, game_id, uid, item))
     return {
         "characters": written,
         "piece_count": sum(item["piece_count"] for item in written),

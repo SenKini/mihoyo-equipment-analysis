@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from "vue-router";
 import CharacterView from "./views/CharacterView.vue";
 import ConfigView from "./views/ConfigView.vue";
 import EntryView from "./views/EntryView.vue";
+import ImportView from "./views/ImportView.vue";
 import OverviewView from "./views/OverviewView.vue";
 import SettingsView from "./views/SettingsView.vue";
 
@@ -14,6 +15,7 @@ export const router = createRouter({
     { path: "/character/:id", name: "character", component: CharacterView, props: true },
     { path: "/entry/:id", name: "entry", component: EntryView, props: true },
     { path: "/config/:id", name: "config", component: ConfigView, props: true },
+    { path: "/import", name: "import", component: ImportView },
     { path: "/settings", name: "settings", component: SettingsView },
     { path: "/:pathMatch(.*)*", redirect: "/" },
   ],

@@ -157,3 +157,49 @@ export interface GearInput {
   main_stat_id: string;
   substats: GearSubstat[];
 }
+export interface ImportPiece {
+  slot_id: string;
+  set_code: string;
+  main_stat_id: string;
+  substats: GearSubstat[];
+}
+
+export interface ShowcasePiece extends ImportPiece {
+  set_id: string;
+}
+
+export interface ShowcaseItem {
+  external_id: string;
+  name: string;
+  level: number;
+  status: "new" | "overwrite";
+  current_total: number | null;
+  import_total: number | null;
+  piece_count: number;
+  pieces: ShowcasePiece[];
+  skipped: { slot_id: string; reason: string }[];
+}
+
+export interface ShowcasePreview {
+  game: GameId;
+  uid: string;
+  items: ShowcaseItem[];
+}
+
+export interface ImportRequest {
+  game: GameId;
+  uid: string;
+  characters: { external_id: string; name: string; pieces: ImportPiece[] }[];
+}
+
+export interface ImportedCharacter {
+  id: number;
+  name: string;
+  status: "new" | "overwrite";
+  piece_count: number;
+}
+
+export interface ImportResult {
+  characters: ImportedCharacter[];
+  piece_count: number;
+}

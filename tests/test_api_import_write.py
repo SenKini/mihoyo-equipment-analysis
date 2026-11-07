@@ -22,7 +22,14 @@ def _import(client: TestClient, item: dict) -> dict:
         "/api/v1/import",
         json={
             "game": "hsr",
-            "characters": [{"name": item["name"], "pieces": item["pieces"]}],
+            "uid": "101000001",
+            "characters": [
+                {
+                    "external_id": item["external_id"],
+                    "name": item["name"],
+                    "pieces": item["pieces"],
+                }
+            ],
         },
     )
     assert response.status_code == 200, response.text
@@ -84,9 +91,18 @@ def test_import_all_or_nothing_when_any_piece_invalid(
         "/api/v1/import",
         json={
             "game": "hsr",
+            "uid": "101000001",
             "characters": [
-                {"name": item["name"], "pieces": item["pieces"]},
-                {"name": broken["name"], "pieces": broken["pieces"]},
+                {
+                    "external_id": item["external_id"],
+                    "name": item["name"],
+                    "pieces": item["pieces"],
+                },
+                {
+                    "external_id": "999",
+                    "name": broken["name"],
+                    "pieces": broken["pieces"],
+                },
             ],
         },
     )
@@ -95,5 +111,20 @@ def test_import_all_or_nothing_when_any_piece_invalid(
 
 
 def test_import_rejects_empty_selection(client: TestClient) -> None:
-    response = client.post("/api/v1/import", json={"game": "hsr", "characters": []})
+    response = client.post(
+        "/api/v1/import", json={"game": "hsr", "uid": "101000001", "characters": []}
+    )
     assert response.status_code == 422
+
+
+def test_reimport_matches_after_rename(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    item = _preview(client, monkeypatch)
+    first = _import(client, item)
+    character_id = first["characters"][0]["id"]
+    client.patch(f"/api/v1/characters/{character_id}", json={"name": "我的遐蝶"})
+
+    second = _import(client, item)
+    assert second["characters"][0]["id"] == character_id
+    assert second["characters"][0]["status"] == "overwrite"
+    listed = client.get("/api/v1/characters", params={"game": "hsr"}).json()["items"]
+    assert [row["id"] for row in listed] == [character_id]
