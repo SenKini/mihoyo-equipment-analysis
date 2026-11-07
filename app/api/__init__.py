@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import APP_NAME, APP_VERSION
-from app.api import characters, config, entry, games, meta, overview, settings
+from app.api import characters, config, entry, games, imports, meta, overview, settings
 from app.data.loader import DataError
 from app.db.connect import init_db
 from app.paths import is_frozen, resource_dir
@@ -58,6 +58,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
         config.router,
         overview.router,
         settings.router,
+        imports.router,
     ):
         application.include_router(router, prefix="/api/v1")
     _mount_web(application)
