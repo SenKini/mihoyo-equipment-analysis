@@ -7,6 +7,7 @@
 
 - 全量门禁（提交前必须跑）：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1`
 - 只跑后端（pre-commit 用，快）：同上加 `-Fast`
+- 起开发态后端（固定 8731，前端 `npm run dev` 代理到这里）：`.venv\Scripts\python.exe main.py --dev`
 - 后端单测：`.venv\Scripts\python.exe -m pytest`；只跑一个文件：`... -m pytest tests/test_paths.py`
 - 只跑一个用例：`... -m pytest -k "frozen"`
 - 退化看板：`.venv\Scripts\python.exe scripts\degradation_report.py . --check`（基线 docs/health/baseline.md）
@@ -39,6 +40,7 @@
 - PyInstaller onefile 下 `__file__` 在临时解包目录里，直接拿它拼路径会把库写进 `_MEIPASS`，退出即丢 → 一律走 `app/paths.py`。
 - 打包态页面用 hash 路由（`createWebHashHistory`），history 模式在本地 file 上下文会 404。
 - 开发态后端固定 8731 供 Vite 代理；打包态必须改用随机空闲端口，否则第二次启动会撞端口。
+- 本机 `python` 是 WindowsApps 的 Store 别名桩（退出码 9009、无输出），系统解释器 `py -3.15` 没装项目依赖；起后端一律显式写 `.venv\Scripts\python.exe`。
 - `web/src/lib` 是纯函数层，import 任何 UI 框架都会被 depcruise 判错——这也是它能在 node 环境直接跑 vitest 的原因。
 
 ## 边界

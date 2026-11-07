@@ -13,14 +13,22 @@ import sys
 import threading
 
 from app import APP_NAME
-from app.api import create_app
-from app.data.loader import DataError
-from app.desktop import DEV_PORT, free_port, open_window, start_server, wait_ready
-from app.instance import acquire
-from app.logs import install_excepthooks, setup_logging
-from app.paths import app_dir, ensure_writable_dirs, log_dir
-from app.relaunch import needs_relaunch, relaunch_with_ascii_temp
-from app.ui import focus_existing, show_error
+
+try:
+    from app.api import create_app
+    from app.data.loader import DataError
+    from app.desktop import DEV_PORT, free_port, open_window, start_server, wait_ready
+    from app.instance import acquire
+    from app.logs import install_excepthooks, setup_logging
+    from app.paths import app_dir, ensure_writable_dirs, log_dir
+    from app.relaunch import needs_relaunch, relaunch_with_ascii_temp
+    from app.ui import focus_existing, show_error
+except ModuleNotFoundError as exc:
+    # 常见于用系统 python 跑：装的是依赖在 .venv 里，不是全局。
+    sys.exit(
+        f"缺少依赖 {exc.name}（当前解释器：{sys.executable}）。\n"
+        "请用项目虚拟环境启动：.venv\\Scripts\\python.exe main.py --dev"
+    )
 
 WEBVIEW_HINT = "打不开窗口。请确认已安装 Microsoft Edge WebView2 Runtime（Win11 自带），然后重试。"
 TEMP_HINT = (
