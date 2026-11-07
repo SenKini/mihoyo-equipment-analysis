@@ -20,9 +20,10 @@
 | app/core/*.py | 纯函数：档数反推、词条数、P_hit、N50、成本、套装判定 | 不许 import db / api / web，不许有全局状态 |
 | app/db/*.py | 连接、schema 迁移、repo（按实体一个文件） | 不许 import api / service |
 | app/data/*.json | 静态数据（只读），随包内置：games/*.json 与 maps/*.json（真实主词条/套装 id → 内部代号） | 不许在运行时被改写 |
-| web/src/views | 五个页面 + 添加角色弹窗 | 不许自己算词条数或概率 |
+| web/src/views | 页面（首版五个 + M13 的导入页）+ 添加角色弹窗 | 不许自己算词条数或概率 |
 | web/src/api | 唯一 HTTP 出口，类型化封装 | 不许散落 fetch |
-| scripts/ | check.ps1（门禁）、check_limits.py、degradation_report.py、build.ps1、app.spec | 不含业务代码 |
+| scripts/ | check.ps1（门禁）、check_limits.py、degradation_report.py、build.ps1、calibrate.py、make_icon.py | 不含业务代码 |
+| ledger.spec（仓库根） | PyInstaller onefile 配置；datas 已收整个 `app/data` 与 `web/dist`，maps/ 放进去即随包 | 不许把用户数据或日志目录打进包里 |
 
 ## 数据流
 
@@ -42,10 +43,9 @@ Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排
 | 实体 | 关键字段 | 备注 |
 |---|---|---|
 | character | id, name, game, created_at | name 是用户自由输入的标签，不校验、不唯一 |
-| config | character_id, mains, sets, counted, updated_at | 三份都按部位/词条 id 存 JSON：mains 主词条、sets 配装（A/B/单件）、counted 计入清单。部位数由游戏决定（原神 5、崩铁 6、绝区零 6）；未配置的部位可缺省 |
+| config | character_id, mains, counted, updated_at（M12-S1 再加 sets） | 都按部位/词条 id 存 JSON：mains 主词条、counted 计入清单，sets 是 M12 才加的配装列（A/B/单件）。部位数由游戏决定（原神 5、崩铁 6、绝区零 6）；未配置的部位可缺省 |
 | expected_substat | character_id, substat, counted | 二值，覆盖该游戏副词条池全部条目 |
-| equipment | id, character_id, slot, main_stat, set_code | 每角色每部位至多 1 件当前装备 |
-| equipment_substat | equipment_id, substat, display_value, tiers, reading | tiers = 计 1~6 档；reading 记录多解时的当前读法 |
+| gear | id, character_id, slot_id, set_code, main_stat_id, substats(JSON), updated_at | 每角色每部位至多 1 件（UNIQUE）；副词条存在 substats JSON 里，各条 tiers = 计 1~6 档、reading 记录多解时的当前读法 |
 | setting | key, value | 体力口径、目标线天数 |
 
 ## 不变量
@@ -59,7 +59,7 @@ Vue 视图 → web/src/api（/api/v1）→ app/api 路由 → app/service 编排
 - I-07 删角色必须级联删装备、配置与期望词条（同一事务）。
 - I-08 外部数据（展柜 JSON）只能在 service 层转成内部模型后使用；core 只收内部模型，不许认识接口字段。
 - I-09 导入按角色单事务：任一部位失败整角色零写入，库里不出现半套装备。
-- I-10 导入只写装备与副词条，不新建/不删除角色，不改配置（主词条、配装、计入清单）。
+- I-10 导入只写 `gear` 行（含 substats JSON），不新建/不删除角色，不改配置（主词条、配装、计入清单）。
 
 ## 目录结构
 
