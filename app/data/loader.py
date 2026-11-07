@@ -149,11 +149,19 @@ def load_maps(game: str) -> GameMaps:
     suffix_slots = _string_map(raw, "slots_by_id_suffix", where)
     mains = _string_map(raw, "main_stats", where)
     subs = _string_map(raw, "substats", where)
+    append = _string_map(raw, "append_stats", where)
     slot_ids = set(data.slots_by_id)
     _check_map(slots, slot_ids, where, "slots")
     _check_map(suffix_slots, slot_ids, where, "slots_by_id_suffix")
     _check_map(mains, {m.id for slot in data.slots for m in slot.main_stats}, where, "main_stats")
     _check_map(subs, set(data.substats_by_id), where, "substats")
+    _check_map(append, set(data.substats_by_id), where, "append_stats")
     if not slots and not suffix_slots:
         raise DataError(f"{where} 没有可用的部位映射")
-    return GameMaps(slots=slots, slots_by_id_suffix=suffix_slots, main_stats=mains, substats=subs)
+    return GameMaps(
+        slots=slots,
+        slots_by_id_suffix=suffix_slots,
+        main_stats=mains,
+        substats=subs,
+        append_stats=append,
+    )

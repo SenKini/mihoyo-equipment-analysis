@@ -44,6 +44,7 @@ export interface Reading {
   exact: boolean;
   candidates: number[];
   nearest: number | null;
+  guessed: boolean;
   counted: boolean;
 }
 
@@ -96,6 +97,7 @@ export interface Analysis {
 export interface GearSubstat {
   id: string;
   value: number;
+  rolls?: number;
 }
 
 export interface GearRow {

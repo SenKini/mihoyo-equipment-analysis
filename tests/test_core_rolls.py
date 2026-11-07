@@ -25,14 +25,25 @@ def test_ambiguous_value_takes_smaller_rolls_on_tie() -> None:
     assert reading.candidates == (1,)
 
 
-def test_unreachable_value_gives_nearest() -> None:
+def test_unreachable_value_guesses_nearest_rolls() -> None:
     # 攻击力百分比 5.0% 凑不出来：档位是 4.08 / 4.66 / 5.25 / 5.83
     atk = GENSHIN.substat("atk_pct")
     reading = read_rolls(atk, 5.0, GENSHIN.max_rolls)
-    assert reading.rolls == 0
+    assert reading.rolls == 1
+    assert reading.guessed
     assert not reading.exact
+    assert reading.candidates == ()
     assert reading.nearest == 4.7
     assert reading.delta is not None and abs(reading.delta - 0.3) < 1e-6
+
+
+def test_given_rolls_win_over_inference() -> None:
+    atk = GENSHIN.substat("atk_pct")
+    reading = read_rolls(atk, 5.0, GENSHIN.max_rolls, given=3)
+    assert reading.rolls == 3
+    assert reading.exact
+    assert reading.candidates == (3,)
+    assert not reading.guessed
 
 
 def test_integer_display_substat_reads_exactly() -> None:

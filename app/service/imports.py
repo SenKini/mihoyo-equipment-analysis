@@ -5,101 +5,20 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Any
 
 from app.core.sets import CODES as SET_CODES
 from app.data.loader import load_game, load_maps
 from app.data.models import GameData
-
-PERCENT_STATS = {
-    "hp_pct",
-    "atk_pct",
-    "def_pct",
-    "crit_rate",
-    "crit_dmg",
-    "pen_rate",
-    "energy_regen",
-    "anomaly_control",
-    "impact",
-    "heal",
-    "dmg_physical",
-    "dmg_pyro",
-    "dmg_hydro",
-    "dmg_electro",
-    "dmg_dendro",
-    "dmg_anemo",
-    "dmg_cryo",
-    "dmg_geo",
-    "dmg_fire",
-    "dmg_ice",
-    "dmg_lightning",
-    "dmg_wind",
-    "dmg_quantum",
-    "dmg_imaginary",
-    "dmg_ether",
-    "dmg_electric",
-}
+from app.service.import_fields import int_or_none, make_piece
 
 
-def _number(value: Any) -> float | None:
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return None
-
-
-def _display_value(game_id: str, stat_id: str, raw: Any) -> float | None:
-    """把接口数值换成游戏里显示的数字；ZZZ 的百分比常以 0~1 小数返回。"""
-    text = str(raw).strip() if isinstance(raw, str) else raw
-    if isinstance(text, str):
-        text = text.replace("%", "")
-    value = _number(text)
-    if value is None or value < 0:
-        return None
-    if game_id == "zzz" and stat_id in PERCENT_STATS and abs(value) <= 1:
-        value *= 100
-    return round(value, 4)
-
-
-def _skip(slot_id: str, reason: str) -> dict:
+def skip(slot_id: str, reason: str) -> dict:
     return {"slot_id": slot_id, "reason": reason}
 
 
-def _make_piece(
-    *,
-    slot_id: str,
-    main_raw: str,
-    set_id: str,
-    subs_raw: list[tuple[str, Any]],
-    maps: Any,
-    game: GameData,
-    game_id: str,
-) -> tuple[dict | None, str | None]:
-    main_id = maps.main_stats.get(main_raw)
-    if main_id is None:
-        return None, f"未知主词条 {main_raw}"
-    if not game.slot(slot_id).has_main(main_id):
-        return None, f"{game.slot(slot_id).label} 不应出现主词条 {main_id}"
-    substats = []
-    for sub_raw, value_raw in subs_raw:
-        sub_id = maps.substats.get(sub_raw)
-        if sub_id is None:
-            return None, f"未知副词条 {sub_raw}"
-        value = _display_value(game_id, sub_id, value_raw)
-        if value is None:
-            return None, f"副词条 {sub_id} 的数值不合法"
-        if sub_id == main_id:
-            return None, "副词条与主词条相同"
-        substats.append({"id": sub_id, "value": value})
-    return {
-        "slot_id": slot_id,
-        "main_stat_id": main_id,
-        "set_id": set_id,
-        "substats": substats,
-    }, None
-
-
-def _assign_codes(pieces: list[dict]) -> None:
+def assign_codes(pieces: list[dict]) -> None:
     """同一真实套装拿同一字母；按出现顺序随手给 A/B/C。"""
     codes: dict[str, str] = {}
     for piece in pieces:
@@ -107,6 +26,22 @@ def _assign_codes(pieces: list[dict]) -> None:
         if key not in codes:
             codes[key] = SET_CODES[len(codes) % len(SET_CODES)]
         piece["set_code"] = codes[key]
+
+
+def genshin_rolls(maps: Any, reliquary: dict) -> dict[str, int]:
+    """appendPropIdList 每一项去掉末位档号，前缀就是词条；数出现次数得精确档数。"""
+    counts = Counter(str(code)[:-1] for code in reliquary.get("appendPropIdList") or [])
+    rolls: dict[str, int] = {}
+    for prefix, count in counts.items():
+        stat_id = maps.append_stats.get(prefix)
+        if stat_id is not None:
+            rolls[stat_id] = count
+    return rolls
+
+
+def genshin_level(avatar: dict) -> int | None:
+    prop = (avatar.get("propMap") or {}).get("4001") or {}
+    return int(prop.get("val") or prop.get("ival") or 0) or None
 
 
 def _genshin(payload: dict, game: GameData, maps: Any) -> list[dict]:
@@ -122,18 +57,18 @@ def _genshin(payload: dict, game: GameData, maps: Any) -> list[dict]:
             if slot_id is None or "reliquaryMainstat" not in flat:
                 continue
             if int(flat.get("rankLevel") or 0) != 5:
-                skipped.append(_skip(slot_id, "不是 5★"))
+                skipped.append(skip(slot_id, "不是 5★"))
                 continue
             reliquary = item.get("reliquary") or {}
             if int(reliquary.get("level") or 0) != 21:
-                skipped.append(_skip(slot_id, "不是满级"))
+                skipped.append(skip(slot_id, "不是满级"))
                 continue
             main = flat.get("reliquaryMainstat") or {}
             subs = [
-                (str(s.get("appendPropId", "")), s.get("statValue"))
+                (str(s.get("appendPropId", "")), s.get("statValue"), None)
                 for s in flat.get("reliquarySubstats") or []
             ]
-            piece, reason = _make_piece(
+            piece, reason = make_piece(
                 slot_id=slot_id,
                 main_raw=str(main.get("mainPropId", "")),
                 set_id=str(flat.get("setId", "")),
@@ -141,27 +76,23 @@ def _genshin(payload: dict, game: GameData, maps: Any) -> list[dict]:
                 maps=maps,
                 game=game,
                 game_id="genshin",
+                rolls_by_stat=genshin_rolls(maps, reliquary),
             )
             if piece is None:
-                skipped.append(_skip(slot_id, reason or "无法解析"))
+                skipped.append(skip(slot_id, reason or "无法解析"))
             else:
                 pieces.append(piece)
-        _assign_codes(pieces)
+        assign_codes(pieces)
         out.append(
             {
                 "external_id": external_id,
                 "name": f"角色 {external_id}",
-                "level": _genshin_level(avatar),
+                "level": genshin_level(avatar),
                 "pieces": pieces,
                 "skipped": skipped,
             }
         )
     return out
-
-
-def _genshin_level(avatar: dict) -> int | None:
-    prop = (avatar.get("propMap") or {}).get("4001") or {}
-    return int(prop.get("val") or prop.get("ival") or 0) or None
 
 
 def _hsr(payload: dict, game: GameData, maps: Any) -> list[dict]:
@@ -175,16 +106,17 @@ def _hsr(payload: dict, game: GameData, maps: Any) -> list[dict]:
             if slot_id is None:
                 continue
             if int(relic.get("rarity") or 0) != 5:
-                skipped.append(_skip(slot_id, "不是 5★"))
+                skipped.append(skip(slot_id, "不是 5★"))
                 continue
             if int(relic.get("level") or 0) != 15:
-                skipped.append(_skip(slot_id, "不是满级"))
+                skipped.append(skip(slot_id, "不是满级"))
                 continue
             main = relic.get("main_affix") or {}
             subs = [
-                (str(s.get("type", "")), s.get("display")) for s in relic.get("sub_affix") or []
+                (str(s.get("type", "")), s.get("display"), int_or_none(s.get("count")))
+                for s in relic.get("sub_affix") or []
             ]
-            piece, reason = _make_piece(
+            piece, reason = make_piece(
                 slot_id=slot_id,
                 main_raw=str(main.get("type", "")),
                 set_id=str(relic.get("set_id", "")),
@@ -194,10 +126,10 @@ def _hsr(payload: dict, game: GameData, maps: Any) -> list[dict]:
                 game_id="hsr",
             )
             if piece is None:
-                skipped.append(_skip(slot_id, reason or "无法解析"))
+                skipped.append(skip(slot_id, reason or "无法解析"))
             else:
                 pieces.append(piece)
-        _assign_codes(pieces)
+        assign_codes(pieces)
         out.append(
             {
                 "external_id": external_id,
@@ -208,6 +140,17 @@ def _hsr(payload: dict, game: GameData, maps: Any) -> list[dict]:
             }
         )
     return out
+
+
+def zzz_substats(equipment: dict) -> list[tuple[str, Any, int | None]]:
+    return [
+        (
+            str(s.get("PropertyId", "")),
+            s.get("PropertyValue"),
+            int_or_none(s.get("PropertyLevel")),
+        )
+        for s in equipment.get("RandomPropertyList") or []
+    ]
 
 
 def _zzz(payload: dict, game: GameData, maps: Any) -> list[dict]:
@@ -224,32 +167,28 @@ def _zzz(payload: dict, game: GameData, maps: Any) -> list[dict]:
             if slot_id is None:
                 continue
             if not disc_id.startswith("3"):
-                skipped.append(_skip(slot_id, "不是 5★"))
+                skipped.append(skip(slot_id, "不是 5★"))
                 continue
             if int(equipment.get("Level") or 0) != 15:
-                skipped.append(_skip(slot_id, "不是满级"))
+                skipped.append(skip(slot_id, "不是满级"))
                 continue
-            mains = equipment.get("MainStatList") or []
+            mains = equipment.get("MainPropertyList") or []
             main_id_raw = str((mains[0] if mains else {}).get("PropertyId", ""))
-            subs = [
-                (str(s.get("PropertyId", "")), s.get("PropertyValue"))
-                for s in equipment.get("RandomPropertyList") or []
-            ]
             suit_id = str(int(disc_id) // 100 * 100) if disc_id.isdigit() else ""
-            piece, reason = _make_piece(
+            piece, reason = make_piece(
                 slot_id=slot_id,
                 main_raw=main_id_raw,
                 set_id=suit_id,
-                subs_raw=subs,
+                subs_raw=zzz_substats(equipment),
                 maps=maps,
                 game=game,
                 game_id="zzz",
             )
             if piece is None:
-                skipped.append(_skip(slot_id, reason or "无法解析"))
+                skipped.append(skip(slot_id, reason or "无法解析"))
             else:
                 pieces.append(piece)
-        _assign_codes(pieces)
+        assign_codes(pieces)
         out.append(
             {
                 "external_id": external_id,

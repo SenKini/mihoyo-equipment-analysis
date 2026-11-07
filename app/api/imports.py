@@ -21,6 +21,7 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 class SubstatIn(BaseModel):
     id: str
     value: float
+    rolls: int | None = Field(default=None, ge=1, le=6)
 
 
 class PieceIn(BaseModel):
@@ -38,7 +39,7 @@ class ImportCharacterIn(BaseModel):
 
 class ImportIn(BaseModel):
     game: str = Field(default="genshin", pattern=GAME_PATTERN)
-    uid: str = Field(pattern=r"^\d{9}$")
+    uid: str = Field(pattern=r"^\d{8,9}$")
     characters: list[ImportCharacterIn] = Field(min_length=1)
 
 
@@ -46,7 +47,7 @@ class ImportIn(BaseModel):
 def showcase(
     conn: Conn,
     game: str = Query(default="genshin", pattern=GAME_PATTERN),
-    uid: str = Query(pattern=r"^\d{9}$"),
+    uid: str = Query(pattern=r"^\d{8,9}$"),
 ) -> dict | JSONResponse:
     try:
         return preview_service.preview(conn, game, uid)

@@ -1,7 +1,8 @@
 """显示值 → 档数：一个副词条在装备上占了几档。
 
 游戏里只显示四舍五入后的数值，所以「显示 7.0% 暴伤」可能是 1 档 6.99，也可能是别的组合。
-这里把所有可达组合枚举出来，按概率取最可能的档数，并列取小；一个都凑不出来时给出最近可达值。
+这里把所有可达组合枚举出来，按概率取最可能的档数，并列取小；一个都凑不出来时，
+按显示值最接近的那一档猜一个整数，仍然参与词条数计算。
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ class Reading:
     expected: float
     nearest: float | None = None
     delta: float | None = None
+    guessed: bool = False
 
 
 def display_round(value: float, decimals: int) -> float:
@@ -49,16 +51,17 @@ def _matches(substat: Substat, total: float, displayed: float) -> bool:
     return abs(display_round(total, substat.decimals) - displayed) < 10.0 ** (-substat.decimals) / 2
 
 
-def read_rolls(substat: Substat, displayed: float, max_rolls: int) -> Reading:
-    """把显示值读成档数。displayed 用游戏里的单位（百分比直接给 7.0）。"""
-    per_roll: dict[int, float] = {}
+def _scan(
+    substat: Substat, displayed: float, max_rolls: int
+) -> tuple[dict[int, float], dict[int, tuple[float, float]]]:
+    """每个档数命中的概率，以及每个档数离显示值最近的组合。"""
     matched: dict[int, float] = {}
-    nearest_value: float | None = None
-    nearest_gap: float | None = None
-
+    nearest_by_roll: dict[int, tuple[float, float]] = {}
     for rolls in range(1, max_rolls + 1):
         distribution = _sum_distribution(substat.tiers, substat.tier_weights, rolls)
         p_hit = 0.0
+        nearest_gap: float | None = None
+        nearest_value: float | None = None
         for total, p in distribution.items():
             shown = display_round(total, substat.decimals)
             gap = abs(shown - displayed)
@@ -67,18 +70,36 @@ def read_rolls(substat: Substat, displayed: float, max_rolls: int) -> Reading:
                 nearest_value = shown
             if _matches(substat, total, displayed):
                 p_hit += p
-        per_roll[rolls] = p_hit
         if p_hit > 0:
             matched[rolls] = p_hit
+        if nearest_gap is not None and nearest_value is not None:
+            nearest_by_roll[rolls] = (nearest_gap, nearest_value)
+    return matched, nearest_by_roll
 
+
+def read_rolls(
+    substat: Substat, displayed: float, max_rolls: int, given: int | None = None
+) -> Reading:
+    """把显示值读成档数。displayed 用游戏里的单位（百分比直接给 7.0）。
+
+    given 是接口直接给出的档数（导入时用），有就照用，不再反推。
+    """
+    if given is not None and 1 <= given <= max_rolls:
+        return Reading(rolls=given, exact=True, candidates=(given,), expected=float(given))
+
+    matched, nearest_by_roll = _scan(substat, displayed, max_rolls)
     if not matched:
+        guess, (_, nearest_value) = min(
+            nearest_by_roll.items(), key=lambda item: (item[1][0], item[0])
+        )
         return Reading(
-            rolls=0,
+            rolls=guess,
             exact=False,
             candidates=(),
-            expected=0.0,
+            expected=float(guess),
             nearest=nearest_value,
-            delta=(displayed - nearest_value) if nearest_value is not None else None,
+            delta=displayed - nearest_value,
+            guessed=True,
         )
 
     total_p = sum(matched.values())

@@ -73,7 +73,7 @@ def _message(code: str) -> str:
         "network": "网络不通或请求超时，检查网络后再试。",
         "bad_json": "接口返回的内容看不懂，稍后再试。",
         "rate_limited": "请求太频繁，等几分钟再试。",
-        "bad_uid": "UID 必须是 9 位数字。",
+        "bad_uid": "UID 位数不对：绝区零 8 位，原神/星铁 9 位。",
     }.get(code, "读取展柜失败，稍后再试。")
 
 

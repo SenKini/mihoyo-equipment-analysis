@@ -19,19 +19,14 @@ function taken(id: string, current: string): boolean {
 }
 
 function readingHint(row: Reading): string {
-  if (row.exact || row.nearest == null) return "";
-  return "凑不出来，最近 " + row.nearest;
-}
-
-function rowClass({ rowIndex }: { rowIndex: number }): string {
-  const reading = readingFor(rowIndex);
-  return reading && !reading.exact ? "flag" : "";
+  if (!row.guessed || row.nearest == null) return "";
+  return "凑不出来，按最近可达值 " + row.nearest + " 推测";
 }
 </script>
 
 <template>
   <div class="subs">
-    <el-table :data="store.substats" :row-class-name="rowClass" class="subs-table">
+    <el-table :data="store.substats" class="subs-table">
       <el-table-column label="副词条" width="170">
         <template #default="{ row, $index }">
           <el-select
@@ -73,7 +68,7 @@ function rowClass({ rowIndex }: { rowIndex: number }): string {
               </el-button>
             </el-tooltip>
             <span v-else class="mono">{{ readingFor($index)?.rolls }} 条</span>
-            <div v-if="readingHint(readingFor($index) as Reading)" class="flag-text">
+            <div v-if="readingHint(readingFor($index) as Reading)" class="guess-text">
               {{ readingHint(readingFor($index) as Reading) }}
             </div>
           </template>
@@ -101,9 +96,6 @@ function rowClass({ rowIndex }: { rowIndex: number }): string {
 .subs-table {
   margin-top: 4px;
 }
-.subs-table :deep(.el-table__body tr.flag > td.el-table__cell) {
-  background: rgba(174, 53, 39, 0.055);
-}
 .num-input {
   width: 100%;
 }
@@ -121,9 +113,9 @@ function rowClass({ rowIndex }: { rowIndex: number }): string {
   font-size: 12.5px;
   color: var(--ink3);
 }
-.flag-text {
+.guess-text {
   margin-top: 3px;
   font-size: 11.5px;
-  color: var(--danger);
+  color: var(--ink3);
 }
 </style>

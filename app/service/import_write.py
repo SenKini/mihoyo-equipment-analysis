@@ -8,6 +8,7 @@ from app.data.loader import load_game
 from app.data.models import GameData
 from app.db.repo import characters as characters_repo
 from app.db.repo import gear as gear_repo
+from app.gateway.enka import GatewayError, check_uid
 from app.service import gear as gear_service
 from app.service.characters import clean_name
 from app.service.errors import InvalidInputError
@@ -76,6 +77,10 @@ def _write_one(conn: sqlite3.Connection, game_id: str, uid: str, item: dict) -> 
 
 def write(conn: sqlite3.Connection, game_id: str, uid: str, items: list[dict]) -> dict:
     """每个角色一个事务：角色行与整套装备一起提交，中途失败就整角色回滚。"""
+    try:
+        check_uid(game_id, uid)
+    except GatewayError as exc:
+        raise InvalidInputError(str(exc)) from exc
     game = load_game(game_id)
     cleaned = _prepare(game, items)
     keys = [f"{game_id}:{uid}:{item['external_id']}" for item in cleaned]

@@ -25,6 +25,7 @@ SET_CODES = "^(A|B|C|free)$"
 class SubstatIn(BaseModel):
     id: str = Field(min_length=1, max_length=32)
     value: float = Field(ge=0)
+    rolls: int | None = Field(default=None, ge=1, le=6)
 
 
 class GearIn(BaseModel):
@@ -68,7 +69,7 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
     total = 0
     for item in payload.substats:
         stat = game.substat(item.id)
-        reading = read_rolls(stat, item.value, game.max_rolls)
+        reading = read_rolls(stat, item.value, game.max_rolls, item.rolls)
         included = stat.id in counted
         if included:
             total += reading.rolls
@@ -81,6 +82,7 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
                 "exact": reading.exact,
                 "candidates": list(reading.candidates),
                 "nearest": reading.nearest,
+                "guessed": reading.guessed,
                 "counted": included,
             }
         )

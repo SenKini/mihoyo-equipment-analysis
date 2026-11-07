@@ -20,6 +20,8 @@ _ENDPOINTS = {
     "zzz": "https://enka.network/api/zzz/uid/{uid}/",
 }
 _HTTP_CODES = {400: "bad_uid", 404: "not_found", 424: "maintenance", 429: "rate_limited"}
+# 绝区零 UID 是 8 位，原神/星铁是 9 位。
+_UID_LENGTHS = {"genshin": 9, "hsr": 9, "zzz": 8}
 
 
 class GatewayError(RuntimeError):
@@ -40,10 +42,18 @@ def url_for(game: str, uid: str) -> str:
     return template.format(uid=uid)
 
 
-def _check_uid(uid: str) -> str:
+def uid_length(game: str) -> int:
+    try:
+        return _UID_LENGTHS[game]
+    except KeyError as exc:
+        raise GatewayError("bad_game", game) from exc
+
+
+def check_uid(game: str, uid: str) -> str:
     text = str(uid).strip()
-    if len(text) != 9 or not text.isdigit():
-        raise GatewayError("bad_uid", f"UID 必须是 9 位数字：{uid!r}")
+    expected = uid_length(game)
+    if len(text) != expected or not text.isdigit():
+        raise GatewayError("bad_uid", f"UID 必须是 {expected} 位数字：{uid!r}")
     return text
 
 
@@ -69,4 +79,4 @@ def _get_json(url: str, timeout: float) -> dict[str, Any]:
 
 def fetch_showcase(game: str, uid: str, *, timeout: float = TIMEOUT_SECONDS) -> dict[str, Any]:
     """取一个 UID 的公开展柜；失败抛 GatewayError，从不重试。"""
-    return _get_json(url_for(game, _check_uid(uid)), timeout)
+    return _get_json(url_for(game, check_uid(game, uid)), timeout)

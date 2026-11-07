@@ -22,6 +22,7 @@ const error = ref("");
 const errorCode = ref("");
 
 const table = ref<TableInstance>();
+const uidLength = computed(() => (store.game === "zzz" ? 8 : 9));
 const tallyValue = computed(() => tally(rows.value, selected.value));
 const canImport = computed(() => selected.value.length > 0 && !saving.value);
 
@@ -51,9 +52,10 @@ watch(
 async function read(): Promise<void> {
   reset();
   const value = uid.value.trim();
-  if (!/^\d{9}$/.test(value)) {
+  const length = uidLength.value;
+  if (!new RegExp("^\\d{" + length + "}$").test(value)) {
     errorCode.value = "bad_uid";
-    error.value = "UID 必须是 9 位数字。";
+    error.value = "UID 必须是 " + length + " 位数字。";
     return;
   }
   loading.value = true;
@@ -110,8 +112,8 @@ async function doImport(): Promise<void> {
       id="uid"
       v-model="uid"
       class="uid-inp"
-      maxlength="9"
-      placeholder="9 位数字"
+      :maxlength="uidLength"
+      :placeholder="uidLength + ' 位数字'"
       @keyup.enter="read"
     />
     <el-button :loading="loading" @click="read">{{ rows.length ? "重读" : "读取" }}</el-button>

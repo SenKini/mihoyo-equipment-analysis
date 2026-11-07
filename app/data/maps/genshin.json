@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "genshin",
-  "source": "Enka.Network 展柜接口：equipType / reliquaryMainstat.mainPropId / reliquarySubstats.appendPropId",
+  "source": "Enka.Network 展柜接口：equipType / reliquaryMainstat.mainPropId / reliquarySubstats.appendPropId / appendPropIdList 的段位前缀",
   "slots": {
     "EQUIP_BRACER": "flower",
     "EQUIP_NECKLACE": "plume",
@@ -29,6 +29,18 @@
     "FIGHT_PROP_WIND_ADD_HURT": "dmg_anemo",
     "FIGHT_PROP_ICE_ADD_HURT": "dmg_cryo",
     "FIGHT_PROP_ROCK_ADD_HURT": "dmg_geo"
+  },
+  "append_stats": {
+    "50102": "hp_flat",
+    "50103": "hp_pct",
+    "50105": "atk_flat",
+    "50106": "atk_pct",
+    "50108": "def_flat",
+    "50109": "def_pct",
+    "50120": "crit_rate",
+    "50122": "crit_dmg",
+    "50123": "er",
+    "50124": "em"
   },
   "substats": {
     "FIGHT_PROP_HP": "hp_flat",

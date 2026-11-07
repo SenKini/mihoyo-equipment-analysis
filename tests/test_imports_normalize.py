@@ -25,6 +25,15 @@ def test_genshin_normalizes_five_pieces() -> None:
     assert all(len(p["substats"]) == 4 for p in character["pieces"])
 
 
+def test_genshin_uses_append_list_for_exact_rolls() -> None:
+    character = normalize("genshin", _payload("genshin.json"))[0]
+    for piece in character["pieces"]:
+        assert all("rolls" in row for row in piece["substats"])
+        assert sum(row["rolls"] for row in piece["substats"]) in {8, 9}
+    first = {row["id"]: row["rolls"] for row in character["pieces"][0]["substats"]}
+    assert first["crit_dmg"] == 3
+
+
 def test_same_real_set_gets_same_letter() -> None:
     character = normalize("genshin", _payload("genshin.json"))[0]
     by_set: dict[str, set[str]] = {}
@@ -38,6 +47,7 @@ def test_hsr_uses_character_name_and_six_slots() -> None:
     assert character["name"] == "遐蝶"
     assert character["level"] == 80
     assert len(character["pieces"]) == 6
+    assert all(1 <= row["rolls"] <= 6 for piece in character["pieces"] for row in piece["substats"])
     assert {p["slot_id"] for p in character["pieces"]} == {
         "head",
         "hands",
@@ -57,6 +67,7 @@ def test_zzz_converts_percent_values_and_splits_sets() -> None:
     assert stats["crit_rate"] == 2.4
     assert stats["crit_dmg"] == 4.8
     assert stats["anomaly"] == 9.0
+    assert [row["rolls"] for row in first["substats"]] == [1, 1, 1, 1]
     codes = {p["slot_id"]: p["set_code"] for p in character["pieces"]}
     assert codes["slot4"] != codes["slot5"]
 

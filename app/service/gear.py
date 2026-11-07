@@ -32,6 +32,19 @@ def validate(
     return set_code, main_stat_id, _clean_substats(game, main_stat_id, substats)
 
 
+def _rolls_of(game: GameData, stat_id: str, raw: dict) -> int | None:
+    """导入时接口给的精确档数；手动录入没有这一项。"""
+    if raw.get("rolls") is None:
+        return None
+    try:
+        rolls = int(raw["rolls"])
+    except (TypeError, ValueError) as exc:
+        raise InvalidInputError(f"副词条 {stat_id} 的档数不是整数") from exc
+    if not 1 <= rolls <= game.max_rolls:
+        raise InvalidInputError(f"副词条 {stat_id} 的档数超出 1~{game.max_rolls}")
+    return rolls
+
+
 def _clean_substats(game: GameData, main_stat_id: str, substats: list[dict]) -> list[dict]:
     """副词条：最多 4 条、互不重复、且不能等于这件装备的主词条（游戏规则：主副不重复）。"""
     if len(substats) > MAX_SUBSTAS:
@@ -54,7 +67,11 @@ def _clean_substats(game: GameData, main_stat_id: str, substats: list[dict]) -> 
             raise InvalidInputError(f"副词条 {stat_id} 的数值不是数字") from exc
         if value < 0:
             raise InvalidInputError(f"副词条 {stat_id} 的数值不能为负")
-        cleaned.append({"id": stat_id, "value": value})
+        entry = {"id": stat_id, "value": value}
+        rolls = _rolls_of(game, stat_id, raw)
+        if rolls is not None:
+            entry["rolls"] = rolls
+        cleaned.append(entry)
     return cleaned
 
 

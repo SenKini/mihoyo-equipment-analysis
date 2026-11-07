@@ -13,15 +13,19 @@ def _fixture(name: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize(
-    ("game", "fixture", "path"),
+    ("game", "fixture", "path", "uid"),
     [
-        ("genshin", "genshin.json", ("avatarInfoList",)),
-        ("hsr", "hsr.json", ("characters",)),
-        ("zzz", "zzz.json", ("PlayerInfo", "ShowcaseDetail", "AvatarList")),
+        ("genshin", "genshin.json", ("avatarInfoList",), "123456789"),
+        ("hsr", "hsr.json", ("characters",), "101000001"),
+        ("zzz", "zzz.json", ("PlayerInfo", "ShowcaseDetail", "AvatarList"), "10015231"),
     ],
 )
 def test_fetch_returns_raw_showcase(
-    monkeypatch: pytest.MonkeyPatch, game: str, fixture: str, path: tuple[str, ...]
+    monkeypatch: pytest.MonkeyPatch,
+    game: str,
+    fixture: str,
+    path: tuple[str, ...],
+    uid: str,
 ) -> None:
     payload = _fixture(fixture)
     seen: dict[str, str] = {}
@@ -31,18 +35,25 @@ def test_fetch_returns_raw_showcase(
         return payload
 
     monkeypatch.setattr(enka, "_get_json", fake)
-    got = enka.fetch_showcase(game, "123456789")
+    got = enka.fetch_showcase(game, uid)
     node: Any = got
     for key in path:
         node = node[key]
     assert isinstance(node, list)
-    assert "123456789" in seen["url"]
+    assert uid in seen["url"]
 
 
 def test_bad_uid_is_rejected_before_network() -> None:
     with pytest.raises(enka.GatewayError) as info:
         enka.fetch_showcase("genshin", "123")
     assert info.value.code == "bad_uid"
+
+
+def test_zzz_uid_is_eight_digits() -> None:
+    with pytest.raises(enka.GatewayError) as info:
+        enka.fetch_showcase("zzz", "123456789")
+    assert info.value.code == "bad_uid"
+    assert enka.check_uid("zzz", "10015231") == "10015231"
 
 
 class _Response:

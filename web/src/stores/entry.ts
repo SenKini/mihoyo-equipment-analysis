@@ -10,6 +10,8 @@ import type { Detail, GamePayload, GearInput, Preview, SlotAnalysis } from "../a
 interface DraftRow {
   id: string;
   raw: string;
+  /** 导入时接口给的精确档数；手动改过显示值就丢掉，回到反推。 */
+  rolls?: number;
 }
 
 interface State {
@@ -56,9 +58,11 @@ function readValue(raw: string): number | null {
   return value;
 }
 
-function toDrafts(gear: { substats: { id: string; value: number }[] } | undefined): DraftRow[] {
+function toDrafts(
+  gear: { substats: { id: string; value: number; rolls?: number }[] } | undefined,
+): DraftRow[] {
   if (!gear) return [];
-  return gear.substats.map((row) => ({ id: row.id, raw: String(row.value) }));
+  return gear.substats.map((row) => ({ id: row.id, raw: String(row.value), rolls: row.rolls }));
 }
 
 export const useEntryStore = defineStore("entry", {
@@ -160,10 +164,12 @@ export const useEntryStore = defineStore("entry", {
     },
     setRowId(index: number, id: string): void {
       this.substats[index].id = id;
+      this.substats[index].rolls = undefined;
       this.chosen = {};
     },
     setRowValue(index: number, raw: string): void {
       this.substats[index].raw = raw;
+      this.substats[index].rolls = undefined;
     },
     toggleReading(statId: string): void {
       const row = this.preview?.substats.find((item) => item.id === statId);
@@ -177,7 +183,11 @@ export const useEntryStore = defineStore("entry", {
         main_stat_id: this.mainStatId,
         substats: this.substats
           .filter((row) => row.id && row.raw.trim() !== "")
-          .map((row) => ({ id: row.id, value: readValue(row.raw) ?? 0 })),
+          .map((row) => ({
+            id: row.id,
+            value: readValue(row.raw) ?? 0,
+            ...(row.rolls == null ? {} : { rolls: row.rolls }),
+          })),
       };
     },
     async refreshPreview(): Promise<void> {

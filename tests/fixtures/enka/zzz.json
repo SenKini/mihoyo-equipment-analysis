@@ -20,7 +20,7 @@
                 "Id": "31041",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "11103",
                     "PropertyValue": 3160,
@@ -30,17 +30,17 @@
                 "RandomPropertyList": [
                   {
                     "PropertyId": "20103",
-                    "PropertyValue": 0.024,
+                    "PropertyValue": 240,
                     "PropertyLevel": 1
                   },
                   {
                     "PropertyId": "21103",
-                    "PropertyValue": 0.048,
+                    "PropertyValue": 480,
                     "PropertyLevel": 1
                   },
                   {
                     "PropertyId": "12102",
-                    "PropertyValue": 0.03,
+                    "PropertyValue": 300,
                     "PropertyLevel": 1
                   },
                   {
@@ -57,7 +57,7 @@
                 "Id": "31042",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "12103",
                     "PropertyValue": 316,
@@ -94,7 +94,7 @@
                 "Id": "31043",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "13103",
                     "PropertyValue": 184,
@@ -131,7 +131,7 @@
                 "Id": "31044",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "20103",
                     "PropertyValue": 0.24,
@@ -168,7 +168,7 @@
                 "Id": "31145",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "31603",
                     "PropertyValue": 0.3,
@@ -205,7 +205,7 @@
                 "Id": "31146",
                 "Level": 15,
                 "BreakLevel": 5,
-                "MainStatList": [
+                "MainPropertyList": [
                   {
                     "PropertyId": "30502",
                     "PropertyValue": 0.6,

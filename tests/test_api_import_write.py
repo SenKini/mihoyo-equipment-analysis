@@ -51,6 +51,32 @@ def test_import_creates_character_and_gear(
     assert detail["analysis"]["total_rolls"] > 0
 
 
+def test_imported_roll_count_is_used_as_given(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item = _preview(client, monkeypatch)
+    piece = next(
+        piece
+        for piece in item["pieces"]
+        if any(row["id"] == "crit_dmg" for row in piece["substats"])
+    )
+    for row in piece["substats"]:
+        if row["id"] == "crit_dmg":
+            row["rolls"] = 5
+    item["pieces"] = [piece]
+    result = _import(client, item)
+    character_id = result["characters"][0]["id"]
+    client.put(
+        f"/api/v1/characters/{character_id}/config",
+        json={"mains": {}, "counted": ["crit_dmg"], "sets": {}},
+    )
+    detail = client.get(f"/api/v1/characters/{character_id}/detail").json()
+    assert any(
+        row["id"] == "crit_dmg" and row["rolls"] == 5 for row in detail["gear"][0]["substats"]
+    )
+    assert detail["analysis"]["total_rolls"] == 5
+
+
 def test_import_twice_is_idempotent(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     item = _preview(client, monkeypatch)
     first = _import(client, item)

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "game": "zzz",
-  "source": "Enka.Network ZZZ 展柜：EquippedList[].Equipment.MainStatList/RandomPropertyList 的 PropertyId，部位取驱动盘 Id 末位",
+  "source": "Enka.Network ZZZ 展柜：EquippedList[].Equipment.MainPropertyList/RandomPropertyList 的 PropertyId，部位取驱动盘 Id 末位",
   "slots": {},
   "slots_by_id_suffix": {
     "1": "slot1",
@@ -31,7 +31,8 @@
     "31603": "dmg_fire",
     "31703": "dmg_ice",
     "31803": "dmg_electric",
-    "31903": "dmg_ether"
+    "31903": "dmg_ether",
+    "32303": "dmg_wind"
   },
   "substats": {
     "11102": "hp_pct",

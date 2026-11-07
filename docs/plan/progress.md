@@ -5,13 +5,14 @@
 
 ## 当前
 
-- 里程碑：M1–M13 全部交付（M13 从展柜导入 S1–S7 已完成）
-- 当前切片：无在做的切片。M13-S7 已打包验证，下一步等用户验收
-- 待确认：无。导入语义（D-O：整组覆盖、不比对）与套装代号（D-P：随意分配）已定；原神/绝区零无角色名是接口限制，已在页面提示改名
+- 里程碑：M1–M14 全部交付（M14 为 m06212 的词条推测与导入档数修订）
+- 当前切片：M14 已完成，代码与文档待提交
+- 待确认：无。导入语义（D-O：整组覆盖、不比对）、套装代号（D-P：随意分配）、档数优先用接口值（C-26 修订）已定；原神/绝区零无角色名是接口限制，已在页面提示改名
 - 上次更新：2026-11-07
 
 ## 已完成
 
+- M14（用户 m06212）：词条反推不再拒绝无解值——app/core/rolls.py 的 read_rolls 在没有合法组合时取最近可达值推测整数档数，Reading 带 guessed/nearest/delta，界面只显示灰字「凑不出来，按最近可达值 X 推测」，不报错、不排除；导入优先用接口给的精确档数（原神 appendPropIdList 前缀计数、星铁 sub_affix.count、绝区零 RandomPropertyLevel），gear.substats 的 rolls 落库，手动改显示值后失效回到反推。绝区零 UID 是 8 位（其余两个 9 位），新版接口字段是 Equipment.MainPropertyList（旧夹具写成 MainStatList）；补 32303→dmg_wind 映射。真实 UID 10015231 读到 6 个角色、各 6 件，导入后 rolls 与接口一致
 - M13-S7：onefile 重建（23,089,800 字节），从 ASCII 路径启动打包态验证 /meta 与 /import/showcase 都 200，说明 maps 与网关在包内可用；断网/超时/维护等错误码已有中文文案。打包态在中文工作目录首次启动曾报 PyInstaller「Could not create temporary directory」，核对是 DSH 沙箱把 dist 目录写成低完整性（Mandatory Label Low），icacls 改回 Medium 后同一 exe 正常起——不是产品代码问题，换普通目录/正常构建环境即可
 - M13-S6（用户 m05267）：/import 页走 UID → 列表 → 勾选 → 导入；四种读不到给中文说明；导入后回角色页并刷新侧栏；手动录入与添加角色未改。为让改名后重导仍覆盖，schema 升 v5 给 characters 加 showcase_id（game:uid:角色ID）与唯一索引，导入按它认人，找不到再退回名字；原神/绝区零接口没有角色名，先用「角色 数字」，页面已提示可改名
 - M13-S1…S5（用户 m05267）：映射表 app/data/maps/*.json 由 load_maps 校验后给 GameMaps；网关 app/gateway/enka.py 只读 Enka/mihomo（UA、8 秒超时、400/404/424/429 归一成 bad_uid/not_found/maintenance/rate_limited）；app/service/imports.py 归一化（三游戏各自解析，5★满级才收，未知映射只跳该件，套装按出现顺序发 A/B/C）；import_preview.py 出列表状态与导入前后条数；import_write.py 每角色一个事务整组覆盖 gear，先全量校验再写，失败零写入。提交 4fcd143 / 305a77e / 3468e6d / 4f9a7e7 / 后续 S5。期间修掉 .gitignore 的 data/ 未锚定导致 app/data 从未入库的问题
@@ -63,10 +64,9 @@
 
 ## 下一步
 
-0. 等用户确认 M12/M13 切片划分（`plan.md` §二）
-1. 确认后按 M12-S1 → S6、M13-S1 → S7 顺序做；每个切片跑一次 `check.ps1`
-2. 用户提过「导入只是扩展功能，手动仍要能用」（C-28），M13-S6 的验收里必须回归手动录入
-3. 打包验收仍需用户在真实 Windows 环境双击 dist\词条台账.exe（本会话沙箱下 onefile 无法解包到工作区外）
+0. 等用户验收 M14：词条推测、导入精确档数、绝区零 8 位 UID
+1. 重新跑 `scripts/build.ps1` 出包，交付前再在真实 Windows 环境双击 dist\词条台账.exe（本会话沙箱下 onefile 无法解包到工作区外）
+2. 导入只是扩展功能，手动录入与添加角色必须继续可用（C-28）
 
 ## 活跃偏离
 

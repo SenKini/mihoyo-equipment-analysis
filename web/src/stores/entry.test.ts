@@ -74,3 +74,29 @@ describe("entry store", () => {
     expect(store.carry).toEqual([]);
   });
 });
+
+describe("entry store exact rolls", () => {
+  beforeEach(() => {
+    setActivePinia(createPinia());
+  });
+
+  it("导入的精确档数会跟着保存；手动改显示值后不再用它", () => {
+    const store = useEntryStore();
+    store.detail = {
+      ...detail,
+      gear: [
+        {
+          slot_id: "flower",
+          main_stat_id: "hp_flat",
+          set_code: "A",
+          substats: [{ id: "crit_rate", value: 6.6, rolls: 5 }],
+        },
+      ],
+    } as unknown as Detail;
+    store.gameData = gameData;
+    store.selectSlot("flower");
+    expect(store.payload().substats[0]).toEqual({ id: "crit_rate", value: 6.6, rolls: 5 });
+    store.setRowValue(0, "6.6");
+    expect(store.payload().substats[0]).toEqual({ id: "crit_rate", value: 6.6 });
+  });
+});

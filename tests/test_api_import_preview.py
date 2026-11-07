@@ -40,6 +40,14 @@ def test_preview_overwrites_existing_and_shows_before_after(
     assert item["import_total"] > 0
 
 
+def test_preview_accepts_eight_digit_zzz_uid(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _payload())
+    response = client.get("/api/v1/import/showcase", params={"game": "zzz", "uid": "10015231"})
+    assert response.status_code == 200
+
+
 def test_preview_network_error_is_502_with_code(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

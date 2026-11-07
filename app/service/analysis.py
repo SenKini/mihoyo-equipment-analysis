@@ -36,7 +36,13 @@ def _readings(
     total = 0
     for raw in substats:
         stat = game.substat(raw["id"])
-        reading = read_rolls(stat, float(raw["value"]), game.max_rolls)
+        given = raw.get("rolls")
+        reading = read_rolls(
+            stat,
+            float(raw["value"]),
+            game.max_rolls,
+            given if isinstance(given, int) else None,
+        )
         counted_now = stat.id in counted
         if counted_now:
             total += reading.rolls
@@ -49,6 +55,7 @@ def _readings(
                 "exact": reading.exact,
                 "candidates": list(reading.candidates),
                 "nearest": reading.nearest,
+                "guessed": reading.guessed,
                 "counted": counted_now,
             }
         )

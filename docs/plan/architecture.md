@@ -15,7 +15,8 @@
 | app/relaunch.py | 解包目录含中文时改用纯英文 TEMP 重启自己（pythonnet 只认 ASCII 路径） | 不许无限重启：靠 EQUIPMENT_LEDGER_RELAUNCHED 标记 |
 | app/api/*.py | 路由与请求校验，前缀 /api/v1（meta characters config entry games overview settings） | 不许直接写 SQL，不许写概率公式 |
 | app/service/*.py | 编排：读 repo + 静态数据 → 调 core → 组装响应 DTO | 不许内含概率算法（那是 core 的） |
-| app/service/imports.py | 展柜快照 → 候选装备（字段映射、跳件原因、套装代号） | 不许自己拼 URL、不许解析 HTTP 错误文本 |
+| app/service/imports.py | 展柜快照 → 候选装备（三游戏各自走一遍展柜、跳件原因、套装代号） | 不许自己拼 URL、不许解析 HTTP 错误文本 |
+| app/service/import_fields.py | 接口字段 → 内部装备行（数值换算、精确档数、主副词条校验） | 不许读网关、不许写库 |
 | app/service/import_preview.py | 候选装备 → 导入列表 DTO（新建/覆盖、导入前后条数） | 不许写库 |
 | app/service/import_write.py | 用户勾选后按角色事务整组覆盖 gear（FR-07） | 不许读网关、不许新建或删除角色、不许改配置 |
 | app/gateway/enka.py | 唯一对外出口：请求展柜接口、超时与 429/424/not_found 归一成错误码，返回原始 JSON | 不许写库、不许 import api/service/core、不许有业务判定 |

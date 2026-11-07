@@ -51,6 +51,8 @@ class GameMaps:
     slots_by_id_suffix: dict[str, str]
     main_stats: dict[str, str]
     substats: dict[str, str]
+    # 原神的强化记录 appendPropIdList 用数字前缀表示词条；其它游戏为空。
+    append_stats: dict[str, str]
 
 
 @dataclass(frozen=True)
