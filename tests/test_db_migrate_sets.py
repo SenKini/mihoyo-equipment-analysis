@@ -44,7 +44,7 @@ def _old_db(path: Path) -> None:
     conn.close()
 
 
-def test_v3_database_migrates_without_changing_costs(tmp_path: Path) -> None:
+def test_v3_database_migrates_with_default_composition(tmp_path: Path) -> None:
     path = tmp_path / "old.db"
     _old_db(path)
     assert init_db(path) == path
@@ -58,10 +58,11 @@ def test_v3_database_migrates_without_changing_costs(tmp_path: Path) -> None:
     counted = ("crit_rate", "crit_dmg", "atk_pct")
     with TestClient(create_app(db_path=path)) as client:
         detail = client.get("/api/v1/characters/1/detail").json()
+    assert detail["analysis"]["composition"] == [4, 1]
     slots = {row["slot_id"]: row for row in detail["analysis"]["slots"]}
     for slot_id, main in (("sands", "atk_pct"), ("goblet", "dmg_pyro")):
-        old = slot_cost(game, game.slot(slot_id), main, counted, 2)
-        assert slots[slot_id]["p_set"] == old.p_set
-        assert slots[slot_id]["runs"] == pytest.approx(round(old.expected_runs, 1), rel=1e-6)
-    assert slots["goblet"]["p_set"] == 1.0
-    assert slots["sands"]["p_set"] == 0.5
+        cost = slot_cost(game, game.slot(slot_id), main, counted, 2, (4, 1))
+        assert slots[slot_id]["p_set"] == pytest.approx(cost.p_set)
+        assert slots[slot_id]["runs"] == pytest.approx(round(cost.expected_runs, 1), rel=1e-6)
+    assert slots["goblet"]["p_set"] == pytest.approx(0.6)
+    assert slots["sands"]["p_set"] == pytest.approx(0.6)

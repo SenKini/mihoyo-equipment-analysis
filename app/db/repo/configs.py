@@ -12,7 +12,8 @@ def _row(row: sqlite3.Row) -> dict:
         "character_id": row["character_id"],
         "mains": json.loads(row["mains"]),
         "counted": json.loads(row["counted"]),
-        "sets": json.loads(row["sets"]),
+        # 沿用 v4 的 sets 列存整体件数列表（如 [4, 2]），列名不改以免迁移。
+        "composition": json.loads(row["sets"]),
         "updated_at": row["updated_at"],
     }
 
@@ -27,7 +28,7 @@ def upsert(
     character_id: int,
     mains: dict[str, str],
     counted: list[str],
-    sets: dict[str, str],
+    composition: tuple[int, ...] | list[int],
 ) -> None:
     now = datetime.now(UTC).isoformat(timespec="seconds")
     with conn:
@@ -45,7 +46,7 @@ def upsert(
                 character_id,
                 json.dumps(mains, ensure_ascii=False),
                 json.dumps(counted, ensure_ascii=False),
-                json.dumps(sets, ensure_ascii=False),
+                json.dumps(list(composition), ensure_ascii=False),
                 now,
             ),
         )

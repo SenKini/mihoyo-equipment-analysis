@@ -20,7 +20,7 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 class ConfigIn(BaseModel):
     mains: dict[str, str] = Field(default_factory=dict)
     counted: list[str] = Field(default_factory=list)
-    sets: dict[str, str] = Field(default_factory=dict)
+    composition: list[int] = Field(default_factory=list)
 
 
 @router.put("/characters/{character_id}/config")
@@ -28,6 +28,6 @@ def save_config(character_id: int, payload: ConfigIn, conn: Conn) -> dict:
     character = gear_service.ensure_character(conn, character_id)
     game = load_game(character["game"])
     saved = configs_service.save(
-        conn, game, character_id, payload.mains, payload.counted, payload.sets
+        conn, game, character_id, payload.mains, payload.counted, payload.composition
     )
     return {"config": saved}

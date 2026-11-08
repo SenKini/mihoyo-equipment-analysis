@@ -10,7 +10,7 @@ import math
 from app.core.cost import slot_cost
 from app.core.rolls import read_rolls
 from app.core.score import score_from_rolls
-from app.core.sets import resolve_sets
+from app.core.sets import resolve_composition
 from app.core.target import target_line
 from app.data.models import GameData, Slot
 
@@ -68,7 +68,7 @@ def _cost_fields(
     main_stat_id: str,
     counted: tuple[str, ...],
     current: int,
-    set_code: str,
+    composition: tuple[int, ...],
 ) -> dict:
     """主词条对得上、且配了期望词条时，才算得出这件的命中概率与成本。"""
     if not counted or not slot.has_main(main_stat_id):
@@ -76,7 +76,7 @@ def _cost_fields(
             name: None
             for name in ("p_set", "p_slot", "p_main", "p_sub", "p_hit", "runs", "stamina")
         }
-    cost = slot_cost(game, slot, main_stat_id, counted, current, set_code=set_code)
+    cost = slot_cost(game, slot, main_stat_id, counted, current, composition)
     return {
         "p_set": round(cost.p_set, 4),
         "p_slot": round(cost.p_slot, 4),
@@ -95,7 +95,7 @@ def _slot_row(
     main_stat_id: str,
     counted: tuple[str, ...],
     target_rolls: int,
-    set_code: str,
+    composition: tuple[int, ...],
 ) -> dict:
     readings, total = _readings(game, gear["substats"], counted)
     main_label = next((m.label for m in slot.main_stats if m.id == main_stat_id), "")
@@ -103,7 +103,6 @@ def _slot_row(
         "slot_id": slot.id,
         "label": slot.label,
         "set_role": slot.set_role,
-        "set_code": set_code,
         "gear_set_code": gear["set_code"],
         "main_stat_id": main_stat_id,
         "main_label": main_label,
@@ -112,7 +111,7 @@ def _slot_row(
         "substats": readings,
         "target_rolls": target_rolls,
     }
-    row.update(_cost_fields(game, slot, main_stat_id, counted, total, set_code))
+    row.update(_cost_fields(game, slot, main_stat_id, counted, total, composition))
     return row
 
 
@@ -121,7 +120,7 @@ def _build_rows(
     gear_rows: list[dict],
     mains: dict[str, str],
     counted: tuple[str, ...],
-    sets: dict[str, str],
+    composition: tuple[int, ...],
 ) -> list[dict]:
     """每个部位一行：有装备就读数，没录就留空；主词条优先用配置。"""
     by_slot = {row["slot_id"]: row for row in gear_rows}
@@ -129,11 +128,10 @@ def _build_rows(
     for slot in game.slots:
         gear = by_slot.get(slot.id)
         main_stat_id = mains.get(slot.id) or _default_main(game, slot, gear)
-        set_code = sets[slot.id]
         if gear is None or not main_stat_id:
-            slots.append(_empty_slot(slot, main_stat_id, 0, set_code))
+            slots.append(_empty_slot(slot, main_stat_id, 0))
             continue
-        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, 0, set_code))
+        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, 0, composition))
     return slots
 
 
@@ -151,8 +149,8 @@ def analyse(
     config = config or {}
     counted = tuple(config.get("counted") or default_counted(game))
     mains: dict[str, str] = config.get("mains") or {}
-    sets = resolve_sets(game, config.get("sets"))
-    slots = _build_rows(game, gear_rows, mains, counted, sets)
+    composition = resolve_composition(game, config.get("composition", config.get("sets")))
+    slots = _build_rows(game, gear_rows, mains, counted, composition)
 
     tally = target_line(
         game,
@@ -160,7 +158,7 @@ def analyse(
         counted,
         runs,
         quantile,
-        sets=sets,
+        composition=composition,
     )
     target_rolls = int(tally["target"])
     for row in slots:
@@ -183,7 +181,7 @@ def analyse(
         "score": total_score,
         "counted": list(counted),
         "mains": {s["slot_id"]: s["main_stat_id"] for s in slots},
-        "sets": sets,
+        "composition": list(composition),
         "cheapest": _cheapest_view(cheapest),
         "slots": slots,
     }
@@ -214,12 +212,11 @@ def _default_main(game: GameData, slot: Slot, gear: dict | None) -> str:
     return ""
 
 
-def _empty_slot(slot: Slot, main_stat_id: str, target_rolls: int, set_code: str) -> dict:
+def _empty_slot(slot: Slot, main_stat_id: str, target_rolls: int) -> dict:
     return {
         "slot_id": slot.id,
         "label": slot.label,
         "set_role": slot.set_role,
-        "set_code": set_code,
         "gear_set_code": None,
         "main_stat_id": main_stat_id,
         "main_label": next((m.label for m in slot.main_stats if m.id == main_stat_id), ""),

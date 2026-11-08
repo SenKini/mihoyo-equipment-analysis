@@ -1,7 +1,9 @@
 import math
 
+import pytest
 from app.core.cost import half_life, slot_cost
 from app.core.distribution import count_distribution, gain_probability
+from app.core.sets import set_probability
 from app.data.loader import load_game
 
 GENSHIN = load_game("genshin")
@@ -26,28 +28,27 @@ def test_main_stat_is_excluded_from_substat_pool() -> None:
 
 
 def test_flower_is_cheaper_than_goblet() -> None:
-    flower = slot_cost(GENSHIN, GENSHIN.slot("flower"), "hp_flat", HUTAO, 4)
-    goblet = slot_cost(GENSHIN, GENSHIN.slot("goblet"), "dmg_pyro", HUTAO, 4)
+    flower = slot_cost(GENSHIN, GENSHIN.slot("flower"), "hp_flat", HUTAO, 4, (4, 1))
+    goblet = slot_cost(GENSHIN, GENSHIN.slot("goblet"), "dmg_pyro", HUTAO, 4, (4, 1))
     assert flower.stamina < goblet.stamina
 
 
-def test_free_slot_ignores_set_probability() -> None:
-    goblet = GENSHIN.slot("goblet")
-    assert goblet.set_role == "free"
-    cost = slot_cost(GENSHIN, goblet, "dmg_pyro", HUTAO, 4)
-    assert cost.p_set == 1.0
+def test_composition_spreads_single_slot() -> None:
+    assert set_probability([4, 1]) == pytest.approx(0.6)
+    cost = slot_cost(GENSHIN, GENSHIN.slot("goblet"), "dmg_pyro", HUTAO, 4, (4, 1))
+    assert cost.p_set == pytest.approx(0.6)
 
 
 def test_documented_baseline_for_hutao() -> None:
     cases = [
-        ("flower", "hp_flat", 4, 560),
-        ("plume", "atk_flat", 5, 1220),
-        ("sands", "atk_pct", 3, 2300),
-        ("circlet", "crit_dmg", 2, 3240),
-        ("goblet", "dmg_pyro", 4, 7600),
+        ("flower", "hp_flat", 4, 467),
+        ("plume", "atk_flat", 5, 1017),
+        ("sands", "atk_pct", 3, 1917),
+        ("circlet", "crit_dmg", 2, 2700),
+        ("goblet", "dmg_pyro", 4, 12667),
     ]
     for slot_id, main, current, expected in cases:
-        cost = slot_cost(GENSHIN, GENSHIN.slot(slot_id), main, HUTAO, current)
+        cost = slot_cost(GENSHIN, GENSHIN.slot(slot_id), main, HUTAO, current, (4, 1))
         assert abs(cost.stamina - expected) <= expected * 0.01
 
 

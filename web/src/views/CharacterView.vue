@@ -34,6 +34,7 @@ const rows = computed(() => {
   if (!a) return [];
   return [
     { label: "已录入部位", value: a.filled_slots + " / " + a.slot_count },
+    { label: "配装构成", value: a.composition.join(" + ") },
     { label: "百分制评分", value: a.score },
     { label: "最便宜的一件", value: a.cheapest?.label ?? "—" },
     { label: "期望体力", value: formatAmount(a.cheapest?.stamina ?? 0) },
@@ -102,7 +103,7 @@ watch(
           <el-table-column label="部位" min-width="200">
             <template #default="{ row }">
               <div class="part">
-                <SetMark :code="row.set_code" />
+                <SetMark :code="row.gear_set_code" />
                 <b>{{ row.label }}</b>
               </div>
               <div class="pm">{{ row.main_label || "未设" }}</div>

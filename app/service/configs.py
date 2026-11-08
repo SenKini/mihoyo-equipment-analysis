@@ -1,10 +1,10 @@
-"""角色配置：部位主词条、配装、期望词条清单。目标线每次现算，不存库。"""
+"""角色配置：部位主词条、整体配装构成、期望词条清单。目标线每次现算，不存库。"""
 
 from __future__ import annotations
 
 import sqlite3
 
-from app.core.sets import resolve_sets, validate_sets
+from app.core.sets import resolve_composition, validate_composition
 from app.data.models import GameData
 from app.db.repo import configs as repo
 from app.service.errors import InvalidInputError
@@ -14,7 +14,7 @@ def validate(
     game: GameData,
     mains: dict[str, str],
     counted: list[str],
-    sets: dict[str, str],
+    composition: object,
 ) -> None:
     for slot_id, main_id in mains.items():
         if not main_id:
@@ -29,7 +29,7 @@ def validate(
             raise InvalidInputError(f"{game.label} 没有副词条 {stat_id}")
     if len(set(counted)) != len(counted):
         raise InvalidInputError("期望词条有重复")
-    problem = validate_sets(game, sets)
+    problem = validate_composition(game, composition)
     if problem:
         raise InvalidInputError(problem)
 
@@ -44,10 +44,11 @@ def save(
     character_id: int,
     mains: dict[str, str],
     counted: list[str],
-    sets: dict[str, str],
+    composition: object,
 ) -> dict:
-    validate(game, mains, counted, sets)
-    repo.upsert(conn, character_id, mains, counted, resolve_sets(game, sets))
+    validate(game, mains, counted, composition)
+    resolved = resolve_composition(game, composition)
+    repo.upsert(conn, character_id, mains, counted, resolved)
     saved = repo.get(conn, character_id)
     assert saved is not None
     return saved

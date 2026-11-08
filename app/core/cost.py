@@ -9,9 +9,6 @@ from app.core.distribution import gain_probability
 from app.core.sets import set_probability
 from app.data.models import GameData, Slot
 
-# 崩铁外圈/内圈、绝区零 4+2 都是两个套装各占一半；原神 4+1 的自由位不受套装限制。
-SET_PROBABILITY = 0.5
-
 
 @dataclass(frozen=True)
 class SlotCost:
@@ -34,11 +31,9 @@ class SlotCost:
         return self.expected_runs
 
 
-def p_set(slot: Slot, set_code: str | None = None) -> float:
-    """配装给了代号就按代号算；没给时退回静态数据的原生口径。"""
-    if set_code is not None:
-        return set_probability(set_code)
-    return 1.0 if slot.set_role == "free" else SET_PROBABILITY
+def p_set(composition: tuple[int, ...]) -> float:
+    """套装系数只看整体构成：单件组摊高，套装组按 1/2。"""
+    return set_probability(composition)
 
 
 def slot_share(game: GameData, slot: Slot) -> float:
@@ -61,9 +56,9 @@ def slot_cost(
     main_stat_id: str,
     counted_ids: tuple[str, ...],
     current: int,
+    composition: tuple[int, ...],
     *,
     gain: int = 1,
-    set_code: str | None = None,
 ) -> SlotCost:
     """算一个部位的完整成本；主词条不在该部位池里时抛 KeyError 由上层转 422。"""
     if not slot.has_main(main_stat_id):
@@ -72,7 +67,7 @@ def slot_cost(
     p_main = slot.main_probability(main_stat_id)
     p_sub = gain_probability(game, slot, main_stat_id, counted_ids, current, gain)
     share = slot_share(game, slot)
-    p_set_value = p_set(slot, set_code)
+    p_set_value = p_set(composition)
     p_hit = p_set_value * share * p_main * p_sub
     runs = half_life(p_hit)
     return SlotCost(

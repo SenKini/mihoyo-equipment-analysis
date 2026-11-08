@@ -13,8 +13,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from app.core.cost import p_set, slot_share
+from app.core.cost import slot_share
 from app.core.distribution import count_distribution
+from app.core.sets import default_composition, set_probability
 from app.data.models import GameData, Slot
 
 MAX_PIECE = 9  # 单件计入词条数上限：4 条起手 + 5 次强化
@@ -90,7 +91,7 @@ def _build_parts(
     game: GameData,
     slots: Sequence[tuple[Slot, str | None, int]],
     counted: tuple[str, ...],
-    sets: dict[str, str] | None = None,
+    composition: tuple[int, ...],
 ) -> tuple[list[dict], list[str]]:
     """主词条对得上、词条池可算的部位才参与；其余记进 skipped。"""
     parts: list[dict] = []
@@ -112,9 +113,7 @@ def _build_parts(
             {
                 "slot_id": slot.id,
                 "current": current,
-                "q": p_set(slot, sets.get(slot.id) if sets else None)
-                * slot_share(game, slot)
-                * p_main,
+                "q": set_probability(composition) * slot_share(game, slot) * p_main,
                 "cdf": _cdf(dist),
             }
         )
@@ -149,10 +148,10 @@ def target_line(
     counted: tuple[str, ...],
     runs: int,
     quantile: float = 0.75,
-    sets: dict[str, str] | None = None,
+    composition: tuple[int, ...] | None = None,
 ) -> dict:
     """返回 {target, expected, runs, quantile, slots[], skipped[]}。current 为 0 表示没录。"""
-    parts, skipped = _build_parts(game, slots, counted, sets)
+    parts, skipped = _build_parts(game, slots, counted, composition or default_composition(game))
     if not parts:
         empty = {"target": 0, "expected": 0.0, "runs": runs, "quantile": quantile}
         return {**empty, "slots": [], "skipped": skipped}

@@ -1,4 +1,4 @@
-/** 角色配置草稿：五部位主词条、期望词条清单。目标线由后端现算。 */
+/** 角色配置草稿：五部位主词条、整体配装构成、期望词条清单。目标线由后端现算。 */
 
 import { defineStore } from "pinia";
 
@@ -11,7 +11,7 @@ interface State {
   gameData: GamePayload | null;
   mains: Record<string, string>;
   counted: string[];
-  sets: Record<string, string>;
+  composition: number[];
   busy: boolean;
   error: string;
   saved: boolean;
@@ -23,7 +23,7 @@ export const useConfigStore = defineStore("config", {
     gameData: null,
     mains: {},
     counted: [],
-    sets: {},
+    composition: [],
     busy: false,
     error: "",
     saved: false,
@@ -41,14 +41,14 @@ export const useConfigStore = defineStore("config", {
         Object.entries(detail.analysis.mains).filter(([, statId]) => statId !== ""),
       );
       this.counted = [...detail.analysis.counted];
-      this.sets = { ...detail.analysis.sets };
+      this.composition = [...detail.analysis.composition];
       this.saved = false;
       this.error = "";
     },
     reset(): void {
       this.detail = null;
       this.gameData = null;
-      this.sets = {};
+      this.composition = [];
       this.error = "";
       this.saved = false;
     },
@@ -57,8 +57,8 @@ export const useConfigStore = defineStore("config", {
       this.saved = false;
       this.error = "";
     },
-    setSet(slotId: string, code: string): void {
-      this.sets = { ...this.sets, [slotId]: code };
+    setComposition(composition: number[]): void {
+      this.composition = [...composition];
       this.saved = false;
       this.error = "";
     },
@@ -76,7 +76,7 @@ export const useConfigStore = defineStore("config", {
       const mains = Object.fromEntries(
         Object.entries(this.mains).filter(([, statId]) => statId !== ""),
       );
-      return { mains, counted: this.counted, sets: this.sets };
+      return { mains, counted: this.counted, composition: this.composition };
     },
     async save(): Promise<void> {
       if (!this.detail) return;
