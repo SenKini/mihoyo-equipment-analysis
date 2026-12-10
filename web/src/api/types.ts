@@ -32,6 +32,7 @@ export interface GamePayload {
   slot_p: number;
   stamina: number;
   max_rolls: number;
+  uid_length: number;
   slots: GameSlot[];
   substats: MainStat[];
 }
@@ -169,6 +170,8 @@ export interface ShowcaseItem {
   name: string;
   level: number;
   status: "new" | "overwrite";
+  character_id: number | null;
+  matched_name: string | null;
   current_total: number | null;
   import_total: number | null;
   piece_count: number;
@@ -185,7 +188,12 @@ export interface ShowcasePreview {
 export interface ImportRequest {
   game: GameId;
   uid: string;
-  characters: { external_id: string; name: string; pieces: ImportPiece[] }[];
+  characters: {
+    external_id: string;
+    name: string;
+    character_id: number | null;
+    pieces: ImportPiece[];
+  }[];
 }
 
 interface ImportedCharacter {

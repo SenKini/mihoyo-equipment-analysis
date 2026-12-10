@@ -33,7 +33,10 @@ class PieceIn(BaseModel):
 
 class ImportCharacterIn(BaseModel):
     external_id: str = Field(min_length=1)
-    name: str
+    # 展柜不给名字时留空，落库用占位名；名字不参与认人
+    name: str = ""
+    # 用户在预览页点名的已有角色：有值时整组覆盖它
+    character_id: int | None = None
     pieces: list[PieceIn]
 
 

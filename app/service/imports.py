@@ -86,7 +86,8 @@ def _genshin(payload: dict, game: GameData, maps: Any) -> list[dict]:
         out.append(
             {
                 "external_id": external_id,
-                "name": f"角色 {external_id}",
+                # 接口不返回角色名：留空，由导入页起名或认领已有角色，不拿占位名当身份
+                "name": "",
                 "level": genshin_level(avatar),
                 "pieces": pieces,
                 "skipped": skipped,
@@ -133,7 +134,7 @@ def _hsr(payload: dict, game: GameData, maps: Any) -> list[dict]:
         out.append(
             {
                 "external_id": external_id,
-                "name": str(character.get("name") or f"角色 {external_id}"),
+                "name": str(character.get("name") or ""),
                 "level": int(character.get("level") or 0) or None,
                 "pieces": pieces,
                 "skipped": skipped,
@@ -192,7 +193,8 @@ def _zzz(payload: dict, game: GameData, maps: Any) -> list[dict]:
         out.append(
             {
                 "external_id": external_id,
-                "name": f"角色 {external_id}",
+                # 接口不返回角色名：留空，由导入页起名或认领已有角色
+                "name": "",
                 "level": int(avatar.get("Level") or 0) or None,
                 "pieces": pieces,
                 "skipped": skipped,

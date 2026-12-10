@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import httpx
 import pytest
 from app.service import import_preview
 from fastapi.testclient import TestClient
@@ -154,3 +155,93 @@ def test_reimport_matches_after_rename(client: TestClient, monkeypatch: pytest.M
     assert second["characters"][0]["status"] == "overwrite"
     listed = client.get("/api/v1/characters", params={"game": "hsr"}).json()["items"]
     assert [row["id"] for row in listed] == [character_id]
+
+
+def _genshin_payload() -> dict:
+    return json.loads(Path("tests/fixtures/enka/genshin.json").read_text(encoding="utf-8"))
+
+
+def _genshin_preview(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> dict:
+    monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _genshin_payload())
+    response = client.get("/api/v1/import/showcase", params={"game": "genshin", "uid": "100000001"})
+    assert response.status_code == 200
+    return response.json()["items"][0]
+
+
+def _row(item: dict, **over: object) -> dict:
+    return {
+        "external_id": item["external_id"],
+        "name": item["name"],
+        "pieces": item["pieces"],
+        **over,
+    }
+
+
+def _post(client: TestClient, rows: list[dict]) -> httpx.Response:
+    return client.post(
+        "/api/v1/import",
+        json={"game": "genshin", "uid": "100000001", "characters": rows},
+    )
+
+
+def test_import_without_name_uses_placeholder(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item = _genshin_preview(client, monkeypatch)
+    response = _post(client, [_row(item)])
+    assert response.status_code == 200, response.text
+    written = response.json()["characters"][0]
+    assert written["status"] == "new"
+    assert written["name"] == f"展柜角色 {item['external_id']}"
+
+
+def test_import_claims_existing_character(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created = client.post("/api/v1/characters", json={"name": "胡桃", "game": "genshin"}).json()
+    item = _genshin_preview(client, monkeypatch)
+    assert item["status"] == "new"
+
+    response = _post(client, [_row(item, character_id=created["id"])])
+    assert response.status_code == 200, response.text
+    written = response.json()["characters"][0]
+    assert written["id"] == created["id"]
+    assert written["status"] == "overwrite"
+    assert written["name"] == "胡桃"
+
+    detail = client.get(f"/api/v1/characters/{created['id']}/detail").json()
+    assert len(detail["gear"]) == 5
+    listed = client.get("/api/v1/characters", params={"game": "genshin"}).json()["items"]
+    assert [row["id"] for row in listed] == [created["id"]]
+
+    again = _genshin_preview(client, monkeypatch)
+    assert again["status"] == "overwrite"
+    assert again["character_id"] == created["id"]
+    assert again["matched_name"] == "胡桃"
+
+
+def test_import_rejects_two_rows_claiming_one_character(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    created = client.post("/api/v1/characters", json={"name": "胡桃", "game": "genshin"}).json()
+    item = _genshin_preview(client, monkeypatch)
+    response = _post(
+        client,
+        [
+            _row(item, character_id=created["id"]),
+            _row(item, external_id="10000099", character_id=created["id"]),
+        ],
+    )
+    assert response.status_code == 422
+    assert "同一个角色" in response.json()["detail"]
+    detail = client.get(f"/api/v1/characters/{created['id']}/detail").json()
+    assert detail["gear"] == []
+
+
+def test_import_rejects_claiming_missing_character(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    item = _genshin_preview(client, monkeypatch)
+    response = _post(client, [_row(item, character_id=999)])
+    assert response.status_code == 422
+    assert client.get("/api/v1/characters", params={"game": "genshin"}).json()["items"] == []

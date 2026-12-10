@@ -102,3 +102,27 @@ def test_unknown_main_stat_skips_only_that_piece() -> None:
 def test_normalize_rejects_unknown_game() -> None:
     with pytest.raises(DataError, match="未知游戏"):
         normalize("wuthering", {})
+
+
+def test_every_game_gives_the_same_character_shape() -> None:
+    """三个游戏进入同一套导入流程，字段与类型得一模一样。"""
+    for game, fixture in (
+        ("genshin", "genshin.json"),
+        ("hsr", "hsr.json"),
+        ("zzz", "zzz.json"),
+    ):
+        characters = normalize(game, _payload(fixture))
+        assert characters, game
+        for character in characters:
+            assert set(character) == {"external_id", "name", "level", "pieces", "skipped"}, game
+            assert isinstance(character["name"], str), game
+            assert character["external_id"].isdigit(), game
+            slots = {"slot_id", "main_stat_id", "set_id", "set_code"}
+            assert all(slots <= set(piece) for piece in character["pieces"]), game
+
+
+def test_name_is_empty_when_the_showcase_has_none() -> None:
+    """接口不给名字就留空，不编一个假名字去认人。"""
+    assert normalize("genshin", _payload("genshin.json"))[0]["name"] == ""
+    assert normalize("zzz", _payload("zzz.json"))[0]["name"] == ""
+    assert normalize("hsr", _payload("hsr.json"))[0]["name"] != ""

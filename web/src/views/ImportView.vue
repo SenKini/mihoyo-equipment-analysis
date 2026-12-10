@@ -1,29 +1,34 @@
 <script setup lang="ts">
-import type { TableInstance } from "element-plus";
 import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
 import { ApiError } from "../api/http";
+import { gamesApi } from "../api/games";
 import { importsApi } from "../api/imports";
-import type { ShowcaseItem } from "../api/types";
-import SetMark from "../components/SetMark.vue";
-import { rollsText, shelfCodes, tally } from "../lib/imports";
+import type { GameId } from "../api/types";
+import ShowcaseTable from "../components/ShowcaseTable.vue";
+import type { ImportRow } from "../lib/imports";
+import { rowName, tally } from "../lib/imports";
 import { useCharactersStore } from "../stores/characters";
 
 const store = useCharactersStore();
 const router = useRouter();
 
 const uid = ref("");
-const rows = ref<ShowcaseItem[]>([]);
-const selected = ref<ShowcaseItem[]>([]);
+const rows = ref<ImportRow[]>([]);
+const selected = ref<ImportRow[]>([]);
 const loading = ref(false);
 const saving = ref(false);
 const error = ref("");
 const errorCode = ref("");
+// 接口给不给名字是数据说了算：哪个游戏都可能变，不按游戏写死
+const unnamed = ref(false);
+// 读过一次且展柜里没有角色，区别于「还没开始读」
+const readDone = ref(false);
+const uidLength = ref(9);
 
-const table = ref<TableInstance>();
-const uidLength = computed(() => (store.game === "zzz" ? 8 : 9));
-const tallyValue = computed(() => tally(rows.value, selected.value));
+const showcase = ref<InstanceType<typeof ShowcaseTable>>();
+const tallyValue = computed(() => tally(rows.value, selected.value, store.visible));
 const canImport = computed(() => selected.value.length > 0 && !saving.value);
 
 const errorTitles: Record<string, string> = {
@@ -42,11 +47,25 @@ function reset(): void {
   selected.value = [];
   error.value = "";
   errorCode.value = "";
+  unnamed.value = false;
+  readDone.value = false;
+}
+
+async function loadUidLength(game: GameId): Promise<void> {
+  try {
+    uidLength.value = (await gamesApi.get(game)).uid_length;
+  } catch {
+    // 读不到就沿用上一次的位数：真读展柜时后端还会再校验一次
+  }
 }
 
 watch(
   () => store.game,
-  () => reset(),
+  (game) => {
+    reset();
+    void loadUidLength(game);
+  },
+  { immediate: true },
 );
 
 async function read(): Promise<void> {
@@ -61,9 +80,11 @@ async function read(): Promise<void> {
   loading.value = true;
   try {
     const data = await importsApi.preview(store.game, value);
-    rows.value = data.items;
+    rows.value = data.items.map((item) => ({ ...item, pick: item.character_id }));
+    unnamed.value = data.items.some((item) => !item.name.trim());
+    readDone.value = true;
     await nextTick();
-    if (data.items.length > 0) table.value?.toggleAllSelection();
+    if (data.items.length > 0) showcase.value?.selectAll();
   } catch (caught) {
     const failure = caught as ApiError;
     errorCode.value = failure.code ?? "";
@@ -73,7 +94,7 @@ async function read(): Promise<void> {
   }
 }
 
-function onSelection(value: ShowcaseItem[]): void {
+function onSelection(value: ImportRow[]): void {
   selected.value = value;
 }
 
@@ -84,10 +105,11 @@ async function doImport(): Promise<void> {
     const result = await importsApi.write({
       game: store.game,
       uid: uid.value.trim(),
-      characters: selected.value.map((item) => ({
-        external_id: item.external_id,
-        name: item.name,
-        pieces: item.pieces,
+      characters: selected.value.map((row) => ({
+        external_id: row.external_id,
+        name: rowName(row),
+        character_id: row.pick,
+        pieces: row.pieces,
       })),
     });
     await store.load();
@@ -122,8 +144,8 @@ async function doImport(): Promise<void> {
     </span>
   </div>
 
-  <p v-if="store.game !== 'hsr'" class="hint">
-    这个游戏的接口不返回角色名，导进来的角色先叫「角色 数字」，可在角色配置里改名。
+  <p v-if="unnamed" class="hint">
+    接口没给角色名：给新角色起个名字，或从「关联已有角色」里选一个，选中的会被整组覆盖。
   </p>
 
   <section v-if="error" class="state" aria-live="polite">
@@ -133,8 +155,10 @@ async function doImport(): Promise<void> {
   </section>
 
   <section v-else-if="!rows.length" class="state">
-    <h2>先填 UID</h2>
-    <p>游戏里打开「角色详情显示」，这里才读得到展柜里的角色。</p>
+    <h2>{{ readDone ? "展柜里没有角色" : "先填 UID" }}</h2>
+    <p v-if="readDone">游戏里打开「角色详情显示」再读一次；已录入的装备不受影响。</p>
+    <p v-else>游戏里打开「角色详情显示」，这里才读得到展柜里的角色。</p>
+    <el-button v-if="readDone" :loading="loading" @click="read">重读</el-button>
   </section>
 
   <section v-else class="block">
@@ -143,39 +167,7 @@ async function doImport(): Promise<void> {
       <span class="meta">只有已装备的件，没有背包</span>
     </div>
 
-    <el-table ref="table" :data="rows" row-key="external_id" @selection-change="onSelection">
-      <el-table-column type="selection" width="48" />
-      <el-table-column label="角色" min-width="180">
-        <template #default="{ row }">
-          <div class="who-line">
-            <b>{{ row.name }}</b>
-          </div>
-          <div class="where">
-            {{ row.level }} 级 · {{ row.piece_count }} 件
-            <template v-if="row.skipped.length"> · 跳过 {{ row.skipped.length }} 件</template>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="展柜装备" min-width="190">
-        <template #default="{ row }">
-          <div class="shelf">
-            <SetMark v-for="(code, index) in shelfCodes(row)" :key="index" :code="code" />
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="词条数" width="150" align="right">
-        <template #default="{ row }">
-          <span class="mono">{{ rollsText(row) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="状态" width="110" align="right">
-        <template #default="{ row }">
-          <el-tag size="small" effect="plain" disable-transitions>
-            {{ row.status === "new" ? "新建角色" : "覆盖现有" }}
-          </el-tag>
-        </template>
-      </el-table-column>
-    </el-table>
+    <ShowcaseTable ref="showcase" :rows="rows" :characters="store.visible" @select="onSelection" />
 
     <div class="ift">
       <span class="sel">
@@ -193,6 +185,10 @@ async function doImport(): Promise<void> {
     <div class="body">
       <p><b>展柜</b>：游戏里公开的角色详情，只有已装备的件，没有背包。</p>
       <p><b>覆盖</b>：勾了谁就整组替换，展柜这几件直接换掉同部位的旧件，不逐件比对。</p>
+      <p>
+        <b>关联</b
+        >：接口不给角色名时，挑一个已有角色，这次就整组覆盖它；以后再导同一个展柜角色自动认出它。
+      </p>
       <p><b>待配置</b>：新导进来的角色只有装备，主词条和期望词条还没设，所以还算不出词条数。</p>
     </div>
   </section>
@@ -240,23 +236,6 @@ async function doImport(): Promise<void> {
   margin: 8px 0 18px;
   color: var(--ink2);
   font-size: 13px;
-}
-.who-line b {
-  font-size: 15px;
-  font-weight: 600;
-}
-.where {
-  margin-top: 3px;
-  font-size: 11.5px;
-  color: var(--ink3);
-}
-.shelf {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.shelf :deep(.setmark) {
-  margin-right: 0;
 }
 .ift {
   display: flex;

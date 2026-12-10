@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Any
 
 from app.data.loader import load_game
 from app.data.models import GameData
@@ -10,6 +11,7 @@ from app.db.repo import characters as characters_repo
 from app.db.repo import gear as gear_repo
 from app.gateway.enka import GatewayError, check_uid
 from app.service import gear as gear_service
+from app.service import import_match
 from app.service.characters import clean_name
 from app.service.errors import InvalidInputError
 
@@ -30,42 +32,67 @@ def _clean_piece(game: GameData, raw: dict) -> dict:
     }
 
 
+def _label(item: dict) -> str:
+    """给人看的叫法：用户起的名字，没有就用占位名。"""
+    return item["name"] or import_match.auto_name(item["external_id"])
+
+
 def _clean_character(game: GameData, raw: dict) -> dict:
-    name = clean_name(str(raw.get("name", "")))
     external_id = str(raw.get("external_id", "")).strip()
     if not external_id:
-        raise InvalidInputError(f"「{name}」缺少展柜角色 ID")
-    pieces = [_clean_piece(game, piece) for piece in (raw.get("pieces") or [])]
-    if not pieces:
-        raise InvalidInputError(f"「{name}」没有可导入的装备")
-    slots = [piece["slot_id"] for piece in pieces]
+        raise InvalidInputError("有展柜角色缺少角色 ID，重新读一次展柜再试")
+    raw_name = str(raw.get("name") or "").strip()
+    item: dict[str, Any] = {
+        "name": clean_name(raw_name) if raw_name else "",
+        "external_id": external_id,
+        "character_id": raw.get("character_id"),
+        "pieces": [_clean_piece(game, piece) for piece in (raw.get("pieces") or [])],
+    }
+    if not item["pieces"]:
+        raise InvalidInputError(f"「{_label(item)}」没有可导入的装备")
+    slots = [piece["slot_id"] for piece in item["pieces"]]
     if len(set(slots)) != len(slots):
-        raise InvalidInputError(f"「{name}」同一个部位出现了两次")
-    return {"name": name, "external_id": external_id, "pieces": pieces}
+        raise InvalidInputError(f"「{_label(item)}」同一个部位出现了两次")
+    return item
 
 
-def _prepare(game: GameData, items: list[dict]) -> list[dict]:
+def _prepare(
+    conn: sqlite3.Connection, game: GameData, game_id: str, uid: str, items: list[dict]
+) -> list[tuple[dict, dict | None]]:
     """先全部校验再写库：有一件不合法，整个请求都不落盘。"""
     cleaned = [_clean_character(game, raw) for raw in items]
-    names = [item["name"] for item in cleaned]
+    keys = [import_match.source_key(game_id, uid, item["external_id"]) for item in cleaned]
+    if len(set(keys)) != len(keys):
+        raise InvalidInputError("同一批里有重复的展柜角色")
+    names = [item["name"] for item in cleaned if item["name"]]
     if len(set(names)) != len(names):
         raise InvalidInputError("同一批里有同名角色")
-    return cleaned
-
-
-def _write_one(conn: sqlite3.Connection, game_id: str, uid: str, item: dict) -> dict:
-    showcase_id = f"{game_id}:{uid}:{item['external_id']}"
-    existing = characters_repo.find_by_showcase(conn, showcase_id)
-    if existing is None:
-        existing = characters_repo.find_by_name(conn, game_id, item["name"])
+    pairs: list[tuple[dict, dict | None]] = []
+    taken: dict[int, str] = {}
+    for item in cleaned:
+        existing = import_match.resolve(conn, game_id, uid, item)
         if existing is not None:
-            characters_repo.set_showcase(conn, int(existing["id"]), showcase_id)
+            target = int(existing["id"])
+            if target in taken:
+                raise InvalidInputError(f"「{taken[target]}」与「{_label(item)}」是同一个角色")
+            taken[target] = _label(item)
+        pairs.append((item, existing))
+    return pairs
+
+
+def _write_one(
+    conn: sqlite3.Connection, game_id: str, uid: str, item: dict, existing: dict | None
+) -> dict:
+    key = import_match.source_key(game_id, uid, item["external_id"])
     if existing is None:
-        character = characters_repo.insert(conn, item["name"], game_id, showcase_id)
+        character = characters_repo.insert(conn, _label(item), game_id, key)
         status = "new"
     else:
         character = existing
         status = "overwrite"
+        if character["showcase_id"] != key:
+            # 用户点名的已有角色：把这次来源记下来，下次再导就自动对上
+            characters_repo.set_showcase(conn, int(character["id"]), key)
     gear_repo.replace_for(conn, int(character["id"]), item["pieces"])
     return {
         "id": int(character["id"]),
@@ -82,15 +109,12 @@ def write(conn: sqlite3.Connection, game_id: str, uid: str, items: list[dict]) -
     except GatewayError as exc:
         raise InvalidInputError(str(exc)) from exc
     game = load_game(game_id)
-    cleaned = _prepare(game, items)
-    keys = [f"{game_id}:{uid}:{item['external_id']}" for item in cleaned]
-    if len(set(keys)) != len(keys):
-        raise InvalidInputError("同一批里有重复的展柜角色")
+    prepared = _prepare(conn, game, game_id, uid, items)
     written = []
-    for item in cleaned:
+    for item, existing in prepared:
         with conn:
-            written.append(_write_one(conn, game_id, uid, item))
+            written.append(_write_one(conn, game_id, uid, item, existing))
     return {
         "characters": written,
-        "piece_count": sum(item["piece_count"] for item in written),
+        "piece_count": sum(row["piece_count"] for row in written),
     }

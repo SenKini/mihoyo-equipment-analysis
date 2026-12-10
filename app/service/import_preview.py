@@ -1,6 +1,6 @@
 """展柜预览：读一次展柜，算清每个角色现在是几条、导入后几条。
 
-预览只读：不写库、不建角色。写入在下一张切片。
+预览只读；「新建 / 覆盖」与写入共用 import_match.resolve，两边不会各说各话。
 """
 
 from __future__ import annotations
@@ -11,9 +11,9 @@ from typing import Any
 from app.data.loader import load_game
 from app.gateway.enka import GatewayError, fetch_showcase
 from app.service import analysis as analysis_service
-from app.service import characters as characters_service
 from app.service import configs as configs_service
 from app.service import gear as gear_service
+from app.service import import_match
 from app.service.errors import ShowcaseError
 from app.service.imports import normalize
 
@@ -30,38 +30,35 @@ def _total(game_id: str, pieces: list[dict], counted: tuple[str, ...]) -> int:
     return sum(analysis_service.counted_total(game, piece["substats"], counted) for piece in pieces)
 
 
-def _existing_by_name(conn: sqlite3.Connection, game_id: str) -> dict[str, dict]:
-    return {row["name"]: row for row in characters_service.list_all(conn, game_id)}
+def _totals(
+    conn: sqlite3.Connection, game_id: str, row: dict, pieces: list[dict]
+) -> tuple[int, int]:
+    """覆盖现有角色时给「现在 → 导入后」；新角色没有配置，两栏都不给。"""
+    counted = _counted(game_id, configs_service.get(conn, int(row["id"])))
+    current = _total(game_id, gear_service.list_for(conn, row), counted)
+    return current, _total(game_id, pieces, counted)
 
 
-def _preview_one(
-    conn: sqlite3.Connection,
-    game_id: str,
-    character: dict,
-    existing: dict[str, dict],
-) -> dict:
-    row = existing.get(character["name"])
-    pieces = character["pieces"]
-    if row is None:
+def _preview_one(conn: sqlite3.Connection, game_id: str, uid: str, character: dict) -> dict:
+    existing = import_match.resolve(conn, game_id, uid, character)
+    if existing is None:
         current_total = None
         import_total = None
         status = "new"
     else:
-        config = configs_service.get(conn, int(row["id"]))
-        counted = _counted(game_id, config)
-        current_gear = gear_service.list_for(conn, row)
-        current_total = _total(game_id, current_gear, counted)
-        import_total = _total(game_id, pieces, counted)
+        current_total, import_total = _totals(conn, game_id, existing, character["pieces"])
         status = "overwrite"
     return {
         "external_id": character["external_id"],
         "name": character["name"],
         "level": character["level"],
         "status": status,
+        "character_id": int(existing["id"]) if existing else None,
+        "matched_name": existing["name"] if existing else None,
         "current_total": current_total,
         "import_total": import_total,
-        "piece_count": len(pieces),
-        "pieces": pieces,
+        "piece_count": len(character["pieces"]),
+        "pieces": character["pieces"],
         "skipped": character["skipped"],
     }
 
@@ -84,6 +81,5 @@ def preview(conn: sqlite3.Connection, game_id: str, uid: str) -> dict[str, Any]:
     except GatewayError as exc:
         raise ShowcaseError(exc.code, _message(exc.code)) from exc
     normalized = normalize(game_id, payload)
-    existing = _existing_by_name(conn, game_id)
-    items = [_preview_one(conn, game_id, character, existing) for character in normalized]
+    items = [_preview_one(conn, game_id, uid, character) for character in normalized]
     return {"game": game_id, "uid": uid, "items": items}

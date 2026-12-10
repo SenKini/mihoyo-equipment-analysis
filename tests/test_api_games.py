@@ -29,5 +29,11 @@ def test_zzz_has_six_slots(client: TestClient) -> None:
     assert len(client.get("/api/v1/games/zzz").json()["slots"]) == 6
 
 
+def test_uid_length_follows_game(client: TestClient) -> None:
+    assert client.get("/api/v1/games/genshin").json()["uid_length"] == 9
+    assert client.get("/api/v1/games/hsr").json()["uid_length"] == 9
+    assert client.get("/api/v1/games/zzz").json()["uid_length"] == 8
+
+
 def test_unknown_game_is_422(client: TestClient) -> None:
     assert client.get("/api/v1/games/wuthering").status_code == 422

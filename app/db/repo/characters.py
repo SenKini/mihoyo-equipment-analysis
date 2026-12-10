@@ -53,12 +53,12 @@ def create(conn: sqlite3.Connection, name: str, game: str) -> dict:
         return insert(conn, name, game)
 
 
-def find_by_name(conn: sqlite3.Connection, game: str, name: str) -> dict | None:
-    """按游戏 + 精确名字找角色；导入靠它判断新建还是覆盖。"""
-    row = conn.execute(
-        "SELECT * FROM characters WHERE game = ? AND name = ?", (game, name)
-    ).fetchone()
-    return _row(row) if row else None
+def list_by_name(conn: sqlite3.Connection, game: str, name: str) -> list[dict]:
+    """按游戏 + 精确名字找角色；重名时返回多行，由调用方决定要不要自动认领。"""
+    rows = conn.execute(
+        "SELECT * FROM characters WHERE game = ? AND name = ? ORDER BY id", (game, name)
+    ).fetchall()
+    return [_row(row) for row in rows]
 
 
 def rename(conn: sqlite3.Connection, character_id: int, name: str) -> None:
