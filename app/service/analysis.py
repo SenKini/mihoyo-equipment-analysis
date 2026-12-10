@@ -28,11 +28,11 @@ def _finite(value: float, digits: int = 1) -> float | None:
     return None if math.isinf(value) else round(value, digits)
 
 
-def _readings(
+def readings(
     game: GameData, substats: list[dict], counted: tuple[str, ...]
 ) -> tuple[list[dict], int]:
     """每条副词条的显示值读成档数；返回逐条读数与计入词条总数。"""
-    readings = []
+    rows: list[dict] = []
     total = 0
     for raw in substats:
         stat = game.substat(raw["id"])
@@ -46,7 +46,7 @@ def _readings(
         counted_now = stat.id in counted
         if counted_now:
             total += reading.rolls
-        readings.append(
+        rows.append(
             {
                 "id": stat.id,
                 "label": stat.label,
@@ -59,7 +59,7 @@ def _readings(
                 "counted": counted_now,
             }
         )
-    return readings, total
+    return rows, total
 
 
 def _cost_fields(
@@ -97,7 +97,7 @@ def _slot_row(
     target_rolls: int,
     composition: tuple[int, ...],
 ) -> dict:
-    readings, total = _readings(game, gear["substats"], counted)
+    rows, total = readings(game, gear["substats"], counted)
     main_label = next((m.label for m in slot.main_stats if m.id == main_stat_id), "")
     row: dict = {
         "slot_id": slot.id,
@@ -108,7 +108,7 @@ def _slot_row(
         "main_label": main_label,
         "current": total,
         "score": score_from_rolls(total),
-        "substats": readings,
+        "substats": rows,
         "target_rolls": target_rolls,
     }
     row.update(_cost_fields(game, slot, main_stat_id, counted, total, composition))
@@ -200,7 +200,7 @@ def default_counted(game: GameData) -> tuple[str, ...]:
 
 def counted_total(game: GameData, substats: list[dict], counted: tuple[str, ...]) -> int:
     """把一组副词条的显示值读成档数，只累加计入清单里的那些。"""
-    return _readings(game, substats, counted)[1]
+    return readings(game, substats, counted)[1]
 
 
 def _default_main(game: GameData, slot: Slot, gear: dict | None) -> str:

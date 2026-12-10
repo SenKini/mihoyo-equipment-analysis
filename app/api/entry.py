@@ -9,7 +9,6 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_conn
-from app.core.rolls import read_rolls
 from app.core.score import score_from_rolls
 from app.data.loader import load_game
 from app.service import analysis as analysis_service
@@ -65,27 +64,7 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
     gear_service.validate(game, slot_id, payload.set_code, payload.main_stat_id, substats)
     config = configs_service.get(conn, character_id)
     counted = tuple((config or {}).get("counted") or analysis_service.default_counted(game))
-    rows = []
-    total = 0
-    for item in payload.substats:
-        stat = game.substat(item.id)
-        reading = read_rolls(stat, item.value, game.max_rolls, item.rolls)
-        included = stat.id in counted
-        if included:
-            total += reading.rolls
-        rows.append(
-            {
-                "id": stat.id,
-                "label": stat.label,
-                "value": item.value,
-                "rolls": reading.rolls,
-                "exact": reading.exact,
-                "candidates": list(reading.candidates),
-                "nearest": reading.nearest,
-                "guessed": reading.guessed,
-                "counted": included,
-            }
-        )
+    rows, total = analysis_service.readings(game, substats, counted)
     gear_rows = gear_service.list_for(conn, character)
     existing = next((row for row in gear_rows if row["slot_id"] == slot_id), None)
     existing_total = (

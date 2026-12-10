@@ -1,7 +1,11 @@
-﻿# 一条命令跑完所有门禁：格式 → 类型 → 体量 → 测试 → 依赖方向 → 前端。
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1 [-Fast]
-#       -Fast 只跑后端 lint + 测试（给 pre-commit 用）
-param([switch]$Fast)
+﻿# 门禁入口：一条命令跑完全部可机检的规则。
+# 每种语言的规则只在自己的工具里定义，这里只负责按顺序调用、遇错即停：
+#   后端  ruff check / ruff format --check / mypy / 体量 / vulture / pytest / import-linter
+#   前端  vue-tsc / eslint(含 max-lines) / depcruise / knip / prettier / vitest
+#
+# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1 [-BackendOnly]
+#       -BackendOnly 只后端（.githooks/pre-commit 用；不跳过任何后端步骤）
+param([switch]$BackendOnly)
 
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
@@ -21,40 +25,43 @@ if (Test-Path ".venv/Scripts/python.exe") {
 }
 
 function Step([string]$name) { Write-Host ""; Write-Host "== $name ==" -ForegroundColor Cyan }
+function Fail([int]$code) { if ($code -ne 0) { exit $code } }
 
-Step "1/6 ruff check"
+Step "ruff check"
 & $py -m ruff check app tests scripts
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Fail $LASTEXITCODE
 
-Step "2/6 ruff format --check"
+Step "ruff format --check"
 & $py -m ruff format --check app tests scripts
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Fail $LASTEXITCODE
 
-if (-not $Fast) {
-  Step "3/6 mypy"
-  & $py -m mypy
-  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-}
+Step "mypy"
+& $py -m mypy
+Fail $LASTEXITCODE
 
-Step "4/6 体量（≤300 行/文件、≤50 行/函数、复杂度≤10 由 ruff C901 管）"
+Step "体量（Python：≤300 行/文件、≤50 行/函数；TS/Vue 由 eslint 的 max-lines 管）"
 & $py scripts/check_limits.py
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Fail $LASTEXITCODE
 
-Step "5/6 pytest"
+Step "死代码（vulture，配置在 pyproject 的 [tool.vulture]）"
+& $py -m vulture --config pyproject.toml
+Fail $LASTEXITCODE
+
+Step "pytest（含硬禁止的机检 tests/test_invariants.py）"
 & $py -m pytest
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Fail $LASTEXITCODE
 
-Step "6/6 import-linter（依赖方向）"
+Step "import-linter（依赖方向）"
 & $lintImports
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Fail $LASTEXITCODE
 
-if (-not $Fast) {
-  Step "web: vue-tsc + eslint + depcruise + prettier + vitest"
+if (-not $BackendOnly) {
+  Step "前端：vue-tsc + eslint + depcruise + knip + prettier + vitest"
   Push-Location web
   npm run check
   $webExit = $LASTEXITCODE
   Pop-Location
-  if ($webExit -ne 0) { exit $webExit }
+  Fail $webExit
 }
 
 Write-Host ""

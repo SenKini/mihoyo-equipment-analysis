@@ -8,6 +8,12 @@ module.exports = {
       to: { circular: true },
     },
     {
+      name: "no-orphans",
+      severity: "error",
+      from: { orphan: true },
+      to: {},
+    },
+    {
       name: "lib-must-stay-framework-free",
       severity: "error",
       from: { path: "^src/lib" },

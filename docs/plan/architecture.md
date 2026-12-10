@@ -25,7 +25,7 @@
 | app/data/*.json | 静态数据（只读），随包内置：games/*.json 与 maps/*.json（真实主词条/套装 id → 内部代号） | 不许在运行时被改写 |
 | web/src/views | 页面（首版五个 + M13 的导入页）+ 添加角色弹窗 | 不许自己算词条数或概率 |
 | web/src/api | 唯一 HTTP 出口，类型化封装 | 不许散落 fetch |
-| scripts/ | check.ps1（门禁）、check_limits.py、degradation_report.py、build.ps1、calibrate.py、make_icon.py | 不含业务代码 |
+| scripts/ | check.ps1（门禁）、check_limits.py、build.ps1、calibrate.py、make_icon.py | 不含业务代码 |
 | ledger.spec（仓库根） | PyInstaller onefile 配置；datas 已收整个 `app/data` 与 `web/dist`，maps/ 放进去即随包 | 不许把用户数据或日志目录打进包里 |
 
 ## 数据流
@@ -85,7 +85,7 @@ equipment-analyzer/
   web/               前端（Vite 工程）
     src/views/  src/components/  src/lib/  src/api/  src/stores/  src/router.ts  src/styles/
   tests/             pytest：core 单测 + api 冒烟 + 网关夹具（不打网络）
-  scripts/           check.ps1 check_limits.py degradation_report.py build.ps1 calibrate.py make_icon.py
+  scripts/           check.ps1 check_limits.py build.ps1 calibrate.py make_icon.py
   pyproject.toml
 ```
 

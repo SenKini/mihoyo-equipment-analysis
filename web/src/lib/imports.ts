@@ -13,7 +13,7 @@ export function shelfCodes(item: ShowcaseItem): string[] {
   return item.pieces.map((piece) => piece.set_code);
 }
 
-export interface ImportTally {
+interface ImportTally {
   selected: number;
   create: number;
   overwrite: number;

@@ -18,7 +18,7 @@ export interface MainStat {
   label: string;
 }
 
-export interface GameSlot {
+interface GameSlot {
   id: string;
   label: string;
   set_role: string;
@@ -68,7 +68,7 @@ export interface SlotAnalysis {
   stamina: number | null;
 }
 
-export interface Cheapest {
+interface Cheapest {
   slot_id: string;
   label: string;
   main_label: string;
@@ -77,7 +77,7 @@ export interface Cheapest {
   p_hit: number | null;
 }
 
-export interface Analysis {
+interface Analysis {
   target_rolls: number;
   target_runs: number;
   target_quantile: number;
@@ -93,7 +93,7 @@ export interface Analysis {
   slots: SlotAnalysis[];
 }
 
-export interface GearSubstat {
+interface GearSubstat {
   id: string;
   value: number;
   rolls?: number;
@@ -158,14 +158,9 @@ export interface GearInput {
   main_stat_id: string;
   substats: GearSubstat[];
 }
-export interface ImportPiece {
-  slot_id: string;
-  set_code: string;
-  main_stat_id: string;
-  substats: GearSubstat[];
-}
+type ImportPiece = Omit<GearRow, "updated_at">;
 
-export interface ShowcasePiece extends ImportPiece {
+interface ShowcasePiece extends ImportPiece {
   set_id: string;
 }
 
@@ -193,7 +188,7 @@ export interface ImportRequest {
   characters: { external_id: string; name: string; pieces: ImportPiece[] }[];
 }
 
-export interface ImportedCharacter {
+interface ImportedCharacter {
   id: number;
   name: string;
   status: "new" | "overwrite";

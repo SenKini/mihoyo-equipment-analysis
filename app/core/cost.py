@@ -25,11 +25,6 @@ class SlotCost:
     expected_runs: float
     stamina: float
 
-    @property
-    def half_runs(self) -> float:
-        """50% 概率出货要刷几次。"""
-        return self.expected_runs
-
 
 def p_set(composition: tuple[int, ...]) -> float:
     """套装系数只看整体构成：单件组摊高，套装组按 1/2。"""
