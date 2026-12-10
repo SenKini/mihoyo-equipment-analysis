@@ -65,7 +65,8 @@ function rollsOf(id: number): number {
         </el-menu-item>
       </el-menu>
 
-      <p v-if="!store.loading && store.visible.length === 0" class="rail-empty">还没有角色</p>
+      <p v-if="store.loading" class="rail-empty">正在读角色…</p>
+      <p v-else-if="store.visible.length === 0" class="rail-empty">还没有角色</p>
 
       <div class="add">
         <el-button link type="primary" @click="ui.addCharacterOpen = true">+ 添加角色</el-button>

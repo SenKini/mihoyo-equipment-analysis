@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 from app.data.models import Substat
 
@@ -51,12 +52,18 @@ def _matches(substat: Substat, total: float, displayed: float) -> bool:
     return abs(display_round(total, substat.decimals) - displayed) < 10.0 ** (-substat.decimals) / 2
 
 
+@lru_cache(maxsize=4096)
 def _scan(
     substat: Substat, displayed: float, max_rolls: int
-) -> tuple[dict[int, float], dict[int, tuple[float, float]]]:
-    """每个档数命中的概率，以及每个档数离显示值最近的组合。"""
-    matched: dict[int, float] = {}
-    nearest_by_roll: dict[int, tuple[float, float]] = {}
+) -> tuple[tuple[tuple[int, float], ...], tuple[tuple[int, tuple[float, float]], ...]]:
+    """每个档数命中的概率，以及每个档数离显示值最近的组合。
+
+    结果只取决于（副词条口径、显示值、档数上限），同一套入参算一次就够：
+    概览页要把每个角色的副词条都反推一遍，重复读数占了大头。
+    返回元组而不是字典，免得缓存里的东西被调用方改坏。
+    """
+    matched: list[tuple[int, float]] = []
+    nearest_by_roll: list[tuple[int, tuple[float, float]]] = []
     for rolls in range(1, max_rolls + 1):
         distribution = _sum_distribution(substat.tiers, substat.tier_weights, rolls)
         p_hit = 0.0
@@ -71,10 +78,10 @@ def _scan(
             if _matches(substat, total, displayed):
                 p_hit += p
         if p_hit > 0:
-            matched[rolls] = p_hit
+            matched.append((rolls, p_hit))
         if nearest_gap is not None and nearest_value is not None:
-            nearest_by_roll[rolls] = (nearest_gap, nearest_value)
-    return matched, nearest_by_roll
+            nearest_by_roll.append((rolls, (nearest_gap, nearest_value)))
+    return tuple(matched), tuple(nearest_by_roll)
 
 
 def read_rolls(
@@ -89,9 +96,7 @@ def read_rolls(
 
     matched, nearest_by_roll = _scan(substat, displayed, max_rolls)
     if not matched:
-        guess, (_, nearest_value) = min(
-            nearest_by_roll.items(), key=lambda item: (item[1][0], item[0])
-        )
+        guess, (_, nearest_value) = min(nearest_by_roll, key=lambda item: (item[1][0], item[0]))
         return Reading(
             rolls=guess,
             exact=False,
@@ -102,10 +107,10 @@ def read_rolls(
             guessed=True,
         )
 
-    total_p = sum(matched.values())
-    best = min(matched, key=lambda k: (-matched[k] / total_p, k))
-    expected = sum(k * p for k, p in matched.items()) / total_p
-    candidates = tuple(sorted(matched))
+    total_p = sum(p for _, p in matched)
+    best = min(matched, key=lambda item: (-item[1] / total_p, item[0]))[0]
+    expected = sum(k * p for k, p in matched) / total_p
+    candidates = tuple(k for k, _ in matched)
     return Reading(
         rolls=best,
         exact=len(candidates) == 1,

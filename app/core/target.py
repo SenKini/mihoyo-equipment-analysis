@@ -57,16 +57,18 @@ def _group_expected(parts: list[dict], runs: int) -> float:
 
 
 def _allocate(groups: list[list[dict]], runs: int) -> list[int]:
-    """按组的边际期望贪心分预算；组内各部位共享这份预算。"""
+    """按组的边际期望贪心分预算；组内各部位共享这份预算。
+
+    每一步只算「再多给一次」的期望，上一轮算出的结果留着比，
+    不必把同一份预算算两遍。
+    """
     alloc = [0 for _ in groups]
+    base = [_group_expected(parts, 0) for parts in groups]
     for _ in range(runs):
-        best_index = 0
-        best_gain = -1.0
-        for i, parts in enumerate(groups):
-            gain = _group_expected(parts, alloc[i] + 1) - _group_expected(parts, alloc[i])
-            if gain > best_gain:
-                best_gain, best_index = gain, i
+        nxt = [_group_expected(parts, alloc[i] + 1) for i, parts in enumerate(groups)]
+        best_index = max(range(len(groups)), key=lambda i: nxt[i] - base[i])
         alloc[best_index] += 1
+        base[best_index] = nxt[best_index]
     return alloc
 
 

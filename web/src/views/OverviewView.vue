@@ -14,10 +14,11 @@ const ui = useUiStore();
 const router = useRouter();
 
 onMounted(() => {
-  void store.load();
-  void settings.load();
+  // 角色与概览由 App.vue 在挂载时统一拉一次，这里只补设置（页面上要按天换算）
+  if (!settings.loading) void settings.load();
 });
 
+const loading = computed(() => store.loading);
 const top = computed(() => store.overview[0]);
 const picked = computed(() => store.overview.find((row) => row.cheapest) ?? null);
 const axisMax = computed(() => {
@@ -51,12 +52,14 @@ function rowClass({ row }: { row: OverviewRow }): string {
 </script>
 
 <template>
-  <h1 v-if="!top" class="lede">还没录角色，<em>先建一个</em></h1>
+  <h1 v-if="loading" class="lede">正在算<em>谁最容易提升</em></h1>
+  <h1 v-else-if="!top" class="lede">还没录角色，<em>先建一个</em></h1>
   <h1 v-else-if="picked" class="lede">
     {{ picked.name }} 最好补，<em>{{ picked.cheapest?.label }}</em>
   </h1>
   <h1 v-else class="lede">{{ top.name }} 还没录装备，<em>先录一件</em></h1>
-  <p v-if="picked" class="sub">
+  <p v-if="loading" class="sub">每个角色的概率与期望体力都是现算的，角色多了要稍等一下。</p>
+  <p v-else-if="picked" class="sub">
     按「补一件最少体力」排序。同样的 {{ picked.cheapest?.main_label }}，越靠前越值得刷。
   </p>
   <p v-else-if="top" class="sub">每个角色只算已装备的那几件，录完才会排出先后。</p>
@@ -68,7 +71,9 @@ function rowClass({ row }: { row: OverviewRow }): string {
       <span class="meta">横向为期望体力</span>
     </div>
 
-    <el-empty v-if="store.overview.length === 0" description="还没有角色">
+    <el-skeleton v-if="loading" :rows="4" animated class="loading" />
+
+    <el-empty v-else-if="store.overview.length === 0" description="还没有角色">
       <el-button type="primary" @click="ui.addCharacterOpen = true">+ 添加角色</el-button>
     </el-empty>
 
@@ -128,6 +133,9 @@ function rowClass({ row }: { row: OverviewRow }): string {
 </template>
 
 <style scoped>
+.loading {
+  margin-top: 20px;
+}
 .who-line {
   display: flex;
   align-items: center;

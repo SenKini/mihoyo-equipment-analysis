@@ -2,6 +2,9 @@
 
 三条随机性：先抽几条副词条（加权无放回）、不够 4 条时补一条、再把 5 次强化分给 4 条。
 状态数在千级，直接精确枚举，不需要蒙特卡洛。
+
+枚举时不必逐条记强化落到哪个词条上：计入词条总数 = 起手里落了几条计入 + 落到这几条上的
+强化次数。所以先按「落了几条」记账，再单独把强化落点铺开，同一种情况只算一次。
 """
 
 from __future__ import annotations
@@ -10,6 +13,8 @@ from functools import lru_cache
 from math import factorial
 
 from app.data.models import GameData, Slot
+
+PARTS = 4  # 一件装备永远 4 条副词条：起手抽 4 条，或抽 3 条再补一条
 
 
 def _compositions(total: int, parts: int) -> list[tuple[int, ...]]:
@@ -33,6 +38,18 @@ def _upgrade_weights(rolls: int, parts: int) -> tuple[tuple[tuple[int, ...], flo
             ways //= factorial(c)
         outcomes.append((counts, ways / (parts**rolls)))
     return tuple(outcomes)
+
+
+@lru_cache(maxsize=64)
+def _counted_rolls(parts: int, upgrades: int, counted_parts: int) -> tuple[float, ...]:
+    """upgrades 次强化里落到计入词条上的次数分布（下标就是次数）。
+
+    多项分布对位置是对称的，所以「哪 counted_parts 条计入」不影响分布，取前几条即可。
+    """
+    out = [0.0] * (upgrades + 1)
+    for counts, p in _upgrade_weights(upgrades, parts):
+        out[sum(counts[:counted_parts])] += p
+    return tuple(out)
 
 
 def _pool_ids(game: GameData, slot: Slot, main_stat_id: str) -> tuple[str, ...]:
@@ -61,27 +78,41 @@ def _compute(
     counted = set(counted_ids)
     pool = _pool_ids(game, slot, main_stat_id)
     weights = {sid: game.substat(sid).weight for sid in pool}
-    dist: dict[int, float] = {}
-
     total_w = sum(weights.values())
-    for initial in (4, 3):
-        p_initial = game.initial_four_p if initial == 4 else 1.0 - game.initial_four_p
-        if p_initial <= 0:
-            continue
-        for seq in _ordered_sequences(pool, initial):
-            p_seq = _sequence_probability(seq, weights, total_w)
-            if initial == 4:
-                _accumulate(dist, seq, game.upgrade_rolls, counted, p_initial * p_seq, game)
-                continue
-            for extra in pool:
-                if extra in seq:
-                    continue
-                p_extra = weights[extra] / (total_w - sum(weights[s] for s in seq))
-                filled = (*seq, extra)
-                _accumulate(
-                    dist, filled, game.upgrade_rolls - 1, counted, p_initial * p_seq * p_extra, game
-                )
+    dist: dict[int, float] = {}
+    if game.initial_four_p > 0:
+        bucket = _initial_bucket(pool, weights, total_w, counted, PARTS, game.initial_four_p)
+        _spread(dist, bucket, game.upgrade_rolls)
+    if game.initial_four_p < 1:
+        bucket = _initial_bucket(
+            pool, weights, total_w, counted, PARTS - 1, 1.0 - game.initial_four_p
+        )
+        _spread(dist, bucket, game.upgrade_rolls - 1)
     return dist
+
+
+def _initial_bucket(
+    pool: tuple[str, ...],
+    weights: dict[str, float],
+    total_w: float,
+    counted: set[str],
+    draws: int,
+    p_draws: float,
+) -> list[float]:
+    """起手抽 draws 条（不满 PARTS 条时补一条）后，凑齐的 PARTS 条里有几条是计入词条。"""
+    bucket = [0.0] * (PARTS + 1)
+    for seq in _ordered_sequences(pool, draws):
+        p_seq = p_draws * _sequence_probability(seq, weights, total_w)
+        hits = sum(1 for sid in seq if sid in counted)
+        if draws == PARTS:
+            bucket[hits] += p_seq
+            continue
+        rest_w = total_w - sum(weights[s] for s in seq)
+        for extra in pool:
+            if extra in seq:
+                continue
+            bucket[hits + (extra in counted)] += p_seq * weights[extra] / rest_w
+    return bucket
 
 
 def _ordered_sequences(pool: tuple[str, ...], size: int) -> list[tuple[str, ...]]:
@@ -104,21 +135,14 @@ def _sequence_probability(seq: tuple[str, ...], weights: dict[str, float], total
     return p
 
 
-def _accumulate(
-    dist: dict[int, float],
-    substats: tuple[str, ...],
-    upgrades: int,
-    counted: set[str],
-    prob: float,
-    game: GameData,
-) -> None:
-    parts = len(substats)
-    for counts, p in _upgrade_weights(upgrades, parts):
-        total = 0
-        for sid, extra in zip(substats, counts, strict=True):
-            if sid in counted:
-                total += 1 + extra
-        dist[total] = dist.get(total, 0.0) + prob * p
+def _spread(dist: dict[int, float], bucket: list[float], upgrades: int) -> None:
+    """把「落了几条计入」与「强化落在计入上的次数」拼成最终分布。"""
+    for hits, prob in enumerate(bucket):
+        if prob <= 0:
+            continue
+        for extra, p in enumerate(_counted_rolls(PARTS, upgrades, hits)):
+            if p > 0:
+                dist[hits + extra] = dist.get(hits + extra, 0.0) + prob * p
 
 
 def gain_probability(

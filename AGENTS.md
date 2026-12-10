@@ -14,6 +14,7 @@
 - 后端死代码：`... -m vulture --config pyproject.toml`
 - 前端（在 web/ 下）：`npm run dev`（5173）；`npm run check` = vue-tsc + eslint + depcruise + knip + prettier + vitest
 - 建环境：`uv venv .venv --python 3.12` → `uv pip install --python .venv\Scripts\python.exe -e ".[dev]"`
+- 打包：`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1`（产物 `dist\词条台账.exe`）
 - 图标：`python scripts\make_icon.py`（产物 `assets/icon/`、`web/public/favicon.png`）
 - 提交信息用中文一句话（例：`feat: 录入页"下一件"继承上一件的副词条`）
 
