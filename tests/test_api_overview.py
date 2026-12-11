@@ -44,3 +44,31 @@ def test_other_game_is_not_listed(client: TestClient) -> None:
     client.post("/api/v1/characters", json={"name": "星", "game": "hsr"})
     payload = client.get("/api/v1/overview", params={"game": "genshin"}).json()
     assert payload["items"] == []
+
+
+def test_overview_filters_by_account(client: TestClient) -> None:
+    def account(name: str, uid: str) -> dict:
+        return client.post(
+            "/api/v1/accounts", json={"game": "genshin", "name": name, "uid": uid}
+        ).json()
+
+    main = account("主号", "100000001")
+    alt = account("小号", "100000002")
+    for name, account_id in (("胡桃", main["id"]), ("钟离", alt["id"]), ("甘雨", None)):
+        client.post(
+            "/api/v1/characters",
+            json={"name": name, "game": "genshin", "account_id": account_id},
+        )
+
+    def names(value: str) -> list[str]:
+        payload = client.get(
+            "/api/v1/overview", params={"game": "genshin", "account": value}
+        ).json()
+        return [row["name"] for row in payload["items"]]
+
+    assert names("all") == ["胡桃", "钟离", "甘雨"]
+    assert names(str(main["id"])) == ["胡桃"]
+    assert names(str(alt["id"])) == ["钟离"]
+    assert names("none") == ["甘雨"]
+    bad = client.get("/api/v1/overview", params={"game": "genshin", "account": "x"})
+    assert bad.status_code == 422

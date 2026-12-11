@@ -57,6 +57,22 @@ def _pool_ids(game: GameData, slot: Slot, main_stat_id: str) -> tuple[str, ...]:
     return tuple(s.id for s in game.substats if s.id != main_stat_id)
 
 
+def piece_max_rolls(
+    game: GameData, slot: Slot, main_stat_id: str, counted_ids: tuple[str, ...]
+) -> int:
+    """这一件的上限：起手能落几条计入词条，再加上全部强化都落在这几条上。
+
+    上限取决于当前配置：只勾两种词条时凑不出 9 档；主词条也算在清单里时，
+    它当不了副词条，起手就少一位。没有能计入的词条时是 0。
+    """
+    pool = set(_pool_ids(game, slot, main_stat_id))
+    hits = min(PARTS, len({stat_id for stat_id in counted_ids if stat_id in pool}))
+    if not hits:
+        return 0
+    # 每条副词条自身也有档数上限：强化次数再多也堆不上去
+    return min(hits + game.upgrade_rolls, hits * game.max_rolls)
+
+
 _CACHE: dict[tuple[str, str, str, tuple[str, ...]], dict[int, float]] = {}
 
 

@@ -10,6 +10,7 @@ from app.data.models import GameData
 from app.db.repo import characters as characters_repo
 from app.db.repo import gear as gear_repo
 from app.gateway.enka import GatewayError, check_uid
+from app.service import accounts as accounts_service
 from app.service import gear as gear_service
 from app.service import import_match
 from app.service.characters import clean_name
@@ -57,7 +58,12 @@ def _clean_character(game: GameData, raw: dict) -> dict:
 
 
 def _prepare(
-    conn: sqlite3.Connection, game: GameData, game_id: str, uid: str, items: list[dict]
+    conn: sqlite3.Connection,
+    game: GameData,
+    game_id: str,
+    uid: str,
+    items: list[dict],
+    account_id: int | None,
 ) -> list[tuple[dict, dict | None]]:
     """先全部校验再写库：有一件不合法，整个请求都不落盘。"""
     cleaned = [_clean_character(game, raw) for raw in items]
@@ -70,7 +76,7 @@ def _prepare(
     pairs: list[tuple[dict, dict | None]] = []
     taken: dict[int, str] = {}
     for item in cleaned:
-        existing = import_match.resolve(conn, game_id, uid, item)
+        existing = import_match.resolve(conn, game_id, uid, item, account_id)
         if existing is not None:
             target = int(existing["id"])
             if target in taken:
@@ -81,11 +87,16 @@ def _prepare(
 
 
 def _write_one(
-    conn: sqlite3.Connection, game_id: str, uid: str, item: dict, existing: dict | None
+    conn: sqlite3.Connection,
+    game_id: str,
+    uid: str,
+    item: dict,
+    existing: dict | None,
+    account_id: int | None,
 ) -> dict:
     key = import_match.source_key(game_id, uid, item["external_id"])
     if existing is None:
-        character = characters_repo.insert(conn, _label(item), game_id, key)
+        character = characters_repo.insert(conn, _label(item), game_id, key, account_id)
         status = "new"
     else:
         character = existing
@@ -93,6 +104,9 @@ def _write_one(
         if character["showcase_id"] != key:
             # 用户点名的已有角色：把这次来源记下来，下次再导就自动对上
             characters_repo.set_showcase(conn, int(character["id"]), key)
+        if account_id is not None and character["account_id"] is None:
+            # 未归属的老角色被这个账号导入时顺手认领
+            characters_repo.set_account(conn, int(character["id"]), account_id)
     gear_repo.replace_for(conn, int(character["id"]), item["pieces"])
     return {
         "id": int(character["id"]),
@@ -102,18 +116,26 @@ def _write_one(
     }
 
 
-def write(conn: sqlite3.Connection, game_id: str, uid: str, items: list[dict]) -> dict:
+def write(
+    conn: sqlite3.Connection,
+    game_id: str,
+    uid: str,
+    items: list[dict],
+    account_id: int | None = None,
+) -> dict:
     """每个角色一个事务：角色行与整套装备一起提交，中途失败就整角色回滚。"""
     try:
         check_uid(game_id, uid)
     except GatewayError as exc:
         raise InvalidInputError(str(exc)) from exc
     game = load_game(game_id)
-    prepared = _prepare(conn, game, game_id, uid, items)
+    if account_id is not None:
+        accounts_service.ensure(conn, account_id, game_id)
+    prepared = _prepare(conn, game, game_id, uid, items, account_id)
     written = []
     for item, existing in prepared:
         with conn:
-            written.append(_write_one(conn, game_id, uid, item, existing))
+            written.append(_write_one(conn, game_id, uid, item, existing, account_id))
     return {
         "characters": written,
         "piece_count": sum(row["piece_count"] for row in written),

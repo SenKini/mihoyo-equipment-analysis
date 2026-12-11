@@ -23,10 +23,13 @@ Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
 class CharacterIn(BaseModel):
     name: str = Field(min_length=1, max_length=20)
     game: str = Field(default="genshin", pattern=GAME_PATTERN)
+    account_id: int | None = Field(default=None, ge=1)
 
 
 class CharacterPatch(BaseModel):
-    name: str = Field(min_length=1, max_length=20)
+    name: str | None = Field(default=None, min_length=1, max_length=20)
+    # 传 null（而不是不传）表示挪到未归属
+    account_id: int | None = Field(default=None, ge=1)
 
 
 @router.get("/characters")
@@ -38,12 +41,12 @@ def list_characters(
 
 @router.post("/characters", status_code=201)
 def create_character(payload: CharacterIn, conn: Conn) -> dict:
-    return service.create(conn, payload.name, payload.game)
+    return service.create(conn, payload.name, payload.game, payload.account_id)
 
 
 @router.patch("/characters/{character_id}")
-def rename_character(character_id: int, payload: CharacterPatch, conn: Conn) -> dict:
-    return service.rename(conn, character_id, payload.name)
+def update_character(character_id: int, payload: CharacterPatch, conn: Conn) -> dict:
+    return service.update(conn, character_id, payload.model_dump(exclude_unset=True))
 
 
 @router.delete("/characters/{character_id}", status_code=204)

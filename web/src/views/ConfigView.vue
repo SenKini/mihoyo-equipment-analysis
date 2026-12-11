@@ -44,11 +44,13 @@ const verdict = computed(() => {
 
 const nameDraft = ref("");
 const notice = ref("");
+const failure = ref("");
 
 watch(
   () => props.id,
   async (id) => {
     notice.value = "";
+    failure.value = "";
     await characters.loadDetail(Number(id));
     if (characters.detail) {
       await store.open(characters.detail);
@@ -81,22 +83,37 @@ async function save(): Promise<void> {
 async function rename(): Promise<void> {
   const next = nameDraft.value.trim();
   if (!next) {
-    notice.value = "角色名不能为空";
+    failure.value = "角色名不能为空";
     return;
   }
   if (next.length > 20) {
-    notice.value = "角色名最多 20 个字";
+    failure.value = "角色名最多 20 个字";
     return;
   }
   try {
     const updated = await charactersApi.rename(Number(props.id), next);
     nameDraft.value = updated.name;
+    failure.value = "";
     notice.value = "已改名";
     await characters.loadDetail(Number(props.id));
     await characters.load();
     if (characters.detail) await store.open(characters.detail);
   } catch (error) {
-    notice.value = (error as Error).message;
+    failure.value = (error as Error).message;
+  }
+}
+
+async function setAccount(value: number | null | undefined): Promise<void> {
+  const next = typeof value === "number" ? value : null;
+  try {
+    await charactersApi.update(Number(props.id), { account_id: next });
+    failure.value = "";
+    notice.value = "已改归属账号";
+    // 只刷新角色本身，不重开配置草稿：没保存的主词条与期望词条不能被换账号带走
+    await characters.loadDetail(Number(props.id));
+    await characters.load();
+  } catch (error) {
+    failure.value = (error as Error).message;
   }
 }
 
@@ -106,7 +123,7 @@ async function removeCharacter(): Promise<void> {
     await characters.load();
     void router.push("/");
   } catch (error) {
-    notice.value = (error as Error).message;
+    failure.value = (error as Error).message;
   }
 }
 </script>
@@ -132,6 +149,26 @@ async function removeCharacter(): Promise<void> {
           <div class="namerow">
             <el-input v-model="nameDraft" maxlength="20" aria-label="角色名" />
             <el-button @click="rename">改名</el-button>
+          </div>
+        </el-form-item>
+
+        <el-form-item v-if="characters.accounts.length > 0" label="账号">
+          <div class="rowline">
+            <el-select
+              :model-value="characters.detail?.character.account_id ?? undefined"
+              clearable
+              placeholder="未归属"
+              style="width: 240px"
+              @change="setAccount($event as number | null | undefined)"
+            >
+              <el-option
+                v-for="account in characters.accounts"
+                :key="account.id"
+                :label="account.name + ' · ' + account.uid"
+                :value="account.id"
+              />
+            </el-select>
+            <span class="desc">换账号只改归属，装备与配置都不动。</span>
           </div>
         </el-form-item>
 
@@ -188,9 +225,9 @@ async function removeCharacter(): Promise<void> {
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="当前条数" width="110" align="right">
+          <el-table-column label="词条 / 上限" width="130" align="right">
             <template #default="{ row }">
-              <span class="mono">{{ row.current ?? 0 }} 条</span>
+              <span class="mono">{{ row.current ?? 0 }} / {{ row.max_rolls }} 条</span>
             </template>
           </el-table-column>
         </el-table>
@@ -199,7 +236,7 @@ async function removeCharacter(): Promise<void> {
       <div class="block">
         <div class="rulehead">
           <h2>期望词条</h2>
-          <span class="meta">打勾的才计入词条数</span>
+          <span class="meta">打勾的才计入词条数，也决定每件的上限</span>
         </div>
         <el-table :data="store.gameData?.substats ?? []" class="plain">
           <el-table-column label="词条" prop="label" width="150" />
@@ -217,6 +254,14 @@ async function removeCharacter(): Promise<void> {
       <el-alert
         v-if="store.error"
         :title="store.error"
+        type="error"
+        :closable="false"
+        show-icon
+        class="form-alert"
+      />
+      <el-alert
+        v-if="failure"
+        :title="failure"
         type="error"
         :closable="false"
         show-icon

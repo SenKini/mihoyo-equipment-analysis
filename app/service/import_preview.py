@@ -10,6 +10,7 @@ from typing import Any
 
 from app.data.loader import load_game
 from app.gateway.enka import GatewayError, fetch_showcase
+from app.service import accounts as accounts_service
 from app.service import analysis as analysis_service
 from app.service import configs as configs_service
 from app.service import gear as gear_service
@@ -39,8 +40,10 @@ def _totals(
     return current, _total(game_id, pieces, counted)
 
 
-def _preview_one(conn: sqlite3.Connection, game_id: str, uid: str, character: dict) -> dict:
-    existing = import_match.resolve(conn, game_id, uid, character)
+def _preview_one(
+    conn: sqlite3.Connection, game_id: str, uid: str, character: dict, account_id: int | None
+) -> dict:
+    existing = import_match.resolve(conn, game_id, uid, character, account_id)
     if existing is None:
         current_total = None
         import_total = None
@@ -74,12 +77,16 @@ def _message(code: str) -> str:
     }.get(code, "读取展柜失败，稍后再试。")
 
 
-def preview(conn: sqlite3.Connection, game_id: str, uid: str) -> dict[str, Any]:
+def preview(
+    conn: sqlite3.Connection, game_id: str, uid: str, account_id: int | None = None
+) -> dict[str, Any]:
     """读展柜并返回候选；网络/接口错误统一变成 ShowcaseError。"""
+    if account_id is not None:
+        accounts_service.ensure(conn, account_id, game_id)
     try:
         payload = fetch_showcase(game_id, uid)
     except GatewayError as exc:
         raise ShowcaseError(exc.code, _message(exc.code)) from exc
     normalized = normalize(game_id, payload)
-    items = [_preview_one(conn, game_id, uid, character) for character in normalized]
+    items = [_preview_one(conn, game_id, uid, character, account_id) for character in normalized]
     return {"game": game_id, "uid": uid, "items": items}

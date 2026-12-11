@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { ElMessageBox } from "element-plus";
 import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 
-import { ApiError } from "../api/http";
+import { accountsApi } from "../api/accounts";
 import { gamesApi } from "../api/games";
+import { ApiError } from "../api/http";
 import { importsApi } from "../api/imports";
-import type { GameId } from "../api/types";
+import type { Account, GameId } from "../api/types";
 import ShowcaseTable from "../components/ShowcaseTable.vue";
 import type { ImportRow } from "../lib/imports";
 import { rowName, tally } from "../lib/imports";
@@ -15,21 +17,46 @@ const store = useCharactersStore();
 const router = useRouter();
 
 const uid = ref("");
+const accountId = ref<number | null>(null);
 const rows = ref<ImportRow[]>([]);
 const selected = ref<ImportRow[]>([]);
 const loading = ref(false);
 const saving = ref(false);
+const storing = ref(false);
 const error = ref("");
 const errorCode = ref("");
 // 接口给不给名字是数据说了算：哪个游戏都可能变，不按游戏写死
 const unnamed = ref(false);
 // 读过一次且展柜里没有角色，区别于「还没开始读」
 const readDone = ref(false);
+// 上一次读到结果时的 UID：改了 UID 就不能拿旧结果去导入
+const readUid = ref("");
 const uidLength = ref(9);
 
 const showcase = ref<InstanceType<typeof ShowcaseTable>>();
-const tallyValue = computed(() => tally(rows.value, selected.value, store.visible));
+const matchedAccount = computed(() => accountForUid(uid.value));
+// 认人只在这个 UID 对应的账号（含未归属）里挑
+const bindable = computed(() => {
+  const base = store.bindable(matchedAccount.value?.id ?? null);
+  // 后端靠展柜来源认下的角色可能在别的账号里：也列出来，界面上的「覆盖」才不会落空
+  const resolved = rows.value
+    .map((row) => row.character_id)
+    .filter((id): id is number => id !== null);
+  const extra = store.items.filter(
+    (item) =>
+      item.game === store.game &&
+      resolved.includes(item.id) &&
+      !base.some((row) => row.id === item.id),
+  );
+  return extra.length ? [...base, ...extra] : base;
+});
+const tallyValue = computed(() => tally(rows.value, selected.value, bindable.value));
 const canImport = computed(() => selected.value.length > 0 && !saving.value);
+const canSaveAccount = computed(
+  () =>
+    matchedAccount.value === null &&
+    new RegExp("^\\d{" + uidLength.value + "}$").test(uid.value.trim()),
+);
 
 const errorTitles: Record<string, string> = {
   bad_uid: "UID 打错了",
@@ -41,6 +68,14 @@ const errorTitles: Record<string, string> = {
 };
 
 const errorTitle = computed(() => errorTitles[errorCode.value] ?? "没读到展柜");
+const emptyTitle = computed(() =>
+  readDone.value ? "展柜里没有角色" : uid.value.trim() ? "点「读取」读展柜" : "先填 UID",
+);
+
+function accountForUid(value: string): Account | null {
+  const text = value.trim();
+  return store.accounts.find((item) => item.uid === text) ?? null;
+}
 
 function reset(): void {
   rows.value = [];
@@ -64,8 +99,25 @@ watch(
   (game) => {
     reset();
     void loadUidLength(game);
+    // 侧栏正筛着某个账号就顺着它，省得再选一次
+    const preset =
+      typeof store.account === "number"
+        ? store.accounts.find((account) => account.id === store.account)
+        : undefined;
+    accountId.value = preset?.id ?? null;
+    uid.value = preset?.uid ?? "";
+    readUid.value = "";
   },
   { immediate: true },
+);
+
+watch(
+  () => uid.value,
+  (value) => {
+    // 账号选择跟着 UID 走：手填已记过的 UID 也能直接挂到那个账号上
+    accountId.value = accountForUid(value)?.id ?? null;
+    if (readUid.value && value.trim() !== readUid.value) reset();
+  },
 );
 
 async function read(): Promise<void> {
@@ -77,9 +129,12 @@ async function read(): Promise<void> {
     error.value = "UID 必须是 " + length + " 位数字。";
     return;
   }
+  const saved = accountForUid(value);
+  accountId.value = saved?.id ?? null;
   loading.value = true;
   try {
-    const data = await importsApi.preview(store.game, value);
+    const data = await importsApi.preview(store.game, value, saved?.id ?? null);
+    readUid.value = value;
     rows.value = data.items.map((item) => ({ ...item, pick: item.character_id }));
     unnamed.value = data.items.some((item) => !item.name.trim());
     readDone.value = true;
@@ -94,6 +149,43 @@ async function read(): Promise<void> {
   }
 }
 
+function onAccount(value: number | null | undefined): void {
+  accountId.value = typeof value === "number" ? value : null;
+  const account = store.accounts.find((item) => item.id === accountId.value);
+  if (!account) return;
+  uid.value = account.uid;
+  void read();
+}
+
+async function saveAccount(): Promise<void> {
+  if (!canSaveAccount.value) return;
+  const value = uid.value.trim();
+  storing.value = true;
+  try {
+    const { value: name } = await ElMessageBox.prompt(
+      "给这个 UID 起个名字，以后导入页选账号就能直接读它的展柜。",
+      "存为账号",
+      {
+        inputValue: "账号 " + value,
+        inputPattern: /\S+/,
+        inputErrorMessage: "名字不能为空",
+        confirmButtonText: "存为账号",
+        cancelButtonText: "取消",
+      },
+    );
+    const created = await accountsApi.create(store.game, name.trim(), value);
+    await store.load();
+    accountId.value = created.id;
+    await read();
+  } catch (caught) {
+    if (caught === "cancel" || caught === "close") return;
+    errorCode.value = "";
+    error.value = (caught as Error).message;
+  } finally {
+    storing.value = false;
+  }
+}
+
 function onSelection(value: ImportRow[]): void {
   selected.value = value;
 }
@@ -105,6 +197,7 @@ async function doImport(): Promise<void> {
     const result = await importsApi.write({
       game: store.game,
       uid: uid.value.trim(),
+      account_id: accountForUid(uid.value)?.id ?? null,
       characters: selected.value.map((row) => ({
         external_id: row.external_id,
         name: rowName(row),
@@ -129,6 +222,24 @@ async function doImport(): Promise<void> {
   <p class="sub">只读公开的角色详情，读到的还是游戏里显示的数字，档数照旧由工具反推。</p>
 
   <div class="uidbar">
+    <template v-if="store.accounts.length">
+      <label for="account">账号</label>
+      <el-select
+        id="account"
+        v-model="accountId"
+        class="acct-inp"
+        clearable
+        placeholder="选账号自动填 UID"
+        @change="onAccount"
+      >
+        <el-option
+          v-for="account in store.accounts"
+          :key="account.id"
+          :label="account.name + ' · ' + account.uid"
+          :value="account.id"
+        />
+      </el-select>
+    </template>
     <label for="uid">UID</label>
     <el-input
       id="uid"
@@ -139,6 +250,9 @@ async function doImport(): Promise<void> {
       @keyup.enter="read"
     />
     <el-button :loading="loading" @click="read">{{ rows.length ? "重读" : "读取" }}</el-button>
+    <el-button v-if="canSaveAccount" link type="primary" :loading="storing" @click="saveAccount">
+      存为账号
+    </el-button>
     <span class="meta">
       {{ rows.length ? `读到 ${rows.length} 个角色` : "只读公开展柜，不登录、不上传" }}
     </span>
@@ -155,7 +269,7 @@ async function doImport(): Promise<void> {
   </section>
 
   <section v-else-if="!rows.length" class="state">
-    <h2>{{ readDone ? "展柜里没有角色" : "先填 UID" }}</h2>
+    <h2>{{ emptyTitle }}</h2>
     <p v-if="readDone">游戏里打开「角色详情显示」再读一次；已录入的装备不受影响。</p>
     <p v-else>游戏里打开「角色详情显示」，这里才读得到展柜里的角色。</p>
     <el-button v-if="readDone" :loading="loading" @click="read">重读</el-button>
@@ -167,7 +281,12 @@ async function doImport(): Promise<void> {
       <span class="meta">只有已装备的件，没有背包</span>
     </div>
 
-    <ShowcaseTable ref="showcase" :rows="rows" :characters="store.visible" @select="onSelection" />
+    <ShowcaseTable
+      ref="showcase"
+      :rows="rows"
+      :characters="bindable"
+      @select="onSelection"
+    />
 
     <div class="ift">
       <span class="sel">
@@ -200,6 +319,7 @@ async function doImport(): Promise<void> {
 .uidbar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-top: 26px;
   padding-bottom: 18px;
@@ -209,8 +329,11 @@ async function doImport(): Promise<void> {
   font-size: 12.5px;
   color: var(--ink3);
 }
-.uid-inp {
+.acct-inp {
   width: 220px;
+}
+.uid-inp {
+  width: 200px;
 }
 .uidbar .meta {
   margin-left: auto;

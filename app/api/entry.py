@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.api.deps import get_conn
+from app.core.distribution import piece_max_rolls
 from app.core.score import score_from_rolls
 from app.data.loader import load_game
 from app.service import analysis as analysis_service
@@ -65,6 +66,7 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
     config = configs_service.get(conn, character_id)
     counted = tuple((config or {}).get("counted") or analysis_service.default_counted(game))
     rows, total = analysis_service.readings(game, substats, counted)
+    cap = piece_max_rolls(game, game.slot(slot_id), payload.main_stat_id, counted)
     gear_rows = gear_service.list_for(conn, character)
     existing = next((row for row in gear_rows if row["slot_id"] == slot_id), None)
     existing_total = (
@@ -76,7 +78,8 @@ def preview(character_id: int, slot_id: str, payload: GearIn, conn: Conn) -> dic
         "slot_id": slot_id,
         "counted": list(counted),
         "total": total,
-        "score": score_from_rolls(total),
+        "max_rolls": cap,
+        "score": score_from_rolls(total, cap),
         "substats": rows,
         "existing_total": existing_total,
         "delta": None if existing_total is None else total - existing_total,

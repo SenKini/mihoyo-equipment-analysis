@@ -11,6 +11,10 @@ class CharacterNotFoundError(LookupError):
     """角色不存在（404）。"""
 
 
+class AccountNotFoundError(LookupError):
+    """账号不存在（404）。"""
+
+
 class ShowcaseError(RuntimeError):
     """展柜读取失败（502）；code 是接口/网络分支。"""
 

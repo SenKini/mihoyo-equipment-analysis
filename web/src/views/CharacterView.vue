@@ -44,6 +44,13 @@ const verdict = computed(() => {
   const gap = analysis.value?.gap ?? 0;
   return gap === 0 ? "已到目标线" : "还差 " + gap + " 条";
 });
+const accountText = computed(() => {
+  const character = detail.value?.character;
+  if (!character) return "";
+  return character.account_name
+    ? "账号 " + character.account_name + " · " + character.account_uid
+    : "未归属账号";
+});
 
 function openSlot(slotId: string): void {
   void router.push({ path: "/entry/" + props.id, query: { slot: slotId } });
@@ -53,8 +60,9 @@ function rowClass({ row }: { row: SlotAnalysis }): string {
   return row.current != null && row.slot_id === analysis.value?.cheapest?.slot_id ? "pick" : "";
 }
 
-function percent(current: number | null | undefined): number {
-  return ((current ?? 0) / 9) * 100;
+function percent(row: SlotAnalysis): number {
+  if (!row.max_rolls) return 0;
+  return Math.min(100, ((row.current ?? 0) / row.max_rolls) * 100);
 }
 
 watch(
@@ -81,9 +89,10 @@ watch(
       >
     </h1>
     <p class="sub">
-      词条数是部位上计入清单的副词条档数之和，满值 9；目标线是全部
-      {{ analysis.slot_count }} 个部位之和，{{ analysis.target_rolls }} 条。
+      词条数是部位上计入清单的副词条档数之和，上限按当前配置算（起手能落几条计入 +
+      强化次数）；目标线是全部 {{ analysis.slot_count }} 个部位之和，{{ analysis.target_rolls }} 条。
     </p>
+    <p class="acct">{{ accountText }}</p>
 
     <div class="split">
       <section>
@@ -112,13 +121,13 @@ watch(
           <el-table-column label="词条数" min-width="170">
             <template #default="{ row }">
               <el-progress
-                :percentage="percent(row.current)"
+                :percentage="percent(row)"
                 :show-text="false"
                 :stroke-width="6"
                 color="#121a17"
               />
               <div class="figs">
-                <b>{{ row.current ?? 0 }}</b> 条
+                <b>{{ row.current ?? 0 }}</b> / {{ row.max_rolls }} 条
                 <span v-if="row.current == null">· 未录入</span>
               </div>
             </template>
@@ -183,6 +192,11 @@ watch(
 .hint {
   font-size: 13px;
   color: var(--ink2);
+}
+.acct {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink3);
 }
 .part {
   display: flex;

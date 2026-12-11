@@ -86,6 +86,7 @@ function rowClass({ row }: { row: OverviewRow }): string {
             <el-tag v-if="row === picked" size="small" effect="dark" disable-transitions>
               建议先补
             </el-tag>
+            <span class="acct">{{ row.account_name ?? "未归属" }}</span>
           </div>
           <div v-if="row.cheapest" class="where">
             {{ row.cheapest.label }} · {{ row.cheapest.main_label }}
@@ -125,7 +126,7 @@ function rowClass({ row }: { row: OverviewRow }): string {
   <div class="note">
     <h3>名词</h3>
     <div class="body">
-      <p><b>词条数</b>：计入清单里的副词条各占几档，加起来是整数。满值 9。</p>
+      <p><b>词条数</b>：计入清单里的副词条各占几档，加起来是整数；每件的上限按角色配置算（最多 9）。</p>
       <p><b>单次命中</b>：一次副本掉落正好是你想要的那件的概率。</p>
       <p><b>期望体力</b>：一半概率能出货所需的体力，次数按每次 20 体力算。</p>
     </div>
@@ -144,6 +145,11 @@ function rowClass({ row }: { row: OverviewRow }): string {
 .who-line b {
   font-size: 15.5px;
   font-weight: 600;
+}
+.who-line .acct {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--ink3);
 }
 .where {
   font-size: 11.5px;

@@ -33,29 +33,40 @@ def usable_name(raw: str) -> str:
     return text
 
 
-def _claimed(conn: sqlite3.Connection, game_id: str, character_id: int) -> dict:
-    """用户在预览页点名的已有角色：不存在或跨游戏都不认。"""
+def _claimed(
+    conn: sqlite3.Connection, game_id: str, character_id: int, account_id: int | None
+) -> dict:
+    """用户在预览页点名的已有角色：不存在、跨游戏、跨账号都不认。"""
     try:
         row = characters_service.get(conn, int(character_id))
     except CharacterNotFoundError as exc:
         raise InvalidInputError("关联的角色已经不存在了，重新读一次展柜再试") from exc
     if row["game"] != game_id:
         raise InvalidInputError(f"「{row['name']}」不属于这个游戏")
+    if account_id is not None and row["account_id"] not in (None, account_id):
+        raise InvalidInputError(f"「{row['name']}」属于另一个账号，换个账号或新建角色")
     return row
 
 
-def resolve(conn: sqlite3.Connection, game_id: str, uid: str, item: dict) -> dict | None:
+def resolve(
+    conn: sqlite3.Connection,
+    game_id: str,
+    uid: str,
+    item: dict,
+    account_id: int | None = None,
+) -> dict | None:
     """一个展柜角色对应库里哪一行；返回 None 表示要新建。
 
     item 需要 external_id / name，可选 character_id（用户点名的已有角色）。
+    给了账号就只在这个账号（及未归属的角色）里找同名，不抢别的账号的人。
     """
     if item.get("character_id") is not None:
-        return _claimed(conn, game_id, int(item["character_id"]))
+        return _claimed(conn, game_id, int(item["character_id"]), account_id)
     row = characters_repo.find_by_showcase(conn, source_key(game_id, uid, str(item["external_id"])))
     if row is not None:
         return row
     name = usable_name(str(item.get("name", "")))
     if not name:
         return None
-    same = characters_repo.list_by_name(conn, game_id, name)
+    same = characters_repo.list_by_name(conn, game_id, name, account_id)
     return same[0] if len(same) == 1 else None

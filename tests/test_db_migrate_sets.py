@@ -11,7 +11,7 @@ from app.api import create_app
 from app.core.cost import slot_cost
 from app.data.loader import load_game
 from app.db.connect import init_db
-from app.db.schema import MIGRATIONS
+from app.db.schema import MIGRATIONS, SCHEMA_VERSION
 from fastapi.testclient import TestClient
 
 
@@ -50,7 +50,7 @@ def test_v3_database_migrates_with_default_composition(tmp_path: Path) -> None:
     assert init_db(path) == path
 
     conn = sqlite3.connect(path)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 5
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     assert conn.execute("SELECT sets FROM configs WHERE character_id = 1").fetchone()[0] == "{}"
     conn.close()
 

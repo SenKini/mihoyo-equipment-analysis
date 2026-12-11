@@ -10,6 +10,7 @@ const store = useCharactersStore();
 const router = useRouter();
 
 const name = ref("");
+const accountId = ref<number | null>(null);
 const busy = ref(false);
 const error = ref("");
 const inputRef = ref<{ focus: () => void } | null>(null);
@@ -26,7 +27,7 @@ async function submit(): Promise<void> {
   if (!canSubmit.value) return;
   busy.value = true;
   try {
-    const created = await store.create(name.value.trim());
+    const created = await store.create(name.value.trim(), accountId.value);
     close();
     void router.push("/character/" + created.id);
   } catch (caught) {
@@ -39,9 +40,10 @@ async function submit(): Promise<void> {
 watch(
   () => props.modelValue,
   (open) => {
-    if (open) {
-      void nextTick(() => inputRef.value?.focus());
-    }
+    if (!open) return;
+    // 侧栏已经筛着某个账号就顺着它，省得再选一次
+    accountId.value = typeof store.account === "number" ? store.account : null;
+    void nextTick(() => inputRef.value?.focus());
   },
   { flush: "post" },
 );
@@ -66,6 +68,16 @@ watch(
           placeholder="角色名"
           @keyup.enter="submit"
         />
+      </el-form-item>
+      <el-form-item v-if="store.accounts.length > 0" label="账号">
+        <el-select v-model="accountId" clearable placeholder="未归属账号">
+          <el-option
+            v-for="account in store.accounts"
+            :key="account.id"
+            :label="account.name + ' · ' + account.uid"
+            :value="account.id"
+          />
+        </el-select>
       </el-form-item>
     </el-form>
     <p v-if="error" class="dlg-error">{{ error }}</p>

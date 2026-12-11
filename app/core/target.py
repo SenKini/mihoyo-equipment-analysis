@@ -14,19 +14,18 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from app.core.cost import slot_share
-from app.core.distribution import count_distribution
+from app.core.distribution import count_distribution, piece_max_rolls
 from app.core.sets import default_composition, set_probability
 from app.data.models import GameData, Slot
 
-MAX_PIECE = 9  # 单件计入词条数上限：4 条起手 + 5 次强化
 DEFAULT_GROUP = "all"
 
 
-def _cdf(dist: dict[int, float]) -> list[float]:
-    """把 {词条数: 概率} 变成 F[k]=P(单件 ≤ k)，k 取 0..9。"""
+def _cdf(dist: dict[int, float], cap: int) -> list[float]:
+    """把 {词条数: 概率} 变成 F[k]=P(单件 ≤ k)，k 取 0..cap。"""
     out: list[float] = []
     acc = 0.0
-    for k in range(MAX_PIECE + 1):
+    for k in range(cap + 1):
         acc += dist.get(k, 0.0)
         out.append(min(1.0, acc))
     return out
@@ -35,7 +34,7 @@ def _cdf(dist: dict[int, float]) -> list[float]:
 def _expected_best(current: int, cdf: list[float], q: float, runs: int) -> float:
     """刷 runs 次后该部位最好一件的期望词条数＝E[max(当前这件, 候选里最好的)]。"""
     value = float(current)
-    for k in range(current, MAX_PIECE):
+    for k in range(current, len(cdf) - 1):
         miss = 1.0 - q + q * cdf[k]
         value += 1.0 - miss**runs
     return value
@@ -45,7 +44,7 @@ def _best_pmf(current: int, cdf: list[float], q: float, runs: int) -> dict[int, 
     """刷 runs 次后该部位最好一件的词条数分布，含当前这件兜底。"""
     pmf: dict[int, float] = {}
     prev = 0.0
-    for k in range(current, MAX_PIECE + 1):
+    for k in range(current, len(cdf)):
         p_le = (1.0 - q + q * cdf[k]) ** runs
         pmf[k] = max(0.0, p_le - prev)
         prev = p_le
@@ -103,20 +102,22 @@ def _build_parts(
             skipped.append(slot.id)
             continue
         if main_stat_id:
-            dist = count_distribution(game, slot, main_stat_id, counted)
+            pool_main = main_stat_id
             p_main = slot.main_probability(main_stat_id)
         else:
             # 主词条还没定：拿池子里最可能的那个当代表（分布只差一个副词条的位置），
             # 命中率按池子均分，避免"没配置"被算成刷不到。
-            likely = max(slot.main_stats, key=lambda m: m.p)
-            dist = count_distribution(game, slot, likely.id, counted)
+            pool_main = max(slot.main_stats, key=lambda m: m.p).id
             p_main = 1.0 / max(len(slot.main_stats), 1)
+        dist = count_distribution(game, slot, pool_main, counted)
+        cap = piece_max_rolls(game, slot, pool_main, counted)
         parts.append(
             {
                 "slot_id": slot.id,
-                "current": current,
+                "current": min(current, cap),
+                "cap": cap,
                 "q": set_probability(composition) * slot_share(game, slot) * p_main,
-                "cdf": _cdf(dist),
+                "cdf": _cdf(dist, cap),
             }
         )
     return parts, skipped
@@ -134,6 +135,7 @@ def _combine(groups: list[list[dict]], alloc: list[int]) -> tuple[dict[int, floa
                 {
                     "slot_id": part["slot_id"],
                     "current": part["current"],
+                    "max_rolls": part["cap"],
                     "group_runs": group_runs,
                     "q": round(part["q"], 6),
                     "expected": round(
@@ -152,7 +154,10 @@ def target_line(
     quantile: float = 0.75,
     composition: tuple[int, ...] | None = None,
 ) -> dict:
-    """返回 {target, expected, runs, quantile, slots[], skipped[]}。current 为 0 表示没录。"""
+    """返回 {target, expected, runs, quantile, slots[], skipped[]}。current 为 0 表示没录。
+
+    每件的上限按当前期望词条现算（piece_max_rolls），不再是固定的 9 档。
+    """
     parts, skipped = _build_parts(game, slots, counted, composition or default_composition(game))
     if not parts:
         empty = {"target": 0, "expected": 0.0, "runs": runs, "quantile": quantile}

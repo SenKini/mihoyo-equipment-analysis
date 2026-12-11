@@ -2,11 +2,26 @@
 
 export type GameId = "genshin" | "hsr" | "zzz";
 
+/** 侧栏的账号筛选：全部 / 未归属 / 某个账号。 */
+export type AccountFilter = "all" | "none" | number;
+
+export interface Account {
+  id: number;
+  game: GameId;
+  name: string;
+  uid: string;
+  created_at: string;
+  character_count: number;
+}
+
 export interface Character {
   id: number;
   name: string;
   game: GameId;
   created_at: string;
+  account_id: number | null;
+  account_name: string | null;
+  account_uid: string | null;
 }
 
 export interface ListResponse<T> {
@@ -57,6 +72,8 @@ export interface SlotAnalysis {
   main_stat_id: string;
   main_label: string;
   current: number | null;
+  /** 这一件在当前期望词条下的上限：起手能落几条计入 + 强化次数，不写死 9。 */
+  max_rolls: number;
   score: number | null;
   substats: Reading[];
   target_rolls: number;
@@ -125,6 +142,9 @@ export interface Detail {
 export interface OverviewRow {
   id: number;
   name: string;
+  account_id: number | null;
+  account_name: string | null;
+  account_uid: string | null;
   total_rolls: number;
   target_rolls: number;
   gap: number;
@@ -142,6 +162,7 @@ export interface Preview {
   slot_id: string;
   counted: string[];
   total: number;
+  max_rolls: number;
   score: number;
   substats: Reading[];
   existing_total: number | null;
@@ -188,6 +209,7 @@ export interface ShowcasePreview {
 export interface ImportRequest {
   game: GameId;
   uid: string;
+  account_id: number | null;
   characters: {
     external_id: string;
     name: string;

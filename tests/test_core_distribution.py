@@ -2,7 +2,7 @@ import math
 
 import pytest
 from app.core.cost import half_life, slot_cost
-from app.core.distribution import count_distribution, gain_probability
+from app.core.distribution import count_distribution, gain_probability, piece_max_rolls
 from app.core.sets import set_probability
 from app.data.loader import load_game
 
@@ -18,6 +18,22 @@ def test_distribution_sums_to_one() -> None:
 def test_count_never_exceeds_nine() -> None:
     dist = count_distribution(GENSHIN, GENSHIN.slot("flower"), "hp_flat", HUTAO)
     assert max(dist) == 9
+
+
+def test_piece_cap_follows_configured_counted() -> None:
+    """上限 = 起手能落几条计入 + 5 次强化，不再写死 9。"""
+    sands = GENSHIN.slot("sands")
+    flower = GENSHIN.slot("flower")
+    goblet = GENSHIN.slot("goblet")
+    # 主词条也在清单里：它当不了副词条，起手少一位
+    assert piece_max_rolls(GENSHIN, sands, "atk_pct", HUTAO) == 8
+    assert piece_max_rolls(GENSHIN, flower, "hp_flat", HUTAO) == 9
+    assert piece_max_rolls(GENSHIN, sands, "atk_pct", ("crit_rate", "crit_dmg")) == 7
+    assert piece_max_rolls(GENSHIN, flower, "hp_flat", ("crit_rate",)) == 6
+    # 勾的词条正好是主词条：一件也计不了
+    assert piece_max_rolls(GENSHIN, goblet, "hp_pct", ("hp_pct",)) == 0
+    # 主词条没定：按全部副词条算
+    assert piece_max_rolls(GENSHIN, sands, "", HUTAO) == 9
 
 
 def test_main_stat_is_excluded_from_substat_pool() -> None:

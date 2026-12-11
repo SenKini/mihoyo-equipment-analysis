@@ -10,11 +10,21 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import APP_NAME, APP_VERSION
-from app.api import characters, config, entry, games, imports, meta, overview, settings
+from app.api import (
+    accounts,
+    characters,
+    config,
+    entry,
+    games,
+    imports,
+    meta,
+    overview,
+    settings,
+)
 from app.data.loader import DataError
 from app.db.connect import init_db
 from app.paths import is_frozen, resource_dir
-from app.service.errors import CharacterNotFoundError, InvalidInputError
+from app.service.errors import AccountNotFoundError, CharacterNotFoundError, InvalidInputError
 
 
 def _register_errors(application: FastAPI) -> None:
@@ -32,6 +42,7 @@ def _register_errors(application: FastAPI) -> None:
         return JSONResponse({"detail": "服务端出错了，详见 logs/app.log"}, status_code=500)
 
     application.add_exception_handler(CharacterNotFoundError, handle_not_found)
+    application.add_exception_handler(AccountNotFoundError, handle_not_found)
     application.add_exception_handler(InvalidInputError, handle_invalid)
     application.add_exception_handler(DataError, handle_data)
     application.add_exception_handler(Exception, handle_unexpected)
@@ -53,6 +64,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
     for router in (
         meta.router,
         games.router,
+        accounts.router,
         characters.router,
         entry.router,
         config.router,

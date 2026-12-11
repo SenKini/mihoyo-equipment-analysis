@@ -33,10 +33,11 @@ const verdict = computed(() => {
 });
 const tip = computed(
   () =>
-    "只录游戏里能看见的显示值。同一组显示值可能对应不止一种档数，点「词条数」可以换一种读法。单次命中 " +
+    "只录游戏里能看见的显示值。同一组显示值可能对应不止一种档数，点「词条数」可以换一种读法。上限按当前配置算：起手能落几条计入词条 + 强化次数。单次命中 " +
     formatRate(store.slot?.p_hit ?? 0) +
     "。",
 );
+const suffix = computed(() => (store.preview ? "条 / 上限 " + store.preview.max_rolls : "条"));
 
 function pick(slotId: string): void {
   store.selectSlot(slotId);
@@ -208,7 +209,7 @@ async function remove(): Promise<void> {
     <ResultPanel
       label="这件装备"
       :value="store.totalRolls"
-      suffix="条 / 满值 9"
+      :suffix="suffix"
       :verdict="verdict"
       :rows="rows"
       :tip="tip"

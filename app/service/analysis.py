@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 
 from app.core.cost import slot_cost
+from app.core.distribution import piece_max_rolls
 from app.core.rolls import read_rolls
 from app.core.score import score_from_rolls
 from app.core.sets import resolve_composition
@@ -94,8 +95,8 @@ def _slot_row(
     gear: dict,
     main_stat_id: str,
     counted: tuple[str, ...],
-    target_rolls: int,
     composition: tuple[int, ...],
+    cap: int,
 ) -> dict:
     rows, total = readings(game, gear["substats"], counted)
     main_label = next((m.label for m in slot.main_stats if m.id == main_stat_id), "")
@@ -107,9 +108,10 @@ def _slot_row(
         "main_stat_id": main_stat_id,
         "main_label": main_label,
         "current": total,
-        "score": score_from_rolls(total),
+        "max_rolls": cap,
+        "score": score_from_rolls(total, cap),
         "substats": rows,
-        "target_rolls": target_rolls,
+        "target_rolls": 0,
     }
     row.update(_cost_fields(game, slot, main_stat_id, counted, total, composition))
     return row
@@ -128,10 +130,11 @@ def _build_rows(
     for slot in game.slots:
         gear = by_slot.get(slot.id)
         main_stat_id = mains.get(slot.id) or _default_main(game, slot, gear)
+        cap = piece_max_rolls(game, slot, main_stat_id, counted)
         if gear is None or not main_stat_id:
-            slots.append(_empty_slot(slot, main_stat_id, 0))
+            slots.append(_empty_slot(slot, main_stat_id, 0, cap))
             continue
-        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, 0, composition))
+        slots.append(_slot_row(game, slot, gear, main_stat_id, counted, composition, cap))
     return slots
 
 
@@ -212,7 +215,7 @@ def _default_main(game: GameData, slot: Slot, gear: dict | None) -> str:
     return ""
 
 
-def _empty_slot(slot: Slot, main_stat_id: str, target_rolls: int) -> dict:
+def _empty_slot(slot: Slot, main_stat_id: str, target_rolls: int, max_rolls: int) -> dict:
     return {
         "slot_id": slot.id,
         "label": slot.label,
@@ -221,6 +224,7 @@ def _empty_slot(slot: Slot, main_stat_id: str, target_rolls: int) -> dict:
         "main_stat_id": main_stat_id,
         "main_label": next((m.label for m in slot.main_stats if m.id == main_stat_id), ""),
         "current": None,
+        "max_rolls": max_rolls,
         "score": None,
         "substats": [],
         "target_rolls": target_rolls,

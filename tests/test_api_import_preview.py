@@ -132,3 +132,47 @@ def test_preview_with_empty_showcase_returns_no_items(
     response = client.get("/api/v1/import/showcase", params={"game": "genshin", "uid": "100000001"})
     assert response.status_code == 200
     assert response.json()["items"] == []
+
+
+def _hsr_account(client: TestClient, name: str, uid: str) -> dict:
+    response = client.post("/api/v1/accounts", json={"game": "hsr", "name": name, "uid": uid})
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def test_preview_scopes_name_matching_to_account(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    main = _hsr_account(client, "主号", "101000001")
+    alt = _hsr_account(client, "小号", "101000002")
+    client.post(
+        "/api/v1/characters", json={"name": "遐蝶", "game": "hsr", "account_id": main["id"]}
+    )
+    monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _payload())
+
+    def status(account_id: int) -> str:
+        response = client.get(
+            "/api/v1/import/showcase",
+            params={"game": "hsr", "uid": "101000002", "account_id": account_id},
+        )
+        assert response.status_code == 200, response.text
+        return response.json()["items"][0]["status"]
+
+    assert status(main["id"]) == "overwrite"
+    # 另一个账号的同名角色不是同一个人：算新建
+    assert status(alt["id"]) == "new"
+
+
+def test_preview_rejects_account_of_another_game(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    account = client.post(
+        "/api/v1/accounts", json={"game": "genshin", "name": "原", "uid": "100000001"}
+    ).json()
+    monkeypatch.setattr(import_preview, "fetch_showcase", lambda game, uid: _payload())
+    response = client.get(
+        "/api/v1/import/showcase",
+        params={"game": "hsr", "uid": "101000001", "account_id": account["id"]},
+    )
+    assert response.status_code == 422
+    assert "不属于这个游戏" in response.json()["detail"]

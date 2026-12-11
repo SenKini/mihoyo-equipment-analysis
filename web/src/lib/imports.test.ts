@@ -5,8 +5,24 @@ import type { ImportRow } from "./imports";
 import { autoName, rollsText, rowName, shelfCodes, tally, targetOf } from "./imports";
 
 const roster: Character[] = [
-  { id: 7, name: "胡桃", game: "genshin", created_at: "2026-01-01T00:00:00+00:00" },
-  { id: 8, name: "钟离", game: "genshin", created_at: "2026-01-01T00:00:00+00:00" },
+  {
+    id: 7,
+    name: "胡桃",
+    game: "genshin",
+    created_at: "2026-01-01T00:00:00+00:00",
+    account_id: null,
+    account_name: null,
+    account_uid: null,
+  },
+  {
+    id: 8,
+    name: "钟离",
+    game: "genshin",
+    created_at: "2026-01-01T00:00:00+00:00",
+    account_id: 1,
+    account_name: "主号",
+    account_uid: "100000001",
+  },
 ];
 
 function item(over: Partial<ImportRow>): ImportRow {

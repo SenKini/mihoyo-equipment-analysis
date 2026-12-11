@@ -43,6 +43,8 @@ class ImportCharacterIn(BaseModel):
 class ImportIn(BaseModel):
     game: str = Field(default="genshin", pattern=GAME_PATTERN)
     uid: str = Field(pattern=r"^\d{8,9}$")
+    # 选了账号就把导入的角色挂到它下面，并只在它范围内认人
+    account_id: int | None = Field(default=None, ge=1)
     characters: list[ImportCharacterIn] = Field(min_length=1)
 
 
@@ -51,9 +53,10 @@ def showcase(
     conn: Conn,
     game: str = Query(default="genshin", pattern=GAME_PATTERN),
     uid: str = Query(pattern=r"^\d{8,9}$"),
+    account_id: int | None = Query(default=None, ge=1),
 ) -> dict | JSONResponse:
     try:
-        return preview_service.preview(conn, game, uid)
+        return preview_service.preview(conn, game, uid, account_id)
     except ShowcaseError as exc:
         return JSONResponse({"code": exc.code, "detail": str(exc)}, status_code=502)
 
@@ -61,4 +64,4 @@ def showcase(
 @router.post("/import")
 def import_showcase(payload: ImportIn, conn: Conn) -> dict:
     items = [item.model_dump() for item in payload.characters]
-    return import_write.write(conn, payload.game, payload.uid, items)
+    return import_write.write(conn, payload.game, payload.uid, items, payload.account_id)

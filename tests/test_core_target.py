@@ -76,3 +76,28 @@ def test_hsr_groups_split_budget() -> None:
     assert runs["head"] + runs["orb"] == 378
     assert runs["head"] == runs["hands"] == runs["body"] == runs["feet"]
     assert runs["orb"] == runs["rope"]
+
+
+def test_piece_cap_comes_from_configured_counted() -> None:
+    """上限不是写死的 9：只勾双暴时一件最多 7 档，目标线也不会超过 5 × 7。"""
+    game = load_game("genshin")
+    counted = ("crit_rate", "crit_dmg")
+    mains = {
+        "flower": "hp_flat",
+        "plume": "atk_flat",
+        "sands": "atk_pct",
+        "goblet": "dmg_pyro",
+        "circlet": "atk_pct",
+    }
+    slots = [(game.slot(slot_id), main, 0) for slot_id, main in mains.items()]
+    result = target_line(game, slots, counted, 100000)
+    assert {row["max_rolls"] for row in result["slots"]} == {7}
+    assert 0 < result["target"] <= 7 * len(slots)
+
+
+def test_current_above_cap_is_clamped() -> None:
+    """录进来的条数超过理论上限时，目标线不跟着飞。"""
+    game = load_game("genshin")
+    result = target_line(game, [(game.slot("sands"), "atk_pct", 99)], ("crit_rate",), 10)
+    assert result["slots"][0]["max_rolls"] == 6
+    assert result["target"] == 6

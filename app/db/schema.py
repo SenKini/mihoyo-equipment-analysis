@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 _V1_CHARACTERS = """
 CREATE TABLE IF NOT EXISTS characters (
@@ -73,12 +73,30 @@ _V5_CHARACTERS_WITH_SHOWCASE = (
     "ON characters (showcase_id) WHERE showcase_id IS NOT NULL",
 )
 
+# 同一游戏的多个 UID：名字只是标签，UID 才是身份；角色归到账号下便于分开看。
+_V6_ACCOUNTS = (
+    """
+    CREATE TABLE IF NOT EXISTS accounts (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        game       TEXT    NOT NULL,
+        name       TEXT    NOT NULL,
+        uid        TEXT    NOT NULL,
+        created_at TEXT    NOT NULL,
+        UNIQUE (game, uid)
+    )
+    """,
+    "ALTER TABLE characters ADD COLUMN account_id INTEGER REFERENCES accounts(id) "
+    "ON DELETE SET NULL",
+    "CREATE INDEX IF NOT EXISTS characters_account ON characters (account_id)",
+)
+
 MIGRATIONS: dict[int, tuple[str, ...]] = {
     1: (_V1_CHARACTERS,),
     2: _V2_TABLES,
     3: _V3_CONFIGS_WITHOUT_TARGET,
     4: _V4_CONFIGS_WITH_SETS,
     5: _V5_CHARACTERS_WITH_SHOWCASE,
+    6: _V6_ACCOUNTS,
 }
 
 
