@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game": "genshin",
   "label": "原神",
-  "source": "miyoushe / bwiki，见 docs/research/概率数据表.md",
+  "source": "miyoushe / bwiki 公开统计",
   "drop": {
     "slot_p": 0.2,
     "stamina": 20

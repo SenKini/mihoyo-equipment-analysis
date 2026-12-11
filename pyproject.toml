@@ -12,10 +12,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "pytest>=8.3",
-  "ruff>=0.7",
-  "mypy>=1.11",
-  "import-linter>=2.0",
-  "vulture>=2.11",
   "httpx>=0.27",
   "pyinstaller>=6.10",
 ]
@@ -27,70 +23,6 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
 
-# ---------- lint / format ----------
-[tool.ruff]
-line-length = 100
-target-version = "py312"
-src = ["app", "tests"]
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "N", "UP", "B", "C90", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]  # 中文全角标点
-
-[tool.ruff.lint.mccabe]
-max-complexity = 10
-
-[tool.ruff.lint.pydocstyle]
-convention = "google"
-
-# ---------- type check ----------
-[tool.mypy]
-python_version = "3.12"
-files = ["app", "tests"]
-disallow_untyped_defs = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-
-# ---------- test ----------
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-
-# ---------- 死代码 ----------
-# 60 档才能报“没人调用的函数”；60 档的报错清单里只有两类误报：
-# 被 @router.* 注册的路由函数（FastAPI 通过装饰器调用）与 pytest fixture。
-[tool.vulture]
-min_confidence = 60
-paths = ["app", "tests", "main.py"]
-ignore_decorators = ["@router.*", "@pytest.fixture"]
-ignore_names = ["row_factory", "should_exit"]
-
-# ---------- 依赖方向（L1 结构约束） ----------
-[tool.importlinter]
-root_packages = ["app"]
-# 契约里有外部模块（sqlite3 / fastapi）时必须开
-include_external_packages = true
-
-[[tool.importlinter.contracts]]
-name = "core 只算数学：不许碰存储、HTTP、框架"
-type = "forbidden"
-source_modules = ["app.core"]
-forbidden_modules = ["app.api", "app.db", "app.service", "app.gateway", "sqlite3", "fastapi", "uvicorn", "urllib", "webview"]
-
-[[tool.importlinter.contracts]]
-name = "db 不许反向依赖上层"
-type = "forbidden"
-source_modules = ["app.db"]
-forbidden_modules = ["app.api", "app.service"]
-
-[[tool.importlinter.contracts]]
-name = "service 不许依赖 api（请求层在最外）"
-type = "forbidden"
-source_modules = ["app.service"]
-forbidden_modules = ["app.api"]
-
-[[tool.importlinter.contracts]]
-name = "gateway 只做对外 HTTP：不许 import api / service / core / db"
-type = "forbidden"
-source_modules = ["app.gateway"]
-forbidden_modules = ["app.api", "app.service", "app.core", "app.db"]

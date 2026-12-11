@@ -3,5 +3,5 @@
   "data_version": "2026.11",
   "rules_version": "v3",
   "games": ["genshin", "hsr", "zzz"],
-  "source": "docs/research/概率数据表.md（米游社 / bwiki 公开统计）"
+  "source": "米游社 / bwiki 公开统计"
 }

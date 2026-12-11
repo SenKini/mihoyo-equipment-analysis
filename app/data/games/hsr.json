@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game": "hsr",
   "label": "崩坏：星穹铁道",
-  "source": "miyoushe 41612842 / bwiki，见 docs/research/概率数据表.md",
+  "source": "miyoushe 41612842 / bwiki 公开统计",
   "drop": {
     "slot_p": 0.16666666666666666,
     "stamina": 20
