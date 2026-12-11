@@ -72,7 +72,7 @@ async function save(): Promise<void> {
       />
       <span class="unit">天</span>
       <span class="desc">
-        目标线 = 按当前装备与期望词条，把这段时间的体力投给一个角色，75% 把握能达到的词条总数。
+        目标线 = 按当前装备与期望词条，把这段时间的体力全投给一个角色，75% 把握至少能达到的词条总数（下分位，不是保底）。
       </span>
     </el-form-item>
 
@@ -86,7 +86,7 @@ async function save(): Promise<void> {
         @change="dirty"
       />
       <span class="unit">/ 天</span>
-      <span class="desc">只用于把期望体力换算成「要刷几天」。</span>
+      <span class="desc">用于折算目标线的预算次数，也用来把期望体力换算成「要刷几天」。</span>
     </el-form-item>
   </el-form>
 
@@ -101,7 +101,7 @@ async function save(): Promise<void> {
       </el-descriptions-item>
       <el-descriptions-item label="关于">
         单人自用的装备词条台账：只存你输的数字，概率与成本每次现算。v{{
-          meta?.app_version ?? "0.1.0"
+          meta?.app_version ?? "0.2.0"
         }}
       </el-descriptions-item>
     </el-descriptions>

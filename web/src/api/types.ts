@@ -98,7 +98,7 @@ interface Cheapest {
 interface Analysis {
   target_rolls: number;
   target_runs: number;
-  target_quantile: number;
+  target_confidence: number;
   total_rolls: number;
   gap: number;
   filled_slots: number;

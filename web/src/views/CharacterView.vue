@@ -37,12 +37,16 @@ const rows = computed(() => {
     { label: "配装构成", value: a.composition.join(" + ") },
     { label: "百分制评分", value: a.score },
     { label: "最便宜的一件", value: a.cheapest?.label ?? "—" },
-    { label: "期望体力", value: formatAmount(a.cheapest?.stamina ?? 0) },
+    { label: "补 1 条体力", value: formatAmount(a.cheapest?.stamina ?? 0) },
   ];
 });
 const verdict = computed(() => {
   const gap = analysis.value?.gap ?? 0;
   return gap === 0 ? "已到目标线" : "还差 " + gap + " 条";
+});
+const confidenceText = computed(() => {
+  const value = analysis.value?.target_confidence ?? 0.75;
+  return Math.round(value * 100) + "%";
 });
 const accountText = computed(() => {
   const character = detail.value?.character;
@@ -90,7 +94,8 @@ watch(
     </h1>
     <p class="sub">
       词条数是部位上计入清单的副词条档数之和，上限按当前配置算（起手能落几条计入 +
-      强化次数）；目标线是全部 {{ analysis.slot_count }} 个部位之和，{{ analysis.target_rolls }} 条。
+      强化次数）；目标线是全部 {{ analysis.slot_count }} 个部位之和，{{ analysis.target_rolls }} 条——
+      把设置折算成的 {{ analysis.target_runs }} 次全投给它，{{ confidenceText }} 把握至少能达到。
     </p>
     <p class="acct">{{ accountText }}</p>
 
@@ -137,19 +142,22 @@ watch(
               <span class="mono">{{ formatRate(row.p_hit ?? 0) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="期望次数" width="96" align="right">
+          <el-table-column label="补 1 条次数" width="100" align="right">
             <template #default="{ row }">
               <span class="mono">{{ row.runs == null ? "—" : Math.round(row.runs) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="期望体力" width="110" align="right">
+          <el-table-column label="补 1 条体力" width="110" align="right">
             <template #default="{ row }">
               <span class="mono">{{ formatAmount(row.stamina ?? 0) }}</span>
             </template>
           </el-table-column>
         </el-table>
 
-        <p class="foot">算不出成本的部位：主词条没配，或这件还没录入。</p>
+        <p class="foot">
+          算不出成本的部位：主词条没配，或这件还没录入。补 1 条次数/体力是这一件再涨 1
+          条的成本；目标线按整队预算算，两者口径不同。
+        </p>
       </section>
 
       <ResultPanel

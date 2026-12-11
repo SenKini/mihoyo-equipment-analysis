@@ -69,40 +69,49 @@ function onAccountChange(value: string | number | boolean): void {
 
   <div class="shell">
     <aside class="rail">
-      <h2>角色</h2>
-      <div v-if="store.accounts.length > 0" class="acctpick">
-        <el-select
-          :model-value="String(store.account)"
-          size="small"
-          aria-label="账号"
-          @change="onAccountChange"
-        >
-          <el-option label="全部账号" value="all" />
-          <el-option
-            v-for="item in store.accounts"
-            :key="item.id"
-            :label="item.name"
-            :value="String(item.id)"
+      <div class="rail-head">
+        <h2>角色</h2>
+        <div v-if="store.accounts.length > 0" class="acctpick">
+          <el-select
+            :model-value="String(store.account)"
+            size="small"
+            aria-label="账号"
+            @change="onAccountChange"
           >
-            <span class="opt-row">
-              <span>{{ item.name }}</span>
-              <span class="opt-uid mono">{{ item.uid }}</span>
-            </span>
-          </el-option>
-          <el-option label="未归属" value="none" />
-        </el-select>
+            <el-option label="全部账号" value="all" />
+            <el-option
+              v-for="item in store.accounts"
+              :key="item.id"
+              :label="item.name"
+              :value="String(item.id)"
+            >
+              <span class="opt-row">
+                <span>{{ item.name }}</span>
+                <span class="opt-uid mono">{{ item.uid }}</span>
+              </span>
+            </el-option>
+            <el-option label="未归属" value="none" />
+          </el-select>
+        </div>
       </div>
-      <el-menu class="railmenu" :default-active="activePath" router>
-        <el-menu-item v-for="item in store.visible" :key="item.id" :index="'/character/' + item.id">
-          <span class="who-name">{{ item.name }}</span>
-          <span class="who-meta">{{ metaOf(item) }}</span>
-        </el-menu-item>
-      </el-menu>
 
-      <p v-if="store.loading" class="rail-empty">正在读角色…</p>
-      <p v-else-if="store.visible.length === 0" class="rail-empty">
-        {{ store.account === "all" ? "还没有角色" : "这个账号下还没有角色" }}
-      </p>
+      <div class="rail-scroll">
+        <el-menu class="railmenu" :default-active="activePath" router>
+          <el-menu-item
+            v-for="item in store.visible"
+            :key="item.id"
+            :index="'/character/' + item.id"
+          >
+            <span class="who-name">{{ item.name }}</span>
+            <span class="who-meta">{{ metaOf(item) }}</span>
+          </el-menu-item>
+        </el-menu>
+
+        <p v-if="store.loading" class="rail-empty">正在读角色…</p>
+        <p v-else-if="store.visible.length === 0" class="rail-empty">
+          {{ store.account === "all" ? "还没有角色" : "这个账号下还没有角色" }}
+        </p>
+      </div>
 
       <div class="add">
         <el-button link type="primary" @click="ui.addCharacterOpen = true">+ 添加角色</el-button>

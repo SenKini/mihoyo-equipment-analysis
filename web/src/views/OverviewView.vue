@@ -58,7 +58,7 @@ function rowClass({ row }: { row: OverviewRow }): string {
     {{ picked.name }} 最好补，<em>{{ picked.cheapest?.label }}</em>
   </h1>
   <h1 v-else class="lede">{{ top.name }} 还没录装备，<em>先录一件</em></h1>
-  <p v-if="loading" class="sub">每个角色的概率与期望体力都是现算的，角色多了要稍等一下。</p>
+  <p v-if="loading" class="sub">每个角色的概率与成本都是现算的，角色多了要稍等一下。</p>
   <p v-else-if="picked" class="sub">
     按「补一件最少体力」排序。同样的 {{ picked.cheapest?.main_label }}，越靠前越值得刷。
   </p>
@@ -68,7 +68,7 @@ function rowClass({ row }: { row: OverviewRow }): string {
   <section class="block">
     <div class="rulehead">
       <h2>待补部位</h2>
-      <span class="meta">横向为期望体力</span>
+      <span class="meta">横向为补 1 条体力</span>
     </div>
 
     <el-skeleton v-if="loading" :rows="4" animated class="loading" />
@@ -94,7 +94,7 @@ function rowClass({ row }: { row: OverviewRow }): string {
           <div v-else class="where">还没录装备，点进去录一件</div>
         </template>
       </el-table-column>
-      <el-table-column label="期望体力" min-width="240">
+      <el-table-column label="补 1 条体力" min-width="240">
         <template #default="{ row }">
           <el-progress
             :percentage="percent(row.cheapest?.stamina)"
@@ -128,7 +128,8 @@ function rowClass({ row }: { row: OverviewRow }): string {
     <div class="body">
       <p><b>词条数</b>：计入清单里的副词条各占几档，加起来是整数；每件的上限按角色配置算（最多 9）。</p>
       <p><b>单次命中</b>：一次副本掉落正好是你想要的那件的概率。</p>
-      <p><b>期望体力</b>：一半概率能出货所需的体力，次数按每次 20 体力算。</p>
+      <p><b>补 1 条体力</b>：这一件再涨 1 条所需的体力，一半概率能出（按每次 20 体力算）。</p>
+      <p><b>目标线</b>：按设置的天数折算成次数，全投给这个角色，75% 把握至少能达到的总条数；不是保底。</p>
     </div>
   </div>
 </template>

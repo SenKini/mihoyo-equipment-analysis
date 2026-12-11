@@ -26,6 +26,10 @@ const compositions = computed<number[][]>(() =>
       ],
 );
 const compositionValue = computed(() => store.composition.join("+"));
+const confidenceText = computed(() => {
+  const value = detail.value?.analysis.target_confidence ?? 0.75;
+  return Math.round(value * 100) + "%";
+});
 const rows = computed(() => {
   const a = detail.value?.analysis;
   if (!a) return [];
@@ -176,7 +180,8 @@ async function removeCharacter(): Promise<void> {
           <div class="rowline">
             <span class="mono">{{ detail.analysis.target_rolls }} 条</span>
             <span class="desc">
-              按当前装备与期望词条现算：再刷 {{ detail.analysis.target_runs }} 次，75% 把握达到。
+              现在 {{ detail.analysis.total_rolls }} 条。把设置折算成 {{ detail.analysis.target_runs }}
+              次全投给这个角色，{{ confidenceText }} 把握至少能达到这个数。
             </span>
           </div>
         </el-form-item>

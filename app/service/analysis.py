@@ -15,7 +15,7 @@ from app.core.sets import resolve_composition
 from app.core.target import target_line
 from app.data.models import GameData, Slot
 
-DEFAULT_QUANTILE = 0.75
+DEFAULT_CONFIDENCE = 0.75
 
 
 def budget_runs(game: GameData, target_days: int, daily_stamina: int) -> int:
@@ -143,11 +143,11 @@ def analyse(
     gear_rows: list[dict],
     config: dict | None,
     runs: int,
-    quantile: float = DEFAULT_QUANTILE,
+    confidence: float = DEFAULT_CONFIDENCE,
 ) -> dict:
     """一个角色的五个（或六个）部位 + 汇总。没录的部位 current 为 None。
 
-    目标线不存库：每次按当前装备 + 期望词条 + 预算次数现算，取分位数（默认 P75）。
+    目标线不存库：每次按当前装备 + 期望词条 + 预算次数现算，取「confidence 把握至少能达到」的下分位。
     """
     config = config or {}
     counted = tuple(config.get("counted") or default_counted(game))
@@ -160,7 +160,7 @@ def analyse(
         [(game.slot(s["slot_id"]), s["main_stat_id"], int(s["current"] or 0)) for s in slots],
         counted,
         runs,
-        quantile,
+        confidence,
         composition=composition,
     )
     target_rolls = int(tally["target"])
@@ -176,7 +176,7 @@ def analyse(
     return {
         "target_rolls": target_rolls,
         "target_runs": runs,
-        "target_quantile": quantile,
+        "target_confidence": confidence,
         "total_rolls": total,
         "gap": max(0, target_rolls - total),
         "filled_slots": len(filled),

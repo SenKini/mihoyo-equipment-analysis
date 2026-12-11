@@ -1,8 +1,8 @@
-"""目标线：按装备与期望词条现算分位数。"""
+"""目标线：按装备与期望词条现算「75% 把握至少能达到」的下分位。"""
 
 from __future__ import annotations
 
-from app.core.target import target_line
+from app.core.target import _quantile, target_line
 from app.data.loader import load_game
 from app.service.analysis import default_counted
 
@@ -34,13 +34,30 @@ def test_more_runs_never_lower() -> None:
     assert long["expected"] >= short["expected"]
 
 
+def test_quantile_is_reach_probability() -> None:
+    """75% 把握 = P(总条数 ≥ target) ≥ 0.75，所以取分布的下分位（P25）。"""
+    dist = {0: 0.1, 1: 0.3, 2: 0.4, 3: 0.2}
+    # P(≥1) = 0.9，P(≥2) = 0.6：75% 把握只能承诺 1
+    assert _quantile(dist, 0.25) == 1
+
+
+def test_higher_confidence_never_raises_target() -> None:
+    """把握越高目标越低；用上分位就会反过来。"""
+    game = load_game("genshin")
+    slots = [(slot, slot.main_stats[0].id, 0) for slot in game.slots]
+    counted = default_counted(game)
+    loose = target_line(game, slots, counted, 378, confidence=0.5)["target"]
+    strict = target_line(game, slots, counted, 378, confidence=0.95)["target"]
+    assert strict < loose
+
+
 def test_quantile_ordering() -> None:
     game = load_game("genshin")
     slots = [(slot, slot.main_stats[0].id, 0) for slot in game.slots]
     counted = default_counted(game)
-    low = target_line(game, slots, counted, 378, quantile=0.25)["target"]
-    mid = target_line(game, slots, counted, 378, quantile=0.5)["target"]
-    high = target_line(game, slots, counted, 378, quantile=0.75)["target"]
+    low = target_line(game, slots, counted, 378, confidence=0.9)["target"]
+    mid = target_line(game, slots, counted, 378, confidence=0.75)["target"]
+    high = target_line(game, slots, counted, 378, confidence=0.5)["target"]
     assert low <= mid <= high
 
 

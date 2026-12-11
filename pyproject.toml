@@ -1,6 +1,6 @@
 [project]
 name = "equipment-ledger"
-version = "0.1.0"
+version = "0.2.0"
 description = "词条台账 —— 原神 / 崩坏：星穹铁道 / 绝区零 的装备词条分析与刷取成本工具"
 requires-python = ">=3.12"
 dependencies = [
